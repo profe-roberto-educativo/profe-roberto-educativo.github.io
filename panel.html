@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del profe · Expedición física</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1b33;--pan:#17284a;--line:#2f4b78;--ink:#eef4fb;--mute:#a9bcdc;--acc:#ff6b1a;--ok:#3ddc97;--bad:#ff5d6c;--gold:#ffd166;--sky:#4cc3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:Rajdhani,sans-serif;text-transform:uppercase;letter-spacing:.4px;margin:0;line-height:1.1}
+main{max-width:980px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+header{display:flex;align-items:center;gap:10px;padding:12px max(4vw,14px);border-bottom:1px solid var(--line);background:#0b1428;position:sticky;top:0;z-index:5}
+header h1{font-size:22px;flex:1}header h1 span{color:var(--acc)}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.kick{color:var(--gold);font-family:Rajdhani;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--acc);color:#1a0d02;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:800}
+.btn.g{background:transparent;color:var(--ink);border:2px solid var(--line)}.btn.r{background:transparent;color:var(--bad);border:2px solid #7a2a35}.btn.w{background:#25d366;color:#062b14}
+.btn:disabled{opacity:.5}
+input{font:inherit;font-size:16px;background:#0b1428;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.curso{background:#0f1f3d;border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left;width:100%}
+.curso b{font-family:Rajdhani;font-size:20px;text-transform:uppercase;display:block}.curso small{color:var(--mute)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px}.msg.bad{background:rgba(255,93,108,.12);border:1px solid var(--bad)}.msg.ok{background:rgba(61,220,151,.12);border:1px solid var(--ok)}
+.link{font-family:ui-monospace,monospace;background:#0b1428;border:1px dashed var(--line);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#0f1f3d;border-radius:12px;padding:10px 12px}.stat b{font-family:Rajdhani;font-size:30px;display:block;line-height:1}.stat small{color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mute);font-weight:700;font-size:13px}td.n{text-align:right}
+tr.al{cursor:pointer}tr.al:hover{background:#1d3160}
+.bar{height:8px;background:#0b1428;border-radius:9px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--ok)}
+.det{background:#0b1428;border-radius:10px;padding:12px;white-space:normal}
+.chip{display:inline-block;background:#2a2440;border:1px solid #6b3b1e;border-radius:99px;padding:2px 10px;margin:2px;font-size:13px}
+#qr{background:#fff;padding:12px;border-radius:12px;display:inline-block;margin-top:10px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Panel del profe · <span>Expedición física</span></h1><button class="btn g hide" id="out">Salir</button></header>
+<main id="app"><div class="card">Cargando…</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const SB_URL='https://knpqzjhuhljdxbconikx.supabase.co',SB_KEY='sb_publishable_Weqd_hFITXD8LLbyR3RUZg_TTwNgIjB';
+const FIRMA='Mensaje del Secretario Educativo de Roberto';
+const ESTS=['El lago helado','Las estacas de la carpa','La caja de provisiones','La laguna bajo el hielo','El tanque del refugio','El tubo en U','El gato hidráulico','¿Cuánto bombear?','Los frenos','El cruce del río','¿Es oro?','El globo meteorológico'];
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('es-AR');
+const fecha=d=>d?new Date(d).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})+' '+new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'—';
+const GAME=new URL('./',location.href).href;
+let PIN=null;try{PIN=sessionStorage.getItem('exp-pin')}catch(e){}
+async function rpc(fn,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&d.message)||('Error '+r.status));return d}
+async function profe(accion,p){const d=await rpc('exp_profe',{p_pin:PIN,p_accion:accion,p:p||{}});if(d&&d.error){if(d.error==='clave'||d.error==='bloqueado'){logout(d.error)}throw new Error(d.error)}return d}
+function logout(why){PIN=null;try{sessionStorage.removeItem('exp-pin')}catch(e){}$('#out').classList.add('hide');login(why)}
+$('#out').onclick=()=>logout();
+
+async function start(){try{const def=await rpc('exp_pin_definido');def?login():crearClave()}catch(e){app.innerHTML=`<div class="card"><div class="msg bad">No se pudo conectar con la base de datos. Si estuvo varios días sin uso, puede estar en pausa: reactivala desde supabase.com con la cuenta del IES.</div></div>`}}
+function crearClave(){app.innerHTML=`<div class="card"><div class="kick">Primera vez</div><h2 style="font-size:28px;margin:6px 0">Creá tu clave de profe</h2><p style="color:var(--mute)">Con esta clave entrás al panel y ves los datos de tus alumnos. Mínimo 6 caracteres. Anotala en un lugar seguro: no se puede recuperar.</p>
+ <form id="f" style="display:grid;gap:8px;max-width:360px"><input type="password" id="p1" placeholder="Clave nueva" autocomplete="new-password"><input type="password" id="p2" placeholder="Repetí la clave" autocomplete="new-password"><button class="btn">Guardar clave</button></form><div id="m"></div></div>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();const a=$('#p1').value,b=$('#p2').value;if(a.length<6)return $('#m').innerHTML='<div class="msg bad">La clave tiene que tener al menos 6 caracteres.</div>';if(a!==b)return $('#m').innerHTML='<div class="msg bad">Las dos claves no coinciden.</div>';
+  try{await rpc('exp_definir_pin',{p_pin:a});PIN=a;try{sessionStorage.setItem('exp-pin',a)}catch(x){}$('#out').classList.remove('hide');home()}catch(x){$('#m').innerHTML='<div class="msg bad">No se pudo guardar. Si ya habías creado una clave, entrá con ella.</div>';setTimeout(login,1500)}}}
+function login(why){app.innerHTML=`<div class="card" style="max-width:420px"><div class="kick">Acceso</div><h2 style="font-size:28px;margin:6px 0 12px">Entrá con tu clave</h2>
+ <form id="f" style="display:grid;gap:8px"><input type="password" id="p" placeholder="Clave de profe" autocomplete="current-password"><button class="btn">Entrar</button></form><div id="m">${why==='clave'?'<div class="msg bad">Clave incorrecta.</div>':why==='bloqueado'?'<div class="msg bad">Demasiados intentos fallidos. Esperá 15 minutos.</div>':''}</div></div>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();PIN=$('#p').value;try{await profe('entrar');try{sessionStorage.setItem('exp-pin',PIN)}catch(x){}$('#out').classList.remove('hide');home()}catch(x){}}}
+
+async function home(){app.innerHTML='<div class="card">Cargando cursos…</div>';let d;try{d=await profe('cursos')}catch(e){return}
+ const cs=d.cursos||[];
+ app.innerHTML=`<div class="card"><div class="kick">Tus cursos</div>${cs.length?`<div class="grid">${cs.map(c=>`<button class="curso" data-id="${esc(c.id)}"><b>${esc(c.nombre)}</b><small>${esc(c.escuela||'')}${c.anio?' · '+esc(c.anio):''}</small><div style="margin-top:6px">${fmt(c.alumnos)} alumno${c.alumnos==1?'':'s'} · código ${esc(c.codigo)}</div></button>`).join('')}</div>`:'<p style="color:var(--mute)">Todavía no creaste cursos.</p>'}</div>
+ <div class="card"><div class="kick">Nuevo curso</div><form id="nc" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:8px"><input id="cn" maxlength="60" placeholder="Curso (ej: 4.º 2.ª)" required><input id="ce" maxlength="80" placeholder="Escuela"><input id="ca" inputmode="numeric" maxlength="4" placeholder="Año (ej: 2027)" value="${new Date().getFullYear()+1}"><button class="btn">Crear curso</button></form><div id="m"></div></div>
+ <div class="card"><div class="kick">Seguridad</div><form id="cc" class="row"><input type="password" id="np" placeholder="Clave nueva (mín. 6)" style="max-width:260px" autocomplete="new-password"><button class="btn g">Cambiar clave</button></form><div id="m2"></div></div>`;
+ app.querySelectorAll('.curso').forEach(b=>b.onclick=()=>curso(cs.find(c=>c.id===b.dataset.id)));
+ $('#nc').onsubmit=async e=>{e.preventDefault();try{const r=await profe('crear_curso',{nombre:$('#cn').value,escuela:$('#ce').value,anio:$('#ca').value});$('#m').innerHTML=`<div class="msg ok">Curso creado. Código: <b>${esc(r.codigo)}</b></div>`;setTimeout(home,900)}catch(x){$('#m').innerHTML='<div class="msg bad">No se pudo crear el curso.</div>'}};
+ $('#cc').onsubmit=async e=>{e.preventDefault();const n=$('#np').value;if(n.length<6)return $('#m2').innerHTML='<div class="msg bad">Mínimo 6 caracteres.</div>';try{await profe('cambiar_clave',{nueva:n});PIN=n;try{sessionStorage.setItem('exp-pin',n)}catch(x){}$('#m2').innerHTML='<div class="msg ok">Clave cambiada.</div>'}catch(x){}}}
+
+function resumen(a){const best={};for(const r of a.resultados){const b=best[r.estacion];if(!b||r.puntos>b.puntos)best[r.estacion]=r}const v=Object.values(best);
+ return{best,est:v.length,pts:v.reduce((s,r)=>s+r.puntos,0),max:v.reduce((s,r)=>s+r.maximo,0),stars:v.reduce((s,r)=>s+r.estrellas,0),ult:a.resultados.length?a.resultados[a.resultados.length-1].creado:null,errs:a.resultados.flatMap(r=>r.errores||[])}}
+function waNum(c){let d=String(c||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('0'))d=d.slice(1);if(d.startsWith('54'))return d.startsWith('549')?d:'549'+d.slice(2);return '549'+d.replace(/^(\d{2,4})15/,'$1')}
+async function curso(c){app.innerHTML='<div class="card">Cargando alumnos…</div>';let d;try{d=await profe('alumnos',{curso:c.id})}catch(e){return}
+ const al=d.alumnos||[],rs=al.map(a=>({a,s:resumen(a)})),link=GAME+'?c='+encodeURIComponent(c.codigo);
+ const jug=rs.filter(x=>x.s.est>0),prom=jug.length?(jug.reduce((s,x)=>s+x.s.est,0)/jug.length):0;
+ const cnt={};rs.forEach(x=>x.s.errs.forEach(t=>{const k=String(t).replace(/ \(se terminó el tiempo\)$/,'');cnt[k]=(cnt[k]||0)+1}));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const conCel=al.filter(a=>a.celular&&a.autoriza);
+ const waMsg=`¡Hola! Para el juego de física "Expedición: Bajo presión" anotate desde este link (con tu nombre y apellido):\n${link}\n\nAbrilo en Chrome. ${FIRMA}`;
+ app.innerHTML=`<div class="row" style="margin-top:4px"><button class="btn g" id="back">← Cursos</button><button class="btn g" id="rf">Actualizar</button></div>
+ <div class="card"><div class="kick">${esc(c.escuela||'')}${c.anio?' · '+esc(c.anio):''}</div><h2 style="font-size:32px;margin:4px 0 10px">${esc(c.nombre)}</h2>
+  <div class="stats"><div class="stat"><b>${al.length}</b><small>alumnos anotados</small></div><div class="stat"><b>${jug.length}</b><small>ya jugaron</small></div><div class="stat"><b>${prom.toLocaleString('es-AR',{maximumFractionDigits:1})}</b><small>estaciones promedio (de 12)</small></div><div class="stat"><b>${conCel.length}</b><small>celulares autorizados</small></div></div></div>
+ <div class="card"><div class="kick">Link de inscripción</div><p style="color:var(--mute);margin:4px 0 8px">Mandalo por WhatsApp, Instagram o el aula virtual, o proyectá el QR en el pizarrón.</p><div class="link" id="lk">${esc(link)}</div>
+  <div class="row"><button class="btn g" id="cp">Copiar link</button><a class="btn w" href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Compartir por WhatsApp</a><button class="btn g" id="qrb">Mostrar QR</button></div><div id="qr" class="hide"></div></div>
+ ${top.length?`<div class="card"><div class="kick">Lo que más le cuesta al curso</div><div style="margin-top:6px">${top.map(([t,n])=>`<span class="chip">${esc(t)} · ${n}</span>`).join('')}</div></div>`:''}
+ <div class="card"><div class="kick">Alumnos</div>${al.length?`<div class="scroll"><table><thead><tr><th>Apellido y nombre</th><th>Estaciones</th><th class="n">Puntos</th><th class="n">★</th><th>Última vez</th><th>Celular</th></tr></thead><tbody>
+  ${rs.map(({a,s},i)=>`<tr class="al" data-i="${i}"><td><b>${esc(a.apellido)}</b>, ${esc(a.nombre)}</td><td><div style="display:flex;gap:6px;align-items:center"><div class="bar"><i style="width:${s.est/12*100}%"></i></div>${s.est}/12</div></td><td class="n">${fmt(s.pts)}</td><td class="n">${s.stars}</td><td>${fecha(s.ult)}</td><td>${a.celular&&a.autoriza?esc(a.celular):'—'}</td></tr><tr class="hide" id="d${i}"><td colspan="6"></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--mute)">Todavía no se anotó nadie. Compartí el link de arriba.</p>'}</div>
+ <div class="card"><div class="kick">Herramientas</div><div class="row"><button class="btn g" id="vcf" ${conCel.length?'':'disabled'}>Descargar contactos (${conCel.length})</button><button class="btn g" id="csv" ${al.length?'':'disabled'}>Descargar planilla (CSV)</button></div>
+  <p style="color:var(--mute);font-size:14px;margin:10px 0 0">Fin de ciclo: primero borrá los celulares; al terminar, borrá el curso completo.</p><div class="row"><button class="btn r" id="bc">Borrar celulares del curso</button><button class="btn r" id="bcu">Borrar curso completo</button></div><div id="m"></div></div>`;
+ $('#back').onclick=home;$('#rf').onclick=()=>curso(c);
+ $('#cp').onclick=()=>{navigator.clipboard?.writeText(link).then(()=>{$('#cp').textContent='¡Copiado!'},()=>{})};
+ $('#qrb').onclick=()=>{const q=$('#qr');q.classList.toggle('hide');if(!q.dataset.done&&window.QRCode){new QRCode(q,{text:link,width:260,height:260});q.dataset.done=1}};
+ app.querySelectorAll('tr.al').forEach(tr=>tr.onclick=()=>{const i=+tr.dataset.i,row=$('#d'+i);if(!row.classList.contains('hide')){row.classList.add('hide');return}const {a,s}=rs[i];
+  const lines=ESTS.map((n,k)=>{const r=s.best[k+1];return r?`<tr><td>${k+1}. ${esc(n)}</td><td class="n">${r.puntos}/${r.maximo}</td><td>${'★'.repeat(r.estrellas)}</td></tr>`:`<tr><td style="color:var(--mute)">${k+1}. ${esc(n)}</td><td class="n" style="color:var(--mute)">—</td><td></td></tr>`}).join('');
+  const er=[...new Set(s.errs)];const num=waNum(a.celular);
+  const txt=`Hola ${a.nombre}: en la Expedición física llevás ${s.est} de 12 estaciones, ${s.pts} puntos y ${s.stars} estrellas.${er.length?' Te conviene repasar: '+er.slice(0,4).join('; ')+'.':' ¡Muy bien!'} ${FIRMA}`;
+  row.firstElementChild.innerHTML=`<div class="det"><table style="font-size:14px">${lines}</table>${er.length?`<p style="margin:10px 0 4px"><b>Para repasar:</b></p>${er.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}`:''}
+   <div class="row">${num&&a.autoriza?`<a class="btn w" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}">Enviarle su avance por WhatsApp</a>`:''}<button class="btn r" data-del="${esc(a.id)}">Borrar alumno</button></div></div>`;
+  row.classList.remove('hide');row.querySelector('[data-del]').onclick=async ev=>{ev.stopPropagation();if(!await confirmar(`Borrar a ${a.nombre} ${a.apellido} y todos sus resultados`,'BORRAR'))return;await profe('borrar_alumno',{alumno:a.id});curso(c)}});
+ $('#vcf').onclick=()=>{const v=conCel.map(a=>`BEGIN:VCARD\r\nVERSION:3.0\r\nN:${a.apellido};${a.nombre};;;\r\nFN:${a.nombre} ${a.apellido} (${c.nombre})\r\nTEL;TYPE=CELL:+${waNum(a.celular)}\r\nNOTE:${c.nombre} ${c.escuela||''}\r\nEND:VCARD`).join('\r\n');bajar(v,`contactos-${c.nombre}.vcf`,'text/vcard')};
+ $('#csv').onclick=()=>{const h=['Apellido','Nombre','Celular','Estaciones','Puntos','Máximo','Estrellas',...ESTS.map((n,k)=>`E${k+1} ${n}`),'Para repasar'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=rs.map(({a,s})=>[a.apellido,a.nombre,a.autoriza?a.celular:'',s.est,s.pts,s.max,s.stars,...ESTS.map((n,k)=>s.best[k+1]?s.best[k+1].puntos+'/'+s.best[k+1].maximo:''),[...new Set(s.errs)].join(' | ')]);
+  bajar('﻿'+[h,...rows].map(r=>r.map(q).join(';')).join('\r\n'),`planilla-${c.nombre}.csv`,'text/csv')};
+ $('#bc').onclick=async()=>{if(!await confirmar('Borrar todos los celulares de este curso (los resultados quedan)','BORRAR'))return;await profe('borrar_celulares',{curso:c.id});curso(c)};
+ $('#bcu').onclick=async()=>{if(!await confirmar(`Borrar el curso "${c.nombre}" con todos sus alumnos y resultados. No se puede deshacer`,'BORRAR CURSO'))return;await profe('borrar_curso',{curso:c.id});home()}}
+function bajar(txt,name,type){const b=new Blob([txt],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name.replace(/[^\wáéíóúñÁÉÍÓÚÑ .-]/g,'');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function confirmar(texto,palabra){return new Promise(res=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9;padding:16px';
+ d.innerHTML=`<div class="card" style="max-width:420px"><div class="kick" style="color:var(--bad)">Atención</div><p>${esc(texto)}.</p><p>Para confirmar, escribí <b>${esc(palabra)}</b>:</p><input id="cf"><div class="row"><button class="btn r" id="si">Confirmar</button><button class="btn g" id="no">Cancelar</button></div></div>`;
+ document.body.appendChild(d);d.querySelector('#no').onclick=()=>{d.remove();res(false)};d.querySelector('#si').onclick=()=>{const ok=d.querySelector('#cf').value.trim().toUpperCase()===palabra;d.remove();res(ok)}})}
+PIN?profe('entrar').then(()=>{$('#out').classList.remove('hide');home()}).catch(()=>{}):start();
+}
+</script>
+</body>
+</html>

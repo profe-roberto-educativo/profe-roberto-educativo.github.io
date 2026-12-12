@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Expedición física 3D: el lago helado</title>
+<meta name="claude:search" content="Juego educativo de física en 3D para el celular: un explorador debe cruzar un lago helado en la cordillera eligiendo el equipo adecuado (botas, raquetas o esquíes) según la presión que ejerce sobre el hielo. Se maneja con un joystick táctil, el hielo cruje, se raja y se rompe en tiempo real, con nieve cayendo, sonido ambiente y mensajes por radio de la base. Incluye preguntas de cálculo de presión P = F/A, puntos, estrellas e informe, al estilo de un juego de aventura en tercera persona.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de aventura de supervivencia, tenso y épico, para adolescentes
+   IDEA: la tableta de campo de una expedición andina sobre un mundo 3D en vivo
+   PICTURE: el lago helado en 3D a pantalla completa, con el explorador en tercera persona
+   COLOUR and TYPE: noche andina #0f1b33 en paneles, naranja expedición #ff6b1a, celeste radio #4cc3ff; Rajdhani + Nunito
+   LAYOUT: lienzo 3D completo; HUD arriba, equipo debajo, radio y joystick abajo */
+:root{color-scheme:dark;--ink:#eef4fb;--mute:#a9bcdc;--acc:#ff6b1a;--sky:#4cc3ff;--ok:#3ddc97;--bad:#ff5d6c;--gold:#ffd166;--pan:rgba(13,24,45,.82)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f1b33;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
+h1,h2,h3,.hd{font-family:Rajdhani,Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5px;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--acc);color:#1a0d02;border:0;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:800;font-family:Rajdhani;font-size:19px;text-transform:uppercase;box-shadow:0 4px 0 #b84509}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b84509}.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid #3b5590}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;pointer-events:none;z-index:3}.hud>*{pointer-events:auto}
+.pan{background:var(--pan);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #2f4b78;border-radius:12px}
+#tl{left:12px;top:12px;max-width:50%}
+#tl h1{font-size:clamp(20px,5vw,30px);text-shadow:0 2px 8px #0008}#tl h1 span{color:var(--acc);display:block}
+.lvl{display:inline-block;margin-top:6px;padding:4px 10px;font-family:Rajdhani;font-weight:700;text-transform:uppercase;color:#9fdcff;font-size:15px}
+#tr{right:12px;top:12px;width:min(46%,240px);padding:8px 10px}#tr .lab{font-size:13px}
+.lab{font-family:Rajdhani;font-weight:700;text-transform:uppercase;font-size:14px;letter-spacing:.4px}
+.bar{height:10px;border-radius:9px;background:#0b1428;overflow:hidden;margin:5px 0 6px;border:1px solid #2f4b78}.bar i{display:block;height:100%;width:100%;transition:width .15s,background .3s}
+#gear{left:12px;right:12px;top:auto;display:flex;gap:8px;justify-content:center}
+.g{flex:1;max-width:150px;display:flex;align-items:center;gap:6px;padding:6px 8px;min-height:52px;border-radius:12px;background:var(--pan);border:2px solid #2f4b78;text-align:left}
+.g svg{width:34px;height:34px;flex:none}.g b{font-family:Rajdhani;text-transform:uppercase;font-size:15px;display:block;line-height:1}.g small{color:var(--mute);font-size:12px;white-space:nowrap}
+.g.on{border-color:var(--acc);background:rgba(60,30,10,.85)}.g:disabled{opacity:.5}
+#radio{left:12px;right:12px;bottom:150px;display:none;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px;border-color:var(--sky);max-width:560px;margin:0 auto}
+#radio svg{width:52px;height:52px;border-radius:8px;border:2px solid var(--sky)}#radio .hd{color:#9fdcff;font-size:15px}#radio p{margin:2px 0 0;font-size:15px}
+#joy{left:22px;bottom:22px;width:116px;height:116px;border-radius:50%;background:rgba(13,24,45,.45);border:2px solid rgba(159,220,255,.5);touch-action:none}
+#knob{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:rgba(255,107,26,.9);box-shadow:0 0 18px rgba(255,107,26,.6)}
+#br{right:16px;bottom:28px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.ib{width:52px;height:52px;border-radius:14px;background:var(--pan);border:1px solid #2f4b78;font-size:20px}
+#pts{font-family:Rajdhani;font-weight:700;font-size:18px;padding:6px 12px}
+.ov{position:fixed;inset:0;z-index:6;display:none;place-items:center;padding:16px;background:rgba(5,10,22,.55)}
+.card{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:rgba(17,30,56,.96);border:1px solid #2f4b78;border-radius:16px;padding:20px}
+.card::before,.card::after{content:"";position:absolute;width:48px;height:20px;border:3px solid var(--acc);pointer-events:none}.card::before{left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:16px 0 0 0}.card::after{right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 16px 0}
+.kick{color:var(--gold);font-family:Rajdhani;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+input{font:inherit;font-size:18px;background:#0b1428;color:var(--ink);border:2px solid #3b5590;border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.qrow .btn{grid-column:1/-1}.unit{font-weight:800;font-size:18px;white-space:nowrap}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px}.fb.good{background:rgba(61,220,151,.14);border:1px solid var(--ok)}.fb.warn{background:rgba(255,209,102,.1);border:1px solid var(--gold)}.fb.bad{background:rgba(255,93,108,.12);border:1px solid var(--bad)}
+.sol{margin:8px 0 0;padding-left:20px}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stars{font-size:40px;letter-spacing:6px;color:var(--gold)}.stars .off{color:#2c4377}
+#fade{position:fixed;inset:0;background:#06101f;opacity:0;pointer-events:none;z-index:5;transition:opacity .6s}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 120px 30px rgba(255,60,60,0);transition:box-shadow .3s}
+#act{left:12px;right:12px;bottom:14px;display:none;padding:14px;max-width:560px;margin:0 auto}
+#act .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.o2{background:rgba(11,20,40,.9);border:2px solid #2f4b78;border-radius:12px;padding:8px;min-height:52px;text-align:left}.o2 b{font-family:Rajdhani;text-transform:uppercase;display:block;font-size:15px;line-height:1.1}.o2 small{color:var(--mute);font-size:12px}.o2.on{border-color:var(--acc);background:rgba(60,30,10,.9)}
+#act .msg{margin-top:8px;font-size:15px}body.stm #radio{top:134px;bottom:auto}body.stm #br{top:12px;bottom:auto;flex-direction:row}body.stm #tl h1{display:none}body.stm #tl{top:64px;max-width:70%}body.stm #joy,body.stm #gear,body.stm #tr{display:none!important}
+#visor{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;background:radial-gradient(ellipse 80% 62% at 50% 42%,transparent 58%,rgba(2,12,22,.9) 100%)}
+#gauge{right:12px;top:168px;display:none;padding:8px 12px;width:min(52%,230px)}#gauge .big{font-family:Rajdhani;font-weight:700;font-size:26px;line-height:1}
+body.uw #radio{top:auto;bottom:232px}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:8;font-family:Rajdhani;font-weight:700;font-size:30px;color:var(--gold);text-shadow:0 2px 10px #000a;pointer-events:none;opacity:0;transition:opacity .3s,transform .6s}
+#toast.on{opacity:1;transform:translate(-50%,-90%)}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:#0f1b33;font-family:Rajdhani;font-size:22px;text-transform:uppercase}
+@media (min-width:900px){#radio{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:30px}#gear{left:auto;right:12px;flex-direction:column;width:200px;top:150px!important}.g{max-width:none}}
+</style>
+<div id="load">Cargando la expedición…</div>
+<canvas id="c" aria-label="Escena 3D del lago helado"></canvas>
+<div id="visor"><svg id="cracks" viewBox="0 0 400 800" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;display:none"><g stroke="rgba(235,245,255,.85)" stroke-width="2" fill="none"><path d="M210 330 l-40 -70 -10 -60 M210 330 l60 -40 50 -10 M210 330 l20 80 -15 70 M210 330 l-70 30 -60 -5 M170 260 l-30 10 M270 290 l10 -35"/><path d="M215 335 l-38 -68 M215 335 l55 -38" stroke="rgba(0,20,40,.5)"/></g></svg></div><div class="hud pan" id="gauge"></div><div id="flash"></div><div id="fade"></div><div id="toast"></div>
+<div class="hud" id="tl"><h1>Expedición física<span>Bajo presión</span></h1><div class="lvl pan">Nivel 1 · El lago helado</div></div>
+<div class="hud pan" id="tr"><div class="lab">Estabilidad del hielo: <span id="stt" style="color:var(--ok)">estable</span></div><div class="bar"><i id="stb" style="background:var(--ok)"></i></div><div class="lab" style="color:var(--mute)">Peso total: <span id="wt" style="color:var(--ink)"></span></div><div class="lab" style="color:var(--mute)">El hielo aguanta: <span id="lim" style="color:var(--ink)"></span></div></div>
+<div class="hud" id="gear" style="top:172px"></div>
+<div class="hud pan" id="radio"></div>
+<div class="hud pan" id="act"></div>
+<div class="hud" id="joy" aria-label="Joystick para caminar"><div id="knob"></div></div>
+<div class="hud" id="br"><span class="pan" id="pts">0 pts</span><span class="pan" id="crp" style="font-family:Rajdhani;font-weight:700;font-size:18px;padding:6px 10px">💎 0/8</span><button class="ib" id="book" aria-label="Bitácora de fórmulas">📒</button><button class="ib" id="mute" aria-label="Sonido">🔊</button></div>
+<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+<div class="ov" id="bkov" style="z-index:7"><div class="card" id="bkc"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+<script>
+{
+const $=s=>document.querySelector(s),G=9.8;
+const fmt=(n,d=2)=>Number(n).toLocaleString('es-AR',{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+if(!window.THREE){$('#load').textContent='No se pudo cargar el motor 3D. Revisá la conexión.';throw 0}
+let nick='';try{nick=localStorage.getItem('bp3d-nick')||''}catch(e){}
+
+/* ---------- DATOS DEL NIVEL ---------- */
+const M=pick([60,65,70,75,80,85]),F=M*G,PL=pick([2500,3000]);
+const GEAR=[{n:'Botas',a:500,sp:3.4},{n:'Raquetas',a:3600,sp:2.6},{n:'Esquíes',a:6000,sp:3.1}];
+let gear=0,pts=0,maxPts=0,fails=0,errs=[],phase='intro',stab=100,creakT=0,crackLvl=0,warned=false,raqWarn=false;
+const P=()=>F/(GEAR[gear].a/1e4);
+$('#wt').textContent=fmt(F,0)+' N';$('#lim').textContent=fmt(PL,0)+' Pa';
+
+/* ---------- SONIDO ---------- */
+let AC=null,muted=false,NB=null,amb=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.15,type='sine',v=.2,w=0,sl=0){const a=ac();if(!a||muted)return;const t=a.currentTime+w,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function nb(a){if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
+function noise(d=.2,ft='lowpass',fq=800,v=.3,w=0,q=1,fq2=0){const a=ac();if(!a||muted)return;const t=a.currentTime+w,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nb(a);f.type=ft;f.frequency.setValueAtTime(fq,t);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,t+d);f.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d+.05)}
+const SFX={
+ ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.16,i*.08))},
+ bad(){tone(200,.25,'sawtooth',.08,0,120)},click(){tone(880,.05,'square',.035)},
+ snow(){noise(.14,'bandpass',1500+Math.random()*500,.32,0,.9,450)},
+ ice(){noise(.06,'highpass',3500,.1);tone(1600+Math.random()*900,.05,'triangle',.025)},
+ ping(){tone(2600+Math.random()*800,.9,'sine',.06,0,380)},
+ creak(){const f=70+Math.random()*50;tone(f,.7,'sawtooth',.045,0,f*1.7);noise(.6,'bandpass',260,.14,0,9,700)},
+ crack(){for(let i=0;i<5;i++)noise(.05,'highpass',2400,.45,i*.04);SFX.ping()},
+ brk(){SFX.crack();noise(1.2,'lowpass',2200,.6,.15,.7,150);tone(70,.9,'sine',.25,.15,40);for(let i=0;i<8;i++)tone(300+Math.random()*600,.08,'sine',.08,.4+Math.random()*.6,900)},
+ win(){[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.11))},
+ radio(){noise(.12,'bandpass',2000,.12,0,3);tone(1200,.06,'square',.03,.12)},
+ hiss(d=1.2){noise(d,'bandpass',2800,.16,0,2,1100);tone(70,d,'sawtooth',.05,0,120)},strain(){tone(85,.9,'sawtooth',.1,0,65);noise(.9,'lowpass',300,.25)},
+ splash(){noise(.9,'lowpass',2600,.55,0,.7,180);for(let i=0;i<6;i++)tone(300+Math.random()*500,.08,'sine',.08,Math.random()*.4,900)}
+};
+function startAmb(){const a=ac();if(!a||amb||muted)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain(),l2=a.createOscillator(),lg2=a.createGain();
+ s.buffer=nb(a);s.loop=true;f.type='bandpass';f.frequency.value=450;f.Q.value=.6;g.gain.value=.06;l.frequency.value=.11;lg.gain.value=280;l.connect(lg).connect(f.frequency);l2.frequency.value=.07;lg2.gain.value=.035;l2.connect(lg2).connect(g.gain);
+ s.connect(f).connect(g).connect(a.destination);s.start();l.start();l2.start();amb={s,l,l2}}
+function stopAmb(){if(amb){try{amb.s.stop();amb.l.stop();amb.l2.stop()}catch(e){}amb=null}}
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊';muted?stopAmb():startAmb()};
+
+/* ---------- MUNDO 3D ---------- */
+const cv=$('#c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const mob=Math.min(innerWidth,innerHeight)<700;
+R.setPixelRatio(Math.min(devicePixelRatio,mob?1.6:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;R.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,1200);
+scene.fog=new THREE.Fog(0xc9d3e0,120,620);
+const sunDir=new THREE.Vector3(-.35,.16,-1).normalize();
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color(0x2f527f)},mid:{value:new THREE.Color(0x93b2d4)},hor:{value:new THREE.Color(0xf4d3a0)},sd:{value:sunDir}},
+ vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top,mid,hor,sd;varying vec3 vP;void main(){float h=vP.y;vec3 c=mix(hor,mid,smoothstep(-.02,.2,h));c=mix(c,top,smoothstep(.2,.65,h));float s=max(dot(vP,normalize(sd)),0.);c+=vec3(1.,.8,.55)*pow(s,6.)*.28;c=pow(c,vec3(2.2));c+=vec3(1.,.9,.7)*(pow(s,900.)*8.+pow(s,60.)*.9);gl_FragColor=linearToOutputTexel(vec4(c,1.));}'});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,16),skyMat);scene.add(sky);
+{const es=new THREE.Scene();es.add(new THREE.Mesh(sky.geometry,skyMat));const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(es,.04).texture}
+const sun=new THREE.DirectionalLight(0xffd29a,1.35);sun.castShadow=true;sun.shadow.mapSize.set(mob?1024:2048,mob?1024:2048);
+Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:200});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight(0xa9c4e6,0x6d7d96,.6));
+
+const LZ=-30,RX=22,RZ=30;
+const inLake=(x,z)=>(x/RX)**2+((z-LZ)/RZ)**2<1;
+const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function H(x,z){const q=Math.sqrt((x/RX)**2+((z-LZ)/RZ)**2);if(q<1)return -.6;
+ const base=.35*Math.sin(x*.3)*Math.sin(z*.25)+.2*Math.sin(x*.7+z*.5)+.5*Math.sin(x*.05+1)*Math.cos(z*.04);
+ const w=Math.max(0,Math.abs(x)-19);return .06+(base+.5)*ss(1,1.25,q)+Math.pow(w,1.5)*.45}
+// textura de nieve (mapa de relieve)
+function snowNormal(){const N=256,h=new Float32Array(N*N);for(let i=0;i<N*N;i++)h[i]=Math.random();for(let k=0;k<3;k++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;h[i]=(h[i]*2+h[y*N+(x+1)%N]+h[((y+1)%N)*N+x])/4}
+ const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,dx=(h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N])*3,dy=(h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x])*3,l=Math.hypot(dx,dy,1);im.data[i*4]=(-dx/l*.5+.5)*255;im.data[i*4+1]=(-dy/l*.5+.5)*255;im.data[i*4+2]=(1/l*.5+.5)*255;im.data[i*4+3]=255}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.repeat.set(70,110);return t}
+// terreno nevado
+{const g=new THREE.PlaneGeometry(460,460,170,170);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=H(x,z);p.setY(i,y);const n=.94+.06*Math.sin(x*1.3)*Math.cos(z*1.1);col.push(.84*n,.89*n,.97*n)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,normalMap:snowNormal(),normalScale:new THREE.Vector2(.32,.32)}));m.receiveShadow=true;scene.add(m)}
+// agua bajo el hielo
+{const w=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshStandardMaterial({color:0x0a2a40,roughness:.2}));w.rotation.x=-Math.PI/2;w.scale.set(RX+1,RZ+1,1);w.position.set(0,-.35,LZ);scene.add(w)}
+// hielo con textura dibujada (grietas)
+const IC=document.createElement('canvas');IC.width=IC.height=1024;const ix=IC.getContext('2d');
+function crackLine(x,y,ang,len,w,depth){ix.strokeStyle='rgba(255,255,255,.85)';ix.lineWidth=w;ix.beginPath();ix.moveTo(x,y);let cx=x,cy=y;for(let i=0;i<len;i+=8){ang+=(rnd()-.5)*.5;cx+=Math.cos(ang)*8;cy+=Math.sin(ang)*8;ix.lineTo(cx,cy)}ix.stroke();
+ ix.strokeStyle='rgba(20,60,90,.35)';ix.lineWidth=w*.5;ix.stroke();if(depth>0&&len>40)for(let k=0;k<2;k++)crackLine(x+(cx-x)*rnd(),y+(cy-y)*rnd(),ang+(rnd()-.5)*2,len*.5,w*.6,depth-1)}
+function iceBase(){seed=11;const gr=ix.createRadialGradient(512,512,60,512,512,560);gr.addColorStop(0,'#5fa7cf');gr.addColorStop(.7,'#8cc8e6');gr.addColorStop(1,'#d8eef8');ix.fillStyle=gr;ix.fillRect(0,0,1024,1024);
+ for(let i=0;i<260;i++){ix.fillStyle=`rgba(255,255,255,${rnd()*.12})`;ix.beginPath();ix.ellipse(rnd()*1024,rnd()*1024,rnd()*60+10,rnd()*6+2,rnd()*3,0,7);ix.fill()}
+ ix.globalAlpha=.35;for(let i=0;i<14;i++)crackLine(rnd()*1024,rnd()*1024,rnd()*6.3,120+rnd()*200,1.4,2);ix.globalAlpha=1;iceTex.needsUpdate=true}
+const iceTex=new THREE.CanvasTexture(IC);iceTex.encoding=THREE.sRGBEncoding;iceTex.anisotropy=4;
+const iceMat=new THREE.MeshStandardMaterial({map:iceTex,roughness:.08,metalness:.15,transparent:true,opacity:.58,envMapIntensity:1.3});
+const ice=new THREE.Mesh(new THREE.CircleGeometry(1,96),iceMat);ice.rotation.x=-Math.PI/2;ice.scale.set(RX,RZ,1);ice.position.set(0,.05,LZ);ice.receiveShadow=true;scene.add(ice);iceBase();
+if(THREE.Reflector){const rs=mob?512:1024,rf=new THREE.Reflector(new THREE.CircleGeometry(1,96),{clipBias:.003,textureWidth:rs,textureHeight:rs,color:0x8fa9b8});rf.rotation.x=-Math.PI/2;rf.scale.set(RX,RZ,1);rf.position.set(0,.03,LZ);scene.add(rf)}
+const toPx=(x,z)=>[(x/RX+1)/2*1024,(1+(z-LZ)/RZ)/2*1024];
+function crackAt(x,z,big){const[px,py]=toPx(x,z);const n=big?9:3;for(let i=0;i<n;i++)crackLine(px,py,rnd()*6.3,big?160:70+crackLvl*15,big?3:2,big?2:1);iceTex.needsUpdate=true}
+function holeAt(x,z){const[px,py]=toPx(x,z);ix.fillStyle='#062033';ix.beginPath();for(let a=0;a<6.3;a+=.45){const r=55+rnd()*30;ix.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r)}ix.fill();ix.strokeStyle='#fff';ix.lineWidth=4;ix.stroke();iceTex.needsUpdate=true}
+// montañas: roca y nieve según la pendiente
+const n3=(x,y,z)=>Math.sin(x*1.7+y*2.3)*Math.cos(z*1.9-x*.7)*.5+Math.sin(x*3.1-z*2.7+y*1.3)*.25;
+const ridge=(x,y,z)=>1-Math.abs(n3(x,y,z)*1.6);
+function mountain(x,z,s,h,rot,det=3){const g=new THREE.IcosahedronGeometry(1,det),p=g.attributes.position,col=[];
+ for(let i=0;i<p.count;i++){let vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i);const k=1+.32*ridge(vx*1.6+x,vy*1.6,vz*1.6+z)+.12*n3(vx*5,vy*5,vz*5)+.05*n3(vx*11,vy*11,vz*11);p.setXYZ(i,vx*k,vy*k*(vy>0?1.25:1),vz*k)}
+ g.computeVertexNormals();const nr=g.attributes.normal;
+ for(let i=0;i<p.count;i++){const vy=p.getY(i),ny=nr.getY(i),v=n3(p.getX(i)*7,vy*7,p.getZ(i)*7);const snow=ny>.52-vy*.25+v*.15&&vy>-.35||vy>1.05;
+  if(snow){const b=.93+v*.05;col.push(b*.95,b*.97,b)}else{const b=.28+v*.07+Math.max(0,vy)*.05;col.push(b*1.05,b*.98,b*.95)}}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9}));m.scale.set(s,h,s);m.rotation.y=rot;m.position.set(x,-h*.3,z);m.receiveShadow=true;scene.add(m)}
+seed=3;for(let i=0;i<14;i++)mountain(-250+i*38+rnd()*20,-190-rnd()*80,34+rnd()*26,60+rnd()*60,rnd()*6,4);
+for(let i=0;i<12;i++){const sd=i%2?1:-1;mountain(sd*(50+rnd()*30),-150+i*28,22+rnd()*14,28+rnd()*32,rnd()*6)}
+for(let i=0;i<6;i++)mountain(-160+i*65,230+rnd()*40,40,55+rnd()*30,rnd()*6);
+// nubes
+{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');seed=5;for(let i=0;i<26;i++){const x=40+rnd()*176,y=50+rnd()*40,r=18+rnd()*34,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,128)}
+ const tx=new THREE.CanvasTexture(c);for(let i=0;i<9;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,color:i%3?0xffe3c4:0xdfe8f5,transparent:true,opacity:.75,fog:false,depthWrite:false}));sp.scale.set(160+rnd()*120,55+rnd()*30,1);sp.position.set(-320+i*80+rnd()*40,70+rnd()*60,-420-rnd()*120);scene.add(sp)}}
+// rocas con nieve
+{const rg=new THREE.DodecahedronGeometry(1,0),rm=new THREE.MeshStandardMaterial({color:0x5d5a63,flatShading:true,roughness:1}),sm=new THREE.MeshStandardMaterial({color:0xf4f8fc,roughness:.9});
+ const cg=new THREE.DodecahedronGeometry(1,1),cm=new THREE.MeshStandardMaterial({color:0x6e6a73,flatShading:true,roughness:1});seed=31;
+ for(let i=0;i<34;i++){const sd=i%2?1:-1,z=-100+i*5+rnd()*4,x=sd*(21+rnd()*5),s=2+rnd()*3.5,c=new THREE.Mesh(cg,cm);c.scale.set(s,s*(1.3+rnd()),s);c.rotation.set(rnd(),rnd()*6,rnd()*.4);c.position.set(x,H(x,z)+s*.3,z);c.castShadow=c.receiveShadow=true;scene.add(c);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(1,10,6,0,6.3,0,1.1),sm);cap.scale.set(s*.9,s*.4,s*.9);cap.position.set(x,H(x,z)+s*(1.3+.25),z);scene.add(cap)}
+ seed=21;for(let i=0;i<55;i++){const x=(rnd()-.5)*44,z=-95+rnd()*160;if(inLake(x*1.1,z)||Math.abs(x)<5||(z<-63&&Math.abs(x)<11)||(z>18&&z<50&&Math.abs(x)<13))continue;const s=.4+rnd()*1.4,r=new THREE.Mesh(rg,rm);r.scale.set(s,s*.7,s*1.1);r.rotation.set(rnd(),rnd()*6,rnd());r.position.set(x,H(x,z)+s*.2,z);r.castShadow=r.receiveShadow=true;scene.add(r);
+  const c=new THREE.Mesh(new THREE.SphereGeometry(1,10,6,0,6.3,0,1.2),sm);c.scale.set(s*.95,s*.35,s*1.05);c.position.set(x,H(x,z)+s*.55,z);scene.add(c)}}
+// campamento: bandera y carpa
+const FZ=-72;
+const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1,12,6),new THREE.MeshStandardMaterial({color:0xff6b1a,side:THREE.DoubleSide,roughness:.7}));
+{const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.6),new THREE.MeshStandardMaterial({color:0x4a3a2a}));pole.position.set(0,H(0,FZ)+1.8,FZ);pole.castShadow=true;scene.add(pole);flag.position.set(.82,H(0,FZ)+3,FZ);flag.castShadow=true;scene.add(flag);
+ const tent=new THREE.Mesh(new THREE.ConeGeometry(2.2,2.4,4),new THREE.MeshStandardMaterial({color:0xe85d0c,flatShading:true,roughness:.8}));tent.position.set(5,H(5,FZ-3)+1.1,FZ-3);tent.rotation.y=.4;tent.castShadow=true;scene.add(tent);
+ const light=new THREE.PointLight(0xffb060,1.2,14);light.position.set(4,H(4,FZ)+1.2,FZ+1);scene.add(light)}
+const flagBase=flag.geometry.attributes.position.array.slice();
+
+/* ---------- EXPLORADOR ---------- */
+const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const hero=new THREE.Group(),body=new THREE.Group();hero.add(body);
+function part(geo,m,x,y,z,par=body){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par.add(o);return o}
+const jacket=mat(0xff4f0a,.55),jacketD=mat(0xc23a06,.6),pants=mat(0x1f2b45,.85),bootM=mat(0x6b3f1d,.7),sole=mat(0x161616,.9),fur=mat(0xeee6d6,1),skin=mat(0xe9b48c,.6),navy=mat(0x1b2a4a,.8),glove=mat(0x222428,.6);
+const prof=[[0,0],[.3,0],[.35,.08],[.37,.25],[.39,.45],[.4,.6],[.36,.72],[.22,.8],[0,.82]].map(q=>new THREE.Vector2(q[0],q[1]));
+const torso=part(new THREE.LatheGeometry(prof,28),jacket,0,.9,0);
+[1.08,1.24,1.4].forEach(y=>{part(new THREE.TorusGeometry(.39,.016,6,30),jacketD,0,y,0).rotation.x=Math.PI/2});
+part(new THREE.BoxGeometry(.025,.66,.02),mat(0x2a2a2a,.4,.7),0,1.3,.395);
+part(new THREE.CylinderGeometry(.36,.36,.08,24),navy,0,.93,0);
+{const g=new THREE.TorusGeometry(.23,.09,10,30),q=g.attributes.position;for(let i=0;i<q.count;i++){const k=1+.2*Math.sin(i*12.99)*Math.sin(i*4.1);q.setXYZ(i,q.getX(i)*k,q.getY(i)*k,q.getZ(i)*k)}g.computeVertexNormals();const h=part(g,fur,0,1.69,-.04);h.rotation.x=Math.PI/2+.3}
+part(new THREE.SphereGeometry(.27,18,12,0,Math.PI*2,0,Math.PI*.55),jacket,0,1.7,-.12).rotation.x=-1.1;
+part(new THREE.CylinderGeometry(.16,.2,.12,18),navy,0,1.65,0);
+const head=new THREE.Group();head.position.set(0,1.86,0);body.add(head);
+part(new THREE.SphereGeometry(.19,22,16),skin,0,0,0,head);
+part(new THREE.SphereGeometry(.2,22,12,0,Math.PI*2,0,Math.PI*.55),navy,0,.03,0,head);
+part(new THREE.TorusGeometry(.19,.035,8,26),mat(0x2c3f66,.8),0,.04,0,head).rotation.x=Math.PI/2;
+part(new THREE.SphereGeometry(.065,10,8),fur,0,.24,0,head);
+part(new THREE.SphereGeometry(.035,8,6),skin,0,-.03,.185,head);
+[-.065,.065].forEach(x=>part(new THREE.SphereGeometry(.018,6,4),mat(0x111),x,-.0,.17,head));
+{const gog=new THREE.Group();gog.position.set(0,.1,.12);gog.rotation.x=-.4;head.add(gog);part(new THREE.BoxGeometry(.3,.09,.06),mat(0x15171c,.5),0,0,0,gog);part(new THREE.BoxGeometry(.27,.07,.02),new THREE.MeshStandardMaterial({color:0xff9a3c,roughness:.05,metalness:.95,envMapIntensity:2.2}),0,0,.035,gog)}
+function mkPack(){const bp=new THREE.Group();const lea=mat(0x7a5230,.85);
+ part(new THREE.BoxGeometry(.52,.66,.26),lea,0,0,0,bp);part(new THREE.CylinderGeometry(.26,.26,.26,16,1,false,0,Math.PI),lea,0,.33,0,bp).rotation.set(Math.PI/2,0,Math.PI/2);
+ part(new THREE.BoxGeometry(.4,.3,.1),mat(0x5e3d20,.85),0,-.12,-.16,bp);part(new THREE.CylinderGeometry(.11,.11,.62,14),mat(0x2f6e9e,.7),0,.5,0,bp).rotation.z=Math.PI/2;
+ part(new THREE.CylinderGeometry(.05,.05,.22,10),mat(0xc0c8d0,.25,.9),.3,-.05,0,bp);
+ part(new THREE.CylinderGeometry(.018,.018,.75,6),mat(0x222,.6),-.16,0,-.17,bp).rotation.z=.15;part(new THREE.BoxGeometry(.26,.035,.035),mat(0x9aa3ad,.3,.9),-.11,.35,-.17,bp);return bp}
+{const bp=mkPack();bp.position.set(0,1.3,-.4);body.add(bp)}
+[-.16,.16].forEach(x=>{part(new THREE.BoxGeometry(.06,.62,.035),mat(0x3a2a1a,.8),x,1.3,.39);part(new THREE.BoxGeometry(.06,.035,.5),mat(0x3a2a1a,.8),x,1.6,-.02)});
+function limb(x,y,len,r,m,ball){const g=new THREE.Group();g.position.set(x,y,0);body.add(g);if(ball)part(new THREE.SphereGeometry(r*1.2,14,10),ball,0,0,0,g);part(new THREE.CylinderGeometry(r,r*.85,len,14),m,0,-len/2,0,g);return g}
+const legL=limb(-.15,.92,.8,.13,pants,pants),legR=limb(.15,.92,.8,.13,pants,pants);
+function mkBoot(leg){const b=new THREE.Group();b.position.set(0,-.82,.05);leg.add(b);part(new THREE.BoxGeometry(.22,.17,.34),bootM,0,0,0,b);part(new THREE.BoxGeometry(.24,.05,.38),sole,0,-.1,.01,b);part(new THREE.CylinderGeometry(.13,.14,.08,14),mat(0x2a2a2a,.8),0,.1,-.04,b);return b}
+const bootL=mkBoot(legL),bootR=mkBoot(legR);
+const armL=limb(-.4,1.55,.62,.095,jacket,jacket),armR=limb(.4,1.55,.62,.095,jacket,jacket);armL.rotation.z=-.12;armR.rotation.z=.12;
+[armL,armR].forEach(a=>{const gl=part(new THREE.SphereGeometry(.1,10,8),glove,0,-.66,.02,a);gl.scale.set(1,1.2,1);part(new THREE.CylinderGeometry(.11,.1,.07,12),fur,0,-.58,0,a)});
+const shoeM=new THREE.MeshStandardMaterial({color:0x3a6fa0,roughness:.5,metalness:.4}),skiM=new THREE.MeshStandardMaterial({color:0xd7263d,roughness:.35,metalness:.2});
+const eq=[[],[],[]];[bootL,bootR].forEach(b=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.32,.03,6,24),shoeM);r.scale.set(.75,1.35,1);r.rotation.x=Math.PI/2;r.position.y=-.12;r.castShadow=true;b.add(r);eq[1].push(r);
+ const web=new THREE.Mesh(new THREE.CircleGeometry(.3,16),new THREE.MeshStandardMaterial({color:0x223,transparent:true,opacity:.5,side:THREE.DoubleSide}));web.scale.set(.75,1.35,1);web.rotation.x=-Math.PI/2;web.position.y=-.12;b.add(web);eq[1].push(web);
+ const s2=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,1.9),skiM);s2.position.set(0,-.13,.25);s2.castShadow=true;b.add(s2);eq[2].push(s2)});
+function setGear(i){gear=i;eq.forEach((a,k)=>a.forEach(o=>o.visible=k===i));mEq.forEach((a,k)=>a.forEach(o=>o.visible=k===i&&!!model));drawGear()}
+// personaje 3D profesional con esqueleto y animaciones (si no carga, queda el anterior)
+let model=null,mixer=null,acts={},curAct=null,spine=null,feet=[],mPack=null;const mEq=[[],[],[]],wrap=new THREE.Group();hero.add(wrap);
+function anim3(n,ts=1){const a=acts[n];if(!a)return;a.timeScale=ts;if(curAct===a)return;a.reset().setEffectiveWeight(1).fadeIn(.3).play();if(curAct)curAct.fadeOut(.3);curAct=a}
+const MODEL_URLS=['/_blob/e4250e6be154a529c0833190f566ca6c','https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Soldier.glb'];
+function loadModel(i,ok){if(!THREE.GLTFLoader||i>=MODEL_URLS.length)return;new THREE.GLTFLoader().load(MODEL_URLS[i],ok,undefined,()=>loadModel(i+1,ok))}
+loadModel(0,g=>{model=g.scene;model.rotation.y=Math.PI;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material)o.material.envMapIntensity=.8}});
+ wrap.add(model);body.visible=false;mixer=new THREE.AnimationMixer(model);g.animations.forEach(c=>acts[c.name]=mixer.clipAction(c));anim3('Idle');
+ const bn=n=>model.getObjectByName('mixamorig'+n)||model.getObjectByName('mixamorig:'+n);spine=bn('Spine2');feet=['LeftFoot','RightFoot'].map(bn).filter(Boolean);
+ mPack=mkPack();scene.add(mPack);
+ feet.forEach(()=>{const r=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(.3,.03,6,24),shoeM);ring.scale.set(.75,1.35,1);ring.rotation.x=Math.PI/2;ring.castShadow=true;
+  const web=new THREE.Mesh(new THREE.CircleGeometry(.28,16),new THREE.MeshStandardMaterial({color:0x223,transparent:true,opacity:.5,side:THREE.DoubleSide}));web.scale.set(.75,1.35,1);web.rotation.x=-Math.PI/2;r.add(ring,web);scene.add(r);mEq[1].push(r);
+  const sk=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,1.8),skiM);sk.castShadow=true;const sg2=new THREE.Group();sg2.add(sk);sk.position.z=.2;scene.add(sg2);mEq[2].push(sg2)});setGear(gear)});
+const _v=new THREE.Vector3();
+scene.add(hero);
+const START=new THREE.Vector3(0,0,22);hero.position.copy(START);hero.rotation.y=Math.PI;
+
+/* ---------- PARTÍCULAS ---------- */
+function dotTex(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)}
+const DT=dotTex(),SN=mob?1800:3200,sg=new THREE.BufferGeometry(),sp=new Float32Array(SN*3),sv=new Float32Array(SN);
+for(let i=0;i<SN;i++){sp[i*3]=(Math.random()-.5)*70;sp[i*3+1]=Math.random()*30;sp[i*3+2]=(Math.random()-.5)*70;sv[i]=1+Math.random()*2}
+sg.setAttribute('position',new THREE.BufferAttribute(sp,3));const snow=new THREE.Points(sg,new THREE.PointsMaterial({size:.22,map:DT,transparent:true,depthWrite:false,opacity:.9}));scene.add(snow);
+const SPN=160,spg=new THREE.BufferGeometry(),spp=new Float32Array(SPN*3),spv=[];spg.setAttribute('position',new THREE.BufferAttribute(spp,3));
+const splash=new THREE.Points(spg,new THREE.PointsMaterial({size:.25,map:DT,transparent:true,depthWrite:false,color:0xdff3ff}));splash.visible=false;splash.frustumCulled=false;scene.add(splash);
+function doSplash(p){splash.visible=true;spv.length=0;for(let i=0;i<SPN;i++){spp[i*3]=p.x;spp[i*3+1]=.1;spp[i*3+2]=p.z;const a=Math.random()*6.3,s=1+Math.random()*3;spv.push([Math.cos(a)*s,3+Math.random()*5,Math.sin(a)*s])}}
+// aliento y nieve que salta
+const puffs=[];for(let i=0;i<8;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:DT,color:0xffffff,transparent:true,opacity:0,depthWrite:false}));scene.add(sp);puffs.push({sp,life:0})}
+let puffT=0,puffI=0;const KN=80,kg=new THREE.BufferGeometry(),kp=new Float32Array(KN*3).fill(-50),kv=[];for(let i=0;i<KN;i++)kv.push([0,0,0,0]);kg.setAttribute('position',new THREE.BufferAttribute(kp,3));
+const kick=new THREE.Points(kg,new THREE.PointsMaterial({size:.1,map:DT,transparent:true,depthWrite:false,color:0xf4f8ff}));kick.frustumCulled=false;scene.add(kick);let kI=0;
+function doKick(x,y,z){for(let n=0;n<7;n++){const i=kI++%KN;kp[i*3]=x;kp[i*3+1]=y+.05;kp[i*3+2]=z;kv[i]=[(Math.random()-.5)*1.4,1+Math.random()*1.5,(Math.random()-.5)*1.4,.7]}}
+// huellas
+const prints=[],pm=new THREE.MeshBasicMaterial({color:0x5d6f8c,map:DT,transparent:true,opacity:.55,depthWrite:false});let side=1;let lastPrint=null;
+function addPrint(x,z,rot){const big=gear>0,m=prints.length>70?prints.shift():new THREE.Mesh(new THREE.PlaneGeometry(1,1),pm);m.scale.set(big?.55:.26,big?(gear===2?1.8:.9):.42,1);m.rotation.set(-Math.PI/2,0,rot);side=-side;m.position.set(x+Math.cos(rot)*.16*side,H(x,z)+.03,z-Math.sin(rot)*.16*side);scene.add(m);prints.push(m)}
+// trozos de hielo
+let chunks=[];function breakIce(p){holeAt(p.x,p.z);crackAt(p.x,p.z,true);chunks.forEach(c=>scene.remove(c));chunks=[];
+ for(let i=0;i<8;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(.6+Math.random()*.8,.1,.5+Math.random()*.7),iceMat);const a=i/8*6.3;c.position.set(p.x+Math.cos(a)*1.1,.05,p.z+Math.sin(a)*1.1);c.userData={a,r:(Math.random()-.5)*2};scene.add(c);chunks.push(c)}}
+
+/* ---------- CONTROLES ---------- */
+const keys={},joy={x:0,y:0,id:null};let yaw=0,pitch=.2,drag=null;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+const J=$('#joy'),K=$('#knob');
+function jset(e){const r=J.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}joy.x=dx/m;joy.y=dy/m;K.style.transform=`translate(${dx}px,${dy}px)`}
+J.addEventListener('pointerdown',e=>{joy.id=e.pointerId;J.setPointerCapture(e.pointerId);jset(e);ac()});J.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)jset(e)});
+const jend=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;K.style.transform=''}};J.addEventListener('pointerup',jend);J.addEventListener('pointercancel',jend);
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId,sx:e.clientX,sy:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.08,Math.min(.9,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY}});
+cv.addEventListener('pointerup',e=>{if(drag&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<10)tryPhoto(e);drag=null});
+
+/* ---------- HUD ---------- */
+const ICON=[`<svg viewBox="0 0 40 40"><path d="M12 6h10v16l10 5v5H8v-5l4-3z" fill="#b87a3a" stroke="#5b3a1a" stroke-width="2"/><path d="M8 32h24" stroke="#3a2510" stroke-width="3"/></svg>`,
+ `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="10" ry="17" fill="none" stroke="#7fb7e0" stroke-width="3"/><path d="M12 14h16M11 20h18M12 26h16M20 4v32" stroke="#7fb7e0" stroke-width="1.5"/></svg>`,
+ `<svg viewBox="0 0 40 40"><path d="M8 34 L30 4 M14 36 L36 6" stroke="#ff5d6c" stroke-width="4" stroke-linecap="round"/></svg>`];
+function drawGear(){const shore=hero.position.z>2;$('#gear').innerHTML=GEAR.map((g,i)=>`<button class="g${i===gear?' on':''}" data-i="${i}" ${phase!=='play'?'disabled':''}>${ICON[i]}<span><b>${g.n}</b><small>${fmt(g.a,0)} cm²</small></span></button>`).join('');
+ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>{if(hero.position.z<=2){radio('Solo podés cambiar de equipo en la orilla. ¡Volvé atrás!');return}SFX.click();setGear(+b.dataset.i)})}
+function updLim(){}
+let rT=null;
+function radio(t,ms=7000){const r=$('#radio');r.style.display='grid';r.innerHTML=`${AV}<div><div class="hd">Dra. Vega · Base central</div><p id="rt"></p></div>`;SFX.radio();let i=0;const el=$('#rt');clearInterval(r._iv);r._iv=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(r._iv)},18);clearTimeout(rT);rT=setTimeout(()=>r.style.display='none',ms+t.length*18);r.onclick=()=>r.style.display='none'}
+const AV=`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1b4b6e"/><path d="M12 64 q20 -24 40 0z" fill="#ff6b1a"/><rect x="27" y="40" width="10" height="8" fill="#e8b58c"/><path d="M18 30 q14 -24 28 0 v14 q-14 6 -28 0z" fill="#5b3a22"/><ellipse cx="32" cy="32" rx="11" ry="13" fill="#f2c9a0"/><path d="M21 28 q11 -14 22 0 q-8 -6 -22 0z" fill="#5b3a22"/><circle cx="28" cy="32" r="1.5" fill="#222"/><circle cx="36" cy="32" r="1.5" fill="#222"/><path d="M29 38 q3 2 6 0" stroke="#a5523a" fill="none"/><path d="M17 32 q0 -20 15 -20 q15 0 15 20" stroke="#333" stroke-width="3" fill="none"/><rect x="13" y="29" width="7" height="11" rx="3" fill="#444"/><rect x="44" y="29" width="7" height="11" rx="3" fill="#444"/></svg>`;
+const ov=$('#ov'),ovc=$('#ovc');const show=h=>{ovc.innerHTML=h;ov.style.display='grid'},hide=()=>ov.style.display='none';
+const showPts=()=>$('#pts').textContent=fmt(pts,0)+' pts';
+const nearV=(v,a)=>Math.abs(v-a)<=Math.abs(a)*.02;
+function parseNum(s){s=String(s).trim().replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return s===''?NaN:Number(s)}
+function unitHint(v,a){if(!v)return '';const L=Math.log10(Math.abs(v/a)),k=Math.round(L);if(k!==0&&Math.abs(L-k)<.02)return `Tu resultado da ${k>0?fmt(10**k,0)+' veces más grande':fmt(10**-k,0)+' veces más chico'} que el correcto: <b>revisá las unidades</b>. `;if(nearV(v*G,a)||nearV(v/G,a))return 'Parece que falta (o sobra) multiplicar por <b>g = 9,8 m/s²</b>. ';return ''}
+/* ---------- TIEMPO Y CANJE DE PUNTOS ----------
+   Ajustá estos valores a gusto: */
+const T_PREG=180,   // segundos para cada pregunta
+      T_EXTRA=60,   // segundos que se compran
+      P_EXTRA=30,   // puntos que cuesta comprar tiempo
+      BONUS=20;     // bonus por responder bien rápido (primer intento, antes de la mitad del tiempo)
+let compras=0,ptsGastados=0,tmr=null;
+const fmtT=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+const coin=()=>{tone(988,.08,'square',.06);tone(1319,.25,'square',.06,.08)},tic=()=>tone(1500,.04,'square',.04);
+function ask(q,done){let tries=0,over=false;maxPts+=100;let left=T_PREG,tot=T_PREG;const sol=`<ol class="sol">${q.sol.map(x=>'<li>'+x+'</li>').join('')}</ol>`;
+ show(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="kick">${q.k}</div><div class="hd" id="tt" style="font-size:24px;white-space:nowrap">⏱ ${fmtT(left)}</div></div><div class="bar"><i id="tb" style="background:var(--ok)"></i></div>
+ <p style="margin:6px 0 14px;font-size:17px">${q.t}</p><form id="qf" class="qrow"><input id="qa" inputmode="decimal" autocomplete="off" placeholder="Tu respuesta" aria-label="Tu respuesta"><span class="unit">${q.u}</span><button class="btn">Comprobar</button></form>
+ <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px"><button class="btn ghost" id="buy">⏱ +${T_EXTRA} s por ${P_EXTRA} pts</button><button class="btn ghost" id="bk2" aria-label="Ver fórmulas">📒</button></div><div id="fb"></div>`);
+ const stop=()=>{over=true;clearInterval(tmr);$('#buy').style.display='none'};$('#bk2').onclick=()=>$('#book').onclick();
+ const upd=()=>{$('#tt').textContent='⏱ '+fmtT(Math.max(0,left));const r=left/tot,tb=$('#tb');tb.style.width=Math.max(0,r*100)+'%';tb.style.background=r>.5?'var(--ok)':r>.2?'var(--gold)':'var(--bad)';$('#tt').style.color=left<=20?'var(--bad)':'';const b=$('#buy');b.disabled=pts<P_EXTRA;b.title=pts<P_EXTRA?'No te alcanzan los puntos':''};
+ const fin=()=>{stop();$('#qa').disabled=true;$('#qf button').disabled=true;$('#go').onclick=()=>{SFX.click();hide();done()}};
+ clearInterval(tmr);upd();tmr=setInterval(()=>{if(over)return;left--;upd();if(left<=10&&left>0)tic();
+  if(left<=0){SFX.bad();errs.push(q.topic+' (se terminó el tiempo)');$('#fb').innerHTML=`<div class="fb bad"><b>⏱ ¡Se terminó el tiempo!</b> Así se resuelve:${sol}<div>Respuesta: <b>${fmt(q.a,3)} ${q.u}</b></div></div><div class="row"><button class="btn" id="go">Entendido, sigo</button></div>`;fin()}},1000);
+ $('#buy').onclick=()=>{if(over||pts<P_EXTRA)return;pts-=P_EXTRA;ptsGastados+=P_EXTRA;compras++;showPts();left+=T_EXTRA;tot=Math.max(tot,left);coin();upd()};
+ $('#qf').onsubmit=e=>{e.preventDefault();if(over)return;const v=parseNum($('#qa').value),fb=$('#fb');if(isNaN(v)){fb.innerHTML='<div class="fb warn">Escribí un número (podés usar coma).</div>';return}
+  if(nearV(v,q.a)){if(!tries){racha++;bestR=Math.max(bestR,racha)}else racha=0;const rb=!tries&&racha>1?Math.min(50,10*(racha-1)):0;const bon=(!tries&&left>tot/2?BONUS:0)+rb,p=(tries?60:100)+bon;if(rb)setTimeout(()=>toast('🔥 Racha x'+racha+'  +'+rb),300);pts+=p;showPts();SFX.ok();fb.innerHTML=`<div class="fb good"><b>¡Correcto! +${p} pts</b>${bon?` <span style="color:var(--gold)">(incluye +${bon} por rapidez ⚡)</span>`:''}<details><summary>Ver la resolución</summary>${sol}</details></div><div class="row"><button class="btn" id="go">Seguir</button></div>`;fin()}
+  else{tries++;racha=0;SFX.bad();const uh=unitHint(v,q.a);if(tries<2)fb.innerHTML=`<div class="fb warn"><b>Todavía no.</b> ${uh}<br><b>Pista:</b> ${q.h}</div>`;
+   else{errs.push(q.topic);fb.innerHTML=`<div class="fb bad"><b>Veamos cómo se resuelve:</b>${sol}<div>Respuesta: <b>${fmt(q.a,3)} ${q.u}</b></div></div><div class="row"><button class="btn" id="go">Entendido, sigo</button></div>`;fin()}}};
+ setTimeout(()=>$('#qa')&&$('#qa').focus({preventScroll:true}),50)}
+const bk=$('#bkov');
+$('#book').onclick=()=>{SFX.click();bk.style.display='grid';$('#bkc').innerHTML=`<div class="kick">Bitácora de fórmulas</div><h2 style="font-size:28px;margin:6px 0 10px">Presión sobre sólidos</h2><p><b>P = F / A</b>: presión (Pa) = fuerza (N) ÷ área (m²)</p><p><b>F = m · g</b>: el peso, con g = 9,8 m/s²</p><p><b>1 m² = 10.000 cm²</b> y <b>1 m² = 1.000.000 mm²</b></p><p>Misma fuerza + más área = <b>menos presión</b>. Menos área = <b>más presión</b>.</p>${uwOn||w2done?'<h2 style="font-size:24px;margin:14px 0 8px">Presión en líquidos</h2><p><b>P = ρ · g · h</b>: densidad (kg/m³) × g × profundidad (m)</p><p>Agua: <b>ρ = 1000 kg/m³</b>. 1 kPa = 1000 Pa</p><p><b>P total = P atm + ρ · g · h</b></p>':''}${w3done?'<h2 style="font-size:24px;margin:14px 0 8px">Prensa hidráulica</h2><p><b>F₁ / A₁ = F₂ / A₂</b> y <b>A₁ · d₁ = A₂ · d₂</b></p>':''}<h2 style="font-size:24px;margin:14px 0 8px">Arquímedes</h2><p><b>E = ρ_fluido · g · V_sumergido</b></p><p>Flota si E ≥ Peso. Peso aparente = Peso − E</p><p>Densidad: ρ = m / V</p><p style="color:var(--mute)">Ojo: si estás respondiendo, el reloj sigue corriendo.</p><div class="row"><button class="btn" id="cl">Cerrar</button></div>`;$('#cl').onclick=()=>bk.style.display='none'};
+
+/* ---------- FLUJO DEL NIVEL ---------- */
+const Q1={k:'Antes de salir',t:`Con la mochila cargás <b>${M} kg</b>. Tus dos botas apoyan en total <b>500 cm²</b>. ¿Qué presión ejercés sobre el hielo?`,u:'Pa',a:F/.05,topic:'Presión: P = F / A y pasaje de cm² a m²',
+ h:'P = F / A. Primero el peso: F = m · g. Después pasá el área a m² (1 m² = 10 000 cm²).',sol:[`F = m · g = ${M} · 9,8 = ${fmt(F,1)} N`,`A = 500 cm² ÷ 10 000 = 0,05 m²`,`P = ${fmt(F,1)} N ÷ 0,05 m² = ${fmt(F/.05,0)} Pa`]};
+const Q2={k:'Informe para la base',t:`El hielo del lago aguanta como máximo <b>${fmt(PL,0)} Pa</b>. ¿Cuál es el área mínima de apoyo para cruzarlo sin romperlo?`,u:'m²',a:F/PL,topic:'Despejar el área: A = F / P',
+ h:'Despejá A de P = F / A: A = F / P.',sol:[`A = F / P`,`A = ${fmt(F,1)} N ÷ ${fmt(PL,0)} Pa = ${fmt(F/PL,3)} m²`,`Son unos ${fmt(F/PL*1e4,0)} cm²: por eso las botas (500 cm²) rompen el hielo.`]};
+/* ---------- REGISTRO DE ALUMNOS (Supabase educativa) ---------- */
+const SB_URL='https://knpqzjhuhljdxbconikx.supabase.co',SB_KEY='sb_publishable_Weqd_hFITXD8LLbyR3RUZg_TTwNgIjB';
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+async function rpc(fn,args){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal});const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&d.message)||('HTTP '+r.status));return d}finally{clearTimeout(tm)}}
+let alumno=null,online=false;
+const STN=['El lago helado','Las estacas de la carpa','La caja de provisiones','La laguna bajo el hielo','El tanque del refugio','El tubo en U','El gato hidráulico','¿Cuánto bombear?','Los frenos','El cruce del río','¿Es oro?','El globo meteorológico'];
+function cola(){try{return JSON.parse(LS('exp-cola')||'[]')}catch(e){return[]}}
+async function flushCola(){if(!alumno)return;let q=cola();while(q.length){try{await rpc('exp_guardar',q[0]);q.shift();LS('exp-cola',JSON.stringify(q))}catch(e){break}}}
+function saveRes(name,p,m,n,e){if(!alumno)return;const est=STN.indexOf(name)+1;if(!est)return;const q=cola();q.push({p_alumno:alumno.id,p_estacion:est,p_nombre:name,p_puntos:p,p_maximo:m,p_estrellas:n,p_errores:e,p_extra:{caidas:fails,compras,cristales:nCrys,fotos:nFotos,racha:bestR}});LS('exp-cola',JSON.stringify(q));flushCola()}
+const isIG=/Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+const HEAD=`<h1 style="font-size:38px;margin:6px 0 4px">Expedición física<br><span style="color:var(--acc)">Bajo presión</span></h1>`;
+const IGW=isIG?`<div class="fb warn" style="margin:8px 0"><b>Abrilo en Chrome.</b> Desde Instagram el juego puede andar mal o no guardar tus resultados. Tocá los tres puntitos de arriba y elegí "Abrir en el navegador".</div>`:'';
+function intro(){show(`<div class="kick">Cargando la expedición…</div>${HEAD}`);
+ const qp=new URLSearchParams(location.search),c=(qp.get('c')||'').trim().toUpperCase();if(c&&c!==LS('exp-curso')){LS('exp-curso',c);if(LS('exp-alumno-curso')!==c)LS('exp-alumno',null)}
+ const code=LS('exp-curso'),aid=LS('exp-alumno');
+ (async()=>{try{
+   if(aid){const r=await rpc('exp_alumno_ok',{p_alumno:aid});online=true;if(r&&r.length){alumno={id:aid,nombre:r[0].nombre,apellido:r[0].apellido,curso:r[0].curso};nick=alumno.nombre;return welcome()}LS('exp-alumno',null)}
+   if(code){const r=await rpc('exp_curso_info',{p_codigo:code});online=true;if(r&&r.length)return regForm(code,r[0]);return libre('El código de curso no existe. Pedile a tu profe el link de nuevo.')}
+   libre()}catch(e){libre()}})()}
+function welcome(){flushCola();show(`<div class="kick">${esc(alumno.curso)}</div>${HEAD}<p style="font-size:18px">¡Hola, <b>${esc(alumno.nombre)}</b>! Tus resultados se guardan y le llegan a tu profe.</p>${IGW}<div class="row"><button class="btn" id="go1">Comenzar expedición</button></div><p style="color:var(--mute);font-size:14px">¿No sos ${esc(alumno.nombre)} ${esc(alumno.apellido)}? <a href="#" id="notme" style="color:var(--sky)">Anotarme con otro nombre</a></p><p style="color:var(--mute);font-size:14px;margin-bottom:0">Caminás con el joystick (o con las flechas). Arrastrá la pantalla para girar la cámara. Usá auriculares.</p>`);
+ $('#go1').onclick=startGame;$('#notme').onclick=e=>{e.preventDefault();LS('exp-alumno',null);alumno=null;intro()}}
+function regForm(code,cur){show(`<div class="kick">Inscripción · ${esc(cur.nombre)}${cur.escuela?' · '+esc(cur.escuela):''}</div>${HEAD}${IGW}<form id="rf"><div style="display:grid;gap:8px"><input id="rn" maxlength="40" placeholder="Nombre" aria-label="Nombre" autocomplete="given-name" required><input id="ra" maxlength="40" placeholder="Apellido" aria-label="Apellido" autocomplete="family-name" required><input id="rc" inputmode="tel" maxlength="20" placeholder="Celular (opcional, ej: 2604123456)" aria-label="Celular" autocomplete="tel"></div>
+ <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;color:var(--mute)"><input type="checkbox" id="rk" style="width:24px;height:24px;min-height:24px;padding:0;flex:none;margin-top:2px;accent-color:#ff6b1a"><span>Acepto que el profe guarde mi celular <b>solo para armar el grupo de WhatsApp de la materia</b>. Si soy menor de edad, lo hablé con un adulto responsable. Se borra al terminar el año.</span></label>
+ <div class="row"><button class="btn">Anotarme y empezar</button></div><div id="rm"></div></form><p style="color:var(--mute);font-size:13px;margin-bottom:0">Tu nombre y tus resultados solo los ve tu profe.</p>`);
+ $('#rf').onsubmit=async e=>{e.preventDefault();const n=$('#rn').value.trim(),a=$('#ra').value.trim(),cel=$('#rc').value.trim(),k=$('#rk').checked;
+  if(n.length<2||a.length<2){$('#rm').innerHTML='<div class="fb warn">Escribí tu nombre y tu apellido.</div>';return}
+  if(cel&&!k){$('#rm').innerHTML='<div class="fb warn">Si dejás tu celular, tildá la autorización. Si no, dejalo vacío.</div>';return}
+  $('#rf button').disabled=true;$('#rm').innerHTML='<div style="margin-top:8px">Anotándote…</div>';
+  try{const id=await rpc('exp_registrar',{p_codigo:code,p_nombre:n,p_apellido:a,p_celular:cel||null,p_autoriza:k});LS('exp-alumno',id);LS('exp-alumno-curso',code);alumno={id,nombre:n,apellido:a,curso:cur.nombre};nick=n;SFX.ok();welcome()}
+  catch(err){$('#rf button').disabled=false;const m=String(err.message||'');$('#rm').innerHTML=`<div class="fb bad">${m.includes('celular')?'Revisá el número de celular (solo números, con característica).':m.includes('lleno')?'El curso ya está completo. Avisale a tu profe.':'No se pudo anotar. Revisá la conexión y probá de nuevo.'}</div>`}}}
+function libre(msg){show(`<div class="kick">Modo libre</div>${HEAD}${msg?`<div class="fb warn" style="margin:8px 0">${esc(msg)}</div>`:''}${IGW}<p style="color:var(--mute)">Cruzá un lago congelado, buceá bajo el hielo, levantá un jeep y cruzá el río. En cada paso, la física decide.</p><form id="hf"><input id="nk" maxlength="20" placeholder="Tu apodo de explorador" aria-label="Apodo" value="${esc(nick)}"><div class="row"><button class="btn">Comenzar expedición</button></div></form><p style="color:var(--mute);font-size:13px;margin-bottom:0">Jugando sin el link de tu profe, los resultados no se guardan.</p>`);
+ $('#hf').onsubmit=e=>{e.preventDefault();nick=$('#nk').value.trim()||'Explorador';LS('bp3d-nick',nick);startGame()}}
+function startGame(){ac();startAmb();SFX.click();hide();phase='cine';cineT=0;const h=location.hash;for(let k=2;k<=12;k++)if(h==='#estacion'+k){({2:startSt2,3:startSt3,4:startSt4,5:startSt5,6:startSt6,7:startSt7,8:startSt8,9:startSt9,10:startSt10,11:startSt11,12:startSt12})[k]();return}
+ setTimeout(()=>{radio(`Base central a ${nick}: te habla la Dra. Vega. Tenés que cruzar el lago helado hasta el campamento de la bandera naranja. Antes de salir, un cálculo.`,4000)},600);
+ setTimeout(()=>ask(Q1,startPlay),4200)}
+function startPlay(){phase='play';drawGear();radio(`El sensor dice que el hielo aguanta ${fmt(PL,0)} Pa. Elegí tu equipo en la tableta (solo en la orilla) y caminá hasta la bandera.`)}
+function fall(){phase='fall';fails++;SFX.brk();breakIce(hero.position);doSplash(hero.position);fallT=0;$('#flash').style.boxShadow='inset 0 0 140px 40px rgba(120,200,255,.7)'}
+function respawn(){$('#fade').style.opacity=1;setTimeout(()=>{iceBase();chunks.forEach(c=>scene.remove(c));chunks=[];splash.visible=false;hero.position.copy(START);hero.rotation.y=Math.PI;yaw=0;stab=100;crackLvl=0;warned=false;phase='play';drawGear();$('#flash').style.boxShadow='';
+ $('#fade').style.opacity=0;radio(`¡Te sacamos del agua! Con ${GEAR[gear].n.toLowerCase()} hacías ${fmt(P(),0)} Pa y el hielo aguanta ${fmt(PL,0)} Pa. Misma fuerza, más área: menos presión.`)},900)}
+function win(){phase='win';SFX.win();const ap=Math.max(40,100-30*fails);maxPts+=100;pts+=ap;showPts();if(fails>=2)errs.push('Elegir el área de apoyo según la presión máxima');
+ radio(`¡Llegaste al campamento, ${nick}! Con ${GEAR[gear].n.toLowerCase()} hacías ${fmt(P(),0)} Pa: menos de lo que aguanta el hielo. Último cálculo para el informe.`,5000);setTimeout(()=>ask(Q2,()=>stationDone('El lago helado',`Te caíste al agua ${fails} ${fails===1?'vez':'veces'}.`,startSt2)),3200)}
+function end(){const f=pts/maxPts,n=f>=.9?3:f>=.6?2:1;SFX.win();
+ show(`<div class="kick">Nivel completado</div><h2 style="font-size:34px;margin:6px 0">El lago helado</h2><div class="stars">${[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')}</div><p style="font-family:Rajdhani;font-size:28px;margin:4px 0">${pts} / ${maxPts} pts</p><p>Te caíste al agua <b>${fails}</b> ${fails===1?'vez':'veces'}.</p>${errs.length?`<p>Para repasar: ${errs.join('; ')}.</p>`:'<p>¡Sin errores, impecable!</p>'}<p style="color:var(--mute)">Próximas estaciones (en construcción): la laguna de altura, el campamento con el gato hidráulico y el cruce del río.</p><div class="row"><button class="btn" id="ag">Jugar de nuevo (datos nuevos)</button></div>`);
+ $('#ag').onclick=()=>location.reload()}
+
+
+/* ---------- ESTACIONES 2 Y 3 (presión sobre sólidos) ---------- */
+let stCam=null,mark={p:0,m:0,e:0};const stRes=[];
+const act=$('#act');
+const SFXX={thunk(){tone(130,.14,'triangle',.3);noise(.1,'lowpass',900,.35)},tink(){tone(2300,.15,'square',.04);tone(3150,.35,'sine',.07,.02,2600);noise(.04,'highpass',4000,.2)},
+ sinkBig(){noise(.9,'lowpass',1100,.5,0,1,180);for(let i=0;i<4;i++)SFX.snow()},land(){tone(90,.2,'sine',.3);noise(.15,'lowpass',700,.3)},whoosh(){noise(.25,'bandpass',900,.15,0,1,2500)}};
+function stationDone(name,note,next){const p=pts-mark.p,m=maxPts-mark.m,e=errs.slice(mark.e);mark={p:pts,m:maxPts,e:errs.length};const f=m?p/m:1,n=f>=.9?3:f>=.6?2:1;stRes.push({name,p,m,n});saveRes(name,p,m,n,e);SFX.win();
+ show(`<div class="kick">Estación completada</div><h2 style="font-size:32px;margin:6px 0">${name}</h2><div class="stars">${[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')}</div><p style="font-family:Rajdhani;font-size:26px;margin:4px 0">${p} / ${m} pts</p><p>${note}</p>${e.length?`<p>Para repasar: ${e.join('; ')}.</p>`:'<p>¡Sin errores, impecable!</p>'}<div class="row"><button class="btn" id="nx">Seguir la expedición</button></div>`);
+ $('#nx').onclick=()=>{SFX.click();hide();next()}}
+function goTo(x,z,lx,lz,cam,lk,lvl){condorShot=false;goTo0(x,z,lx,lz,cam,lk,lvl)}
+function goTo0(x,z,lx,lz,cam,lk,lvl){$('#fade').style.opacity=1;setTimeout(()=>{document.body.classList.add('stm');hero.position.set(x,H(x,z),z);hero.rotation.y=Math.atan2(lx-x,lz-z);
+ stCam={pos:cam,look:lk};camPos.copy(cam);look.copy(lk);$('.lvl').textContent=lvl;$('#fade').style.opacity=0},700)}
+function actScore(f){maxPts+=100;pts+=Math.max(40,100-30*f);showPts()}
+
+// --- Estación 2: las estacas de la carpa ---
+const F2=pick([240,300,360]),PR=4e6;const STK=[{n:'Punta fina',a:20},{n:'Punta roma',a:200},{n:'Estaca plana',a:2000}];
+const SX=3.3,SZ=-72.6,SY=H(SX,SZ);
+{const fz=new THREE.Mesh(new THREE.CircleGeometry(1.1,32),new THREE.MeshStandardMaterial({color:0xb4cde0,roughness:.25,metalness:.1,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));fz.rotation.x=-Math.PI/2;fz.position.set(SX,SY+.025,SZ);fz.receiveShadow=true;scene.add(fz)}
+const stake=new THREE.Group();stake.position.set(SX,SY,SZ);scene.add(stake);
+const metal=new THREE.MeshStandardMaterial({color:0xb8c0c8,metalness:.9,roughness:.3});
+function buildStake(k){stake.clear();const sh=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.55,10),metal);sh.position.y=.32;stake.add(sh);
+ const hd=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.04,14),mat(0xff6b1a,.5));hd.position.y=.6;stake.add(hd);let tip;
+ if(k===0){tip=new THREE.Mesh(new THREE.ConeGeometry(.025,.12,10),metal);tip.rotation.x=Math.PI;tip.position.y=.0}
+ else if(k===1){tip=new THREE.Mesh(new THREE.CylinderGeometry(.026,.055,.07,12),metal);tip.position.y=.03}
+ else{tip=new THREE.Mesh(new THREE.BoxGeometry(.32,.05,.22),mat(0x8a5a2b,.8));tip.position.y=.04}
+ stake.add(tip);stake.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+buildStake(1);
+const mal=new THREE.Group();mal.position.set(SX+.72,SY+.68,SZ);scene.add(mal);
+{const h=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.72,8),mat(0x5b3a1a,.7));h.rotation.z=Math.PI/2;h.position.x=-.36;mal.add(h);
+ const hm=new THREE.Mesh(new THREE.BoxGeometry(.12,.14,.14),mat(0x30343a,.4,.6));hm.position.set(-.72,.07,0);mal.add(hm);mal.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+mal.rotation.z=-1.2;mal.visible=false;
+const ropeG=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const rope=new THREE.Line(ropeG,new THREE.LineBasicMaterial({color:0xffd166}));scene.add(rope);
+let sink=0;function ropeUpd(){const tp=new THREE.Vector3(4.1,H(5,FZ-3)+1.0,FZ-2.4),sp2=new THREE.Vector3(SX,SY+.6-sink,SZ);ropeG.setFromPoints([tp,sp2])}ropeUpd();
+const Q21={k:'Antes de clavar',t:`Golpeás la estaca con una fuerza de <b>${F2} N</b>. La punta roma apoya <b>200 mm²</b> sobre el suelo. ¿Qué presión ejercés?`,u:'Pa',a:F2/200e-6,topic:'Presión con áreas chicas: pasaje de mm² a m²',
+ h:'P = F / A. Pasá el área a m²: 1 m² = 1.000.000 mm².',sol:[`A = 200 mm² ÷ 1.000.000 = 0,0002 m²`,`P = F / A = ${F2} N ÷ 0,0002 m² = ${fmt(F2/200e-6,0)} Pa`,`O sea, ${fmt(F2/200e-6/1e6,2)} MPa (megapascales).`]};
+const Q22={k:'Para el manual de la expedición',t:`El suelo congelado necesita al menos <b>4.000.000 Pa</b>. Golpeando con ${F2} N, ¿cuál es el área máxima que puede tener la punta? (en mm²)`,u:'mm²',a:F2/PR*1e6,topic:'Despejar el área máxima: A = F / P (en mm²)',
+ h:'Despejá A = F / P. Te da en m²; para pasarlo a mm² multiplicá por 1.000.000.',sol:[`A = F / P = ${F2} N ÷ 4.000.000 Pa = ${fmt(F2/PR,6)} m²`,`A = ${fmt(F2/PR,6)} × 1.000.000 = ${fmt(F2/PR*1e6,1)} mm²`,`Cualquier punta más chica que eso entra: por eso las estacas tienen punta.`]};
+function startSt2(){phase='st';mal.visible=true;goTo(SX+1.25,SZ-.35,SX,SZ,new THREE.Vector3(SX-3.0,SY+1.5,SZ+1.4),new THREE.Vector3(SX+.4,SY-.15,SZ-.1),'Estación 2 · Las estacas de la carpa');
+ setTimeout(()=>{radio(`¡Se viene viento blanco! Hay que asegurar la carpa. El suelo del campamento está congelado: la estaca entra solo si la presión llega a 4 MPa.`,4500);setTimeout(()=>ask(Q21,st2Play),3600)},900)}
+function st2Play(){let k=1,fl=0,hits=0,busy=false,failK=new Set();sink=0;buildStake(1);stake.position.y=SY;ropeUpd();
+ act.style.display='block';act.innerHTML=`<div class="kick">Clavá la estaca</div><div style="font-size:15px">Golpeás con <b>${F2} N</b>. Hacen falta <b>4.000.000 Pa</b>. Elegí la estaca y golpeá 3 veces.</div><div class="opts">${STK.map((o,i)=>`<button class="o2${i===1?' on':''}" data-i="${i}"><b>${o.n}</b><small>${fmt(o.a,0)} mm²</small></button>`).join('')}</div><button class="btn" id="hit" style="width:100%">Golpear</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||hits>=3)return;SFX.click();k=+b.dataset.i;act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));buildStake(k);sink=0;hits=0;stake.position.y=SY;ropeUpd();$('#am').textContent=''});
+ $('#hit').onclick=()=>{if(busy||hits>=3)return;busy=true;SFXX.whoosh();const P=F2/(STK[k].a*1e-6),ok=P>=PR;
+  let t0=performance.now();const sw=now=>{const q=Math.min(1,(now-t0)/320);mal.rotation.z=-1.2+1.2*q*q;mal.position.y=SY+.68-sink;if(q<1)requestAnimationFrame(sw);else hitDone()};requestAnimationFrame(sw);
+  function hitDone(){doKick(SX,SY+.05,SZ);
+   if(ok){SFXX.thunk();hits++;sink+=.15;stake.position.y=SY-sink;ropeUpd();$('#am').innerHTML=`<b style="color:var(--ok)">¡Entra!</b> ${fmt(P/1e6,1)} MPa ≥ 4 MPa · golpe ${hits} de 3`;
+    if(hits>=3){actScore(fl);if(fl>=2)errs.push('Elegir una punta chica para lograr mucha presión');SFX.ok();setTimeout(()=>{radio(`¡Carpa asegurada! Con ${fmt(STK[k].a,0)} mm² hacías ${fmt(P/1e6,1)} MPa. Con la misma fuerza, menos área da más presión.`,4000);setTimeout(()=>{act.style.display='none';ask(Q22,()=>stationDone('Las estacas de la carpa','Ahora viste el otro lado de P = F / A: para clavar, conviene poca área.',startSt3))},3000)},600)}}
+   else{SFXX.tink();if(!failK.has(k)){failK.add(k);fl++}let j=0;const jig=()=>{stake.rotation.z=Math.sin(j*1.3)*.12*(1-j/18);if(++j<18)requestAnimationFrame(jig);else stake.rotation.z=0};jig();
+    $('#am').innerHTML=`<b style="color:var(--bad)">Rebota.</b> Con ${fmt(STK[k].a,0)} mm² hacés ${fmt(P/1e6,2)} MPa: no alcanza los 4 MPa.`}
+   let t1=performance.now();const up=now=>{const q=Math.min(1,(now-t1)/300);mal.rotation.z=-1.2*q;if(q<1)requestAnimationFrame(up);else busy=false};requestAnimationFrame(up)}}}
+
+// --- Estación 3: la caja de provisiones ---
+const D=pick([[1.2,.6,.4],[1.0,.5,.4],[1.5,.6,.3]]),CMs=pick([60,75,90]),CW=CMs*G;
+const FACES=[{n:'Acostada',a:D[0]*D[1],h:D[2],sx:D[0],sz:D[1],d:`${fmt(D[0])} × ${fmt(D[1])} m`},{n:'De costado',a:D[0]*D[2],h:D[1],sx:D[0],sz:D[2],d:`${fmt(D[0])} × ${fmt(D[2])} m`},{n:'Parada',a:D[1]*D[2],h:D[0],sx:D[1],sz:D[2],d:`${fmt(D[1])} × ${fmt(D[2])} m`}];
+const PM=Math.round((CW/FACES[0].a+CW/FACES[1].a)/2/50)*50;
+const CX=-5,CZ=-75.5,CY=H(CX,CZ);
+{const sp=new THREE.Mesh(new THREE.CircleGeometry(1.7,40),new THREE.MeshStandardMaterial({color:0xf7fbff,roughness:.95,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));sp.rotation.x=-Math.PI/2;sp.position.set(CX,CY+.02,CZ);sp.receiveShadow=true;scene.add(sp);
+ const sled=new THREE.Group();sled.position.set(CX-1.9,CY,CZ+1.2);sled.rotation.y=.5;scene.add(sled);const wd=mat(0x8a5a2b,.8);
+ [[0,.25,0,1.6,.06,.7]].forEach(b=>{const m=new THREE.Mesh(new THREE.BoxGeometry(b[3],b[4],b[5]),wd);m.position.set(b[0],b[1],b[2]);m.castShadow=true;sled.add(m)});
+ [-.3,.3].forEach(z=>{const r=new THREE.Mesh(new THREE.BoxGeometry(1.9,.04,.05),metal);r.position.set(0,.04,z);sled.add(r);[-.5,.5].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.04,.2,.04),wd);l.position.set(x,.14,z);sled.add(l)})})}
+const crTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#9a6b3a';g.fillRect(0,0,256,256);for(let i=0;i<6;i++){g.fillStyle=i%2?'#8d5f31':'#a57442';g.fillRect(0,i*43,256,41);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,i*43+41,256,2)}
+ g.fillStyle='#ff6b1a';g.fillRect(0,20,256,14);g.fillRect(0,222,256,14);g.fillStyle='rgba(20,20,30,.75)';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('PROVISIONES',128,138);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+const crate=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({map:crTex,roughness:.8}));crate.castShadow=true;crate.receiveShadow=true;scene.add(crate);
+const foot=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xff6b1a,transparent:true,opacity:.45,depthWrite:false}));foot.rotation.x=-Math.PI/2;foot.position.set(CX,CY+.04,CZ);scene.add(foot);
+let ori=0,cy0=1.1,csink=0;function crUpd(){const f=FACES[ori];crate.scale.set(f.sx,f.h,f.sz);crate.position.set(CX,CY+f.h/2+cy0-csink,CZ);foot.scale.set(f.sx,f.sz,1)}crUpd();
+const Q31={k:'Antes de bajar la caja',t:`La caja de provisiones mide <b>${fmt(D[0])} × ${fmt(D[1])} × ${fmt(D[2])} m</b> y tiene una masa de <b>${CMs} kg</b>. Si la apoyás parada (sobre la cara de ${FACES[2].d}), ¿qué presión hace sobre la nieve?`,u:'Pa',a:CW/FACES[2].a,topic:'Presión de un cuerpo según la cara de apoyo',
+ h:'El peso es F = m · g. El área de apoyo es el producto de las dos medidas de la cara que toca la nieve.',sol:[`F = ${CMs} kg · 9,8 m/s² = ${fmt(CW,1)} N`,`A = ${FACES[2].d} = ${fmt(FACES[2].a,3)} m²`,`P = ${fmt(CW,1)} N ÷ ${fmt(FACES[2].a,3)} m² = ${fmt(CW/FACES[2].a,0)} Pa`]};
+const Q32={k:'Conclusión',t:`¿Cuántas veces mayor es la presión de la caja <b>parada</b> que <b>acostada</b>?`,u:'veces',a:FACES[0].a/FACES[2].a,topic:'Relación inversa entre presión y área',
+ h:'El peso es el mismo en los dos casos: la presión es inversamente proporcional al área. Compará las áreas.',sol:[`Acostada: A = ${fmt(FACES[0].a,3)} m². Parada: A = ${fmt(FACES[2].a,3)} m²`,`Con el mismo peso, P_parada / P_acostada = A_acostada / A_parada`,`= ${fmt(FACES[0].a,3)} ÷ ${fmt(FACES[2].a,3)} = ${fmt(FACES[0].a/FACES[2].a,2)} veces`]};
+function startSt3(){mal.visible=false;ori=2;cy0=1.1;csink=0;crUpd();goTo(CX-1.5,CZ+.5,CX,CZ,new THREE.Vector3(CX+2.5,CY+2.3,CZ+3.9),new THREE.Vector3(CX-.3,CY-.25,CZ),'Estación 3 · La caja de provisiones');
+ setTimeout(()=>{radio(`Última tarea antes de la tormenta: bajar la caja de provisiones del trineo. La nieve de acá es blanda: aguanta ${fmt(PM,0)} Pa.`,4500);setTimeout(()=>ask(Q31,st3Play),3600)},900)}
+function st3Play(){let fl=0,busy=false,done=false,failO=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Bajá la caja sin que se hunda</div><div style="font-size:15px">Pesa <b>${fmt(CW,0)} N</b>. La nieve aguanta <b>${fmt(PM,0)} Pa</b>. Elegí cómo apoyarla: lo naranja es el área de apoyo.</div><div class="opts">${FACES.map((f,i)=>`<button class="o2${i===ori?' on':''}" data-i="${i}"><b>${f.n}</b><small>${f.d}</small></button>`).join('')}</div><button class="btn" id="put" style="width:100%">Apoyar la caja</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();ori=+b.dataset.i;cy0=1.1;csink=0;crUpd();act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));$('#am').textContent=''});
+ $('#put').onclick=()=>{if(busy||done)return;busy=true;const f=FACES[ori],P=CW/f.a,ok=P<=PM;let t0=performance.now();
+  const dn=now=>{const q=Math.min(1,(now-t0)/700);cy0=1.1*(1-q*q);crUpd();if(q<1)return requestAnimationFrame(dn);SFXX.land();doKick(CX,CY,CZ);
+   if(ok){done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Elegir la cara de mayor área para bajar la presión');$('#am').innerHTML=`<b style="color:var(--ok)">¡Aguanta!</b> ${f.n}: ${fmt(P,0)} Pa ≤ ${fmt(PM,0)} Pa.`;
+    setTimeout(()=>{radio(`¡Provisiones a salvo! Acostada, la caja reparte su peso en ${fmt(f.a,2)} m² y hace solo ${fmt(P,0)} Pa.`,4000);setTimeout(()=>{act.style.display='none';ask(Q32,()=>stationDone('La caja de provisiones','Mismo peso, distinta cara: la presión cambia en proporción inversa al área.',finalRep))},3000)},700)}
+   else{if(!failO.has(ori)){failO.add(ori);fl++}SFXX.sinkBig();let t1=performance.now();const sk=n2=>{const r=Math.min(1,(n2-t1)/1000);csink=.38*r;crUpd();if(r<1)requestAnimationFrame(sk);else busy=false};requestAnimationFrame(sk);for(let i=0;i<3;i++)setTimeout(()=>doKick(CX+(Math.random()-.5)*f.sx,CY,CZ+(Math.random()-.5)*f.sz),i*200);
+    $('#am').innerHTML=`<b style="color:var(--bad)">¡Se hunde!</b> ${f.n}: ${fmt(P,0)} Pa supera los ${fmt(PM,0)} Pa. Probá con otra cara.`}};requestAnimationFrame(dn)}}
+
+// --- Informe final ---
+function finalRep(){const tot=stRes.reduce((a,r)=>a+r.n,0);SFX.win();
+ show(`<div class="kick">Informe de autoevaluación</div><h1 style="font-size:34px;margin:6px 0">${w4done?'¡Expedición completa, ':'¡Bien hecho, '}${esc(nick)}!</h1><p style="font-family:Rajdhani;font-size:26px;margin:0">${pts} / ${maxPts} pts · ${tot}/${stRes.length*3} ★</p>
+ ${stRes.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #2c4377;padding:10px 0;margin-top:6px"><span><b>${r.name}</b><br><small style="color:var(--mute)">${r.p} / ${r.m} pts</small></span><span style="color:var(--gold);font-size:22px;white-space:nowrap">${'★'.repeat(r.n)}<span style="color:#2c4377">${'★'.repeat(3-r.n)}</span></span></div>`).join('')}
+ ${compras?`<p style="color:var(--gold)">⏱ Compraste tiempo ${compras} ${compras===1?'vez':'veces'} (−${ptsGastados} pts).</p>`:''}<h3 style="font-size:20px;margin-top:14px">Qué repasar</h3>${errs.length?`<ul>${errs.map(e=>'<li>'+e+'</li>').join('')}</ul>`:'<p>Nada: resolviste todo. ¡Excelente!</p>'}
+ <p>💎 Cristales: <b>${nCrys}/8</b> · 📷 Fotos del cóndor: <b>${nFotos}</b> · 🔥 Mejor racha: <b>${bestR}</b></p><p style="color:var(--mute)">Mundo 1: <b>P = F / A</b>. Para no hundirse, más área; para clavar, menos área.${w2done?' Mundo 2: <b>P = ρ · g · h</b>. La presión depende solo de la profundidad (no de la cantidad de líquido), y en el tubo en U se igualan las presiones: ρ₁ · h₁ = ρ₂ · h₂.':''}${w3done?' Mundo 3: <b>F₁ / A₁ = F₂ / A₂</b>. La presión se transmite igual a todo el líquido: ganás fuerza pero perdés recorrido.':''}${w4done?' Mundo 4: <b>E = ρ · g · V</b>. Todo cuerpo sumergido en un fluido (agua o aire) recibe un empuje igual al peso del fluido que desaloja.':''}</p><p style="color:var(--mute)">${w4done?'¡Completaste las 12 estaciones de la expedición!':''}</p><div class="row">${w2done?'':'<button class="btn" id="m2">Seguir: Mundo 2 · Presión en líquidos</button>'}<button class="btn ghost" id="ag">Jugar de nuevo (datos nuevos)</button></div>`);
+ $('#ag').onclick=()=>location.reload();if($('#m2'))$('#m2').onclick=()=>{SFX.click();hide();startSt4()}}
+
+
+/* ---------- MUNDO 2 · ESTACIÓN 4: LA LAGUNA BAJO EL HIELO (presión en líquidos) ---------- */
+let curScene=scene,uw=null,uwOn=false,w2done=false,dep=0,depT=0,uwL={};
+const HM=pick([20,25,30]),PMX=RHO_W()*G*HM,TD=pick([12,14,16,18]),ALT=pick([{a:3000,p:70000},{a:2500,p:75000}]);
+function RHO_W(){return 1000}
+function uwAmb(){stopAmb();const a=ac();if(!a||muted)return;const s2=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();s2.buffer=nb(a);s2.loop=true;f.type='lowpass';f.frequency.value=260;g.gain.value=.12;l.frequency.value=.2;lg.gain.value=90;l.connect(lg).connect(f.frequency);s2.connect(f).connect(g).connect(a.destination);s2.start();l.start();amb={s:s2,l,l2:l}}
+const UWS={inhale(){noise(.7,'bandpass',1700,.07,0,2.5,2300)},exhale(){for(let i=0;i<9;i++)tone(220+Math.random()*380,.09,'sine',.07,.05+i*.07+Math.random()*.05,700)},beep(){tone(1250,.12,'square',.05)},grab(){tone(660,.1,'triangle',.15);tone(990,.25,'triangle',.15,.1)}};
+function txtSprite(t){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(10,30,45,.75)';g.fillRect(8,12,112,40);g.fillStyle='#ffd166';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText(t,64,44);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sp.scale.set(1,.5,1);return sp}
+function buildUW(){uw=new THREE.Scene();uw.background=new THREE.Color(0x2a86b0);uw.fog=new THREE.FogExp2(0x2a86b0,.05);uw.environment=scene.environment;
+ const su=new THREE.DirectionalLight(0xbfe8ff,1.3);su.position.set(4,25,6);su.castShadow=true;su.shadow.mapSize.set(1024,1024);Object.assign(su.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:80});uw.add(su,su.target);
+ const he=new THREE.HemisphereLight(0x8fd3f0,0x0a1a22,.7);uw.add(he);const lamp=new THREE.SpotLight(0xfff2d6,0,18,.6,.5,1.2);uw.add(lamp,lamp.target);uwL={su,he,lamp};
+ const icem=new THREE.MeshStandardMaterial({color:0xd6f2ff,emissive:0x4aa3cc,emissiveIntensity:.7,roughness:.3,side:THREE.DoubleSide});const ic=new THREE.Mesh(new THREE.PlaneGeometry(240,240),icem);ic.rotation.x=Math.PI/2;ic.position.y=.4;uw.add(ic);
+ const hole=new THREE.Mesh(new THREE.CircleGeometry(1.3,32),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));hole.rotation.x=Math.PI/2;hole.position.set(0,.38,0);uw.add(hole);
+ {const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.15,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,4,128);const tx=new THREE.CanvasTexture(c);
+  uwL.rays=[];for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(1.1+i*.3,4+i*1.5,34,24,1,true),new THREE.MeshBasicMaterial({map:tx,color:0xa8e6ff,transparent:true,opacity:.09,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.position.set((i-1.5)*.4,-16.6,(i%2)*.3);m.rotation.z=(i-1.5)*.05;uw.add(m);uwL.rays.push(m)}}
+ const rockM=new THREE.MeshStandardMaterial({color:0x51606b,roughness:.95,flatShading:true});
+ {const g=new THREE.PlaneGeometry(90,60,70,48),q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i);q.setZ(i,1.2*n3(x*.25,y*.25,1)+.5*n3(x*.9,y*.9,3)+.25*n3(x*2,y*2,5))}g.computeVertexNormals();const w=new THREE.Mesh(g,rockM);w.position.set(0,-28,-3.4);w.receiveShadow=true;uw.add(w)}
+ {const g=new THREE.PlaneGeometry(120,120,60,60);g.rotateX(-Math.PI/2);const q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i);q.setY(i,1.5*n3(x*.15,1,z*.15)+.5*n3(x*.6,2,z*.6))}g.computeVertexNormals();const b=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x5b5a4c,roughness:1,flatShading:true}));b.position.y=-42;b.receiveShadow=true;uw.add(b)}
+ const dg=new THREE.DodecahedronGeometry(1,1);seed=41;for(let i=0;i<26;i++){const r=new THREE.Mesh(dg,rockM),sc=.4+rnd()*1.1;r.scale.set(sc*1.6,sc,sc*1.2);r.position.set(-6+rnd()*12,-3-rnd()*37,-2.9+rnd()*.4);r.rotation.set(rnd(),rnd(),rnd());r.castShadow=r.receiveShadow=true;uw.add(r)}
+ for(let i=0;i<18;i++){const r=new THREE.Mesh(dg,rockM),sc=.5+rnd()*2;r.position.set(-15+rnd()*30,-41.5,-3+rnd()*14);r.scale.setScalar(sc);r.castShadow=true;uw.add(r)}
+ const ledge=new THREE.Mesh(dg,rockM);ledge.scale.set(1.5,.45,1.2);ledge.position.set(1.4,-TD-.42,-2.2);ledge.castShadow=ledge.receiveShadow=true;uw.add(ledge);
+ const rp=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,42,6),mat(0xffd166,.6));rp.position.set(.9,-21,-.7);uw.add(rp);
+ for(let m=5;m<=40;m+=5){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.25,8),mat(0xd7263d,.5));b.position.set(.9,-m,-.7);uw.add(b);const lb=txtSprite(m+' m');lb.position.set(1.55,-m,-.7);uw.add(lb)}
+ const cap=new THREE.Group();const cb=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.62,18),mat(0xff6b1a,.45,.2));cb.rotation.z=Math.PI/2;cap.add(cb);[-.33,.33].forEach(x=>{const e=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.06,18),metal);e.rotation.z=Math.PI/2;e.position.x=x;cap.add(e)});
+ const bea=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),new THREE.MeshBasicMaterial({color:0xffb347}));bea.position.y=.2;cap.add(bea);const bl=new THREE.PointLight(0xff9a3c,1.5,6);bl.position.y=.4;cap.add(bl);cap.position.set(1.4,-TD+.15,-2.2);cap.traverse(o=>{if(o.isMesh)o.castShadow=true});uw.add(cap);uwL.cap=cap;uwL.bl=bl;uwL.bea=bea;
+ const N=1200,g=new THREE.BufferGeometry(),pp=new Float32Array(N*3);for(let i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*24;pp[i*3+1]=(Math.random()-.5)*24;pp[i*3+2]=(Math.random()-.5)*24}g.setAttribute('position',new THREE.BufferAttribute(pp,3));
+ const ms=new THREE.Points(g,new THREE.PointsMaterial({size:.06,map:DT,transparent:true,depthWrite:false,color:0xcfe8df,opacity:.7}));uw.add(ms);uwL.ms=ms;
+ const BN=70,bg=new THREE.BufferGeometry(),bp2=new Float32Array(BN*3).fill(-99);bg.setAttribute('position',new THREE.BufferAttribute(bp2,3));const bub=new THREE.Points(bg,new THREE.PointsMaterial({size:.12,map:DT,transparent:true,depthWrite:false,color:0xeaf8ff}));bub.frustumCulled=false;uw.add(bub);uwL.bub=bub;uwL.bv=new Array(BN).fill(0);uwL.bi=0;
+ const tank=new THREE.Group();[-.11,.11].forEach(x=>{const c2=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.62,14),mat(0xffd166,.35,.5));c2.position.x=x;tank.add(c2)});const vlv=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.12,8),metal);vlv.position.y=.36;tank.add(vlv);tank.traverse(o=>{if(o.isMesh)o.castShadow=true});uw.add(tank);uwL.tank=tank;
+ uwL.breath=2;uwL.beep=0;uwL.carry=false}
+const fogA=new THREE.Color(0x2a86b0),fogB=new THREE.Color(0x03141f),_c=new THREE.Color();
+function uwTick(dt,t){dep+=(depT-dep)*Math.min(1,dt*1.6);const k=Math.min(1,dep/40);_c.copy(fogA).lerp(fogB,Math.pow(k,.7));uw.background.copy(_c);uw.fog.color.copy(_c);
+ uwL.su.intensity=1.4*Math.exp(-dep/11);uwL.he.intensity=.08+.65*Math.exp(-dep/16);uwL.lamp.intensity=Math.min(2.2,dep/8);
+ hero.position.set(.12*Math.sin(t*.7),-dep-1.25+.06*Math.sin(t*1.3),0);hero.rotation.y=Math.atan2(1.4,-2.2)+.15*Math.sin(t*.3);
+ const hp=hero.position;uwL.su.position.set(hp.x+4,hp.y+25,6);uwL.su.target.position.copy(hp);uwL.lamp.position.set(hp.x,hp.y+1.7,hp.z+.3);uwL.lamp.target.position.set(1.4,hp.y+.4,-2.4);
+ if(spine){spine.getWorldPosition(_v);const ry=hero.rotation.y;uwL.tank.position.set(_v.x-Math.sin(ry)*.3,_v.y-.08,_v.z-Math.cos(ry)*.3);uwL.tank.rotation.y=ry}else{uwL.tank.position.set(hp.x-.3*Math.sin(hero.rotation.y),hp.y+1.3,hp.z-.3*Math.cos(hero.rotation.y));uwL.tank.rotation.y=hero.rotation.y}
+ if(uwL.carry)uwL.cap.position.set(hp.x+.35,hp.y+1.05,hp.z+.1);
+ uwL.bl.intensity=uwL.carry?0:(Math.sin(t*5)>0?1.8:.2);uwL.bea.visible=uwL.bl.intensity>1;
+ for(const r of uwL.rays){r.position.y=-16.6;r.material.opacity=.05+.04*Math.sin(t*.6+r.position.x*3);r.rotation.y+=dt*.03}
+ uwL.ms.position.set(hp.x,hp.y+1,hp.z);uwL.ms.rotation.y+=dt*.01;
+ const P=RHO_W()*G*dep,r=P/PMX;
+ uwL.breath-=dt;if(uwL.breath<=0){uwL.breath=r>.85?2.4:4.6;UWS.inhale();setTimeout(()=>{if(!uwOn)return;UWS.exhale();const bp2=uwL.bub.geometry.attributes.position.array;for(let n=0;n<9;n++){const i=uwL.bi++%uwL.bv.length;bp2[i*3]=hp.x+(Math.random()-.5)*.2;bp2[i*3+1]=hp.y+1.9;bp2[i*3+2]=hp.z+.2;uwL.bv[i]=1+Math.random()}},900)}
+ const bp2=uwL.bub.geometry.attributes.position.array;for(let i=0;i<uwL.bv.length;i++)if(uwL.bv[i]>0){bp2[i*3+1]+=uwL.bv[i]*dt*1.4;bp2[i*3]+=Math.sin(t*4+i)*dt*.2;if(bp2[i*3+1]>0){uwL.bv[i]=0;bp2[i*3+1]=-99}}uwL.bub.geometry.attributes.position.needsUpdate=true;
+ if(r>.85&&!uwL.done){uwL.beep-=dt;if(uwL.beep<=0){uwL.beep=r>1?.3:.7;UWS.beep()}}
+ const g=$('#gauge');g.innerHTML=`<div class="lab" style="color:var(--mute)">Profundidad</div><div class="big">${fmt(dep,1)} m</div><div class="lab" style="color:var(--mute);margin-top:6px">Manómetro (agua)</div><div class="big" style="color:${r>1?'var(--bad)':r>.85?'var(--gold)':'var(--ink)'}">${fmt(P/1000,1)} kPa</div><div class="bar"><i style="width:${Math.min(100,r*100)}%;background:${r>1?'var(--bad)':r>.85?'var(--gold)':'var(--ok)'}"></i></div><div class="lab" style="color:var(--mute)">Visor: hasta ${fmt(PMX/1000,0)} kPa</div>`;
+ stCam.pos.set(hp.x+3.3,hp.y+1.9,hp.z+4.3);stCam.look.set(.75,hp.y+.55,-1.2)}
+const Q41={k:'Antes de bajar',t:`La cápsula con muestras quedó a <b>${TD} m</b> de profundidad. ¿Qué presión ejerce el agua a esa profundidad? (Solo el agua, sin la atmósfera; ρ = 1000 kg/m³.)`,u:'Pa',a:1000*G*TD,topic:'Presión hidrostática: P = ρ · g · h',
+ h:'En un líquido, P = ρ · g · h: densidad × gravedad × profundidad.',sol:[`P = ρ · g · h`,`P = 1000 kg/m³ · 9,8 m/s² · ${TD} m = ${fmt(1000*G*TD,0)} Pa`,`Es decir, ${fmt(G*TD,1)} kPa.`]};
+const Q42={k:'Informe de seguridad',t:`El visor de tu casco aguanta hasta <b>${fmt(PMX/1000,0)} kPa</b>. ¿Cuál es la profundidad máxima a la que podés bajar?`,u:'m',a:HM,topic:'Despejar la profundidad: h = P / (ρ · g)',
+ h:'Despejá h de P = ρ · g · h, y pasá los kPa a Pa (1 kPa = 1000 Pa).',sol:[`P = ${fmt(PMX/1000,0)} kPa = ${fmt(PMX,0)} Pa`,`h = P / (ρ · g) = ${fmt(PMX,0)} ÷ (1000 · 9,8)`,`h = ${HM} m`]};
+const Q43={k:'Bonus de altura',t:`La laguna está a <b>${fmt(ALT.a,0)} m</b> sobre el nivel del mar, donde la presión atmosférica es <b>${fmt(ALT.p,0)} Pa</b>. ¿Cuál es la presión <b>total</b> sobre vos a ${TD} m de profundidad?`,u:'Pa',a:ALT.p+1000*G*TD,topic:'Presión total: P = P atm + ρ · g · h',
+ h:'Sobre el agua también empuja el aire: P total = P atmosférica + ρ · g · h.',sol:[`Agua: ρ · g · h = ${fmt(1000*G*TD,0)} Pa`,`P total = ${fmt(ALT.p,0)} + ${fmt(1000*G*TD,0)} = ${fmt(ALT.p+1000*G*TD,0)} Pa`,`A nivel del mar la atmósfera hace unos 101.300 Pa; en altura hay menos aire encima y la presión es menor.`]};
+function startSt4(){phase='st';mal.visible=false;if(!uw)buildUW();$('#fade').style.opacity=1;
+ setTimeout(()=>{document.body.classList.add('stm','uw');uw.add(hero);if(mPack)mPack.visible=false;eq.forEach(a=>a.forEach(o=>o.visible=false));mEq.forEach(a=>a.forEach(o=>o.visible=false));
+  curScene=uw;if(comp)comp.passes[0].scene=uw;uwOn=true;dep=0;depT=0;stCam={pos:new THREE.Vector3(3.4,1,4.4),look:new THREE.Vector3(.7,-.2,-1.1)};camPos.copy(stCam.pos);look.copy(stCam.look);
+  $('.lvl').textContent='Mundo 2 · Estación 4 · La laguna bajo el hielo';$('#visor').style.display='block';$('#gauge').style.display='block';uwAmb();$('#fade').style.opacity=0;
+  setTimeout(()=>{radio(`Día 2. Bajo el hielo de la laguna quedó una cápsula con muestras del glaciar. Bajá por el cabo guía, pero ojo: cuanto más hondo, más presión hace el agua.`,4500);setTimeout(()=>ask(Q41,st4Play),3800)},900)},800)}
+function st4Play(){let fl=0,was=false;uwL.done=false;
+ act.style.display='block';act.innerHTML=`<div class="kick">Bajá a buscar la cápsula</div><div style="font-size:15px">Está a <b>${TD} m</b> (buscá la luz naranja). Tu visor aguanta hasta <b>${fmt(PMX/1000,0)} kPa</b>.</div><input type="range" id="dsl" min="0" max="40" step="0.5" value="${depT}" aria-label="Profundidad" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute)"><span>Superficie</span><span>40 m</span></div><button class="btn" id="grab" style="width:100%;margin-top:8px" disabled>Agarrar la cápsula</button><div class="msg" id="am"></div>`;
+ const sl=$('#dsl');let lastB=0;
+ const chk=()=>{const d=depT;if(d>HM&&!was){was=true;fl++;SFX.crack();$('#cracks').style.display='block';$('#flash').style.boxShadow='inset 0 0 140px 40px rgba(255,60,60,.45)';radio('¡Alerta! ¡El visor se está rajando! ¡Subí ya!',3000);$('#am').innerHTML=`<b style="color:var(--bad)">¡Crack!</b> Superaste los ${fmt(PMX/1000,0)} kPa que aguanta el visor.`}
+  if(d<=HM&&was){was=false;$('#cracks').style.display='none';$('#flash').style.boxShadow='';$('#am').innerHTML='Uf, subiste a tiempo.'}
+  $('#grab').disabled=Math.abs(d-TD)>.6||d>HM};
+ sl.oninput=()=>{depT=+sl.value;if(performance.now()-lastB>200){SFX.bubble&&0;tone(300+Math.random()*300,.06,'sine',.05,0,800);lastB=performance.now()}chk()};
+ $('#grab').onclick=()=>{if(uwL.done)return;uwL.done=true;uwL.carry=true;UWS.grab();SFX.ok();actScore(fl);if(fl>=2)errs.push('Respetar la profundidad máxima según la presión');sl.disabled=true;
+  $('#am').innerHTML=`<b style="color:var(--ok)">¡Cápsula recuperada!</b> A ${TD} m el agua hace ${fmt(G*TD,1)} kPa.`;
+  setTimeout(()=>{depT=0;radio(`¡Excelente! Subí despacio. ¿Notaste el manómetro? La presión del agua crece en proporción a la profundidad: el doble de hondo, el doble de presión.`,4500);
+   setTimeout(()=>{act.style.display='none';ask(Q42,()=>ask(Q43,()=>{stationDone('La laguna bajo el hielo','Bajo el agua la presión crece con la profundidad: P = ρ · g · h.',startSt5)}))},3800)},900)}}
+
+
+/* ---------- regreso a la superficie ---------- */
+function surface(){if(!uwOn)return;uwOn=false;scene.add(hero);curScene=scene;if(comp)comp.passes[0].scene=scene;document.body.classList.remove('uw');$('#visor').style.display='none';$('#gauge').style.display='none';$('#cracks').style.display='none';$('#flash').style.boxShadow='';stopAmb();startAmb()}
+function goSurf(x,z,lx,lz,cam,lk,lvl){condorShot=false;goSurf0(x,z,lx,lz,cam,lk,lvl)}
+function goSurf0(x,z,lx,lz,cam,lk,lvl){$('#fade').style.opacity=1;setTimeout(()=>{surface();document.body.classList.add('stm');mal.visible=false;hero.position.set(x,H(x,z),z);hero.rotation.y=Math.atan2(lx-x,lz-z);stCam={pos:cam,look:lk};camPos.copy(cam);look.copy(lk);$('.lvl').textContent=lvl;$('#fade').style.opacity=0},700)}
+const wtrM=()=>new THREE.MeshStandardMaterial({color:0x2f86c0,transparent:true,opacity:.62,roughness:.1,metalness:.1});
+const glsM=new THREE.MeshStandardMaterial({color:0xdff3ff,transparent:true,opacity:.22,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false});
+
+/* ---------- MUNDO 2 · ESTACIÓN 5: EL TANQUE DEL REFUGIO ---------- */
+const HT=pick([4,5]),PMIN=pick([25000,30000]),VD=[1,2,3.5];
+const TX=-8,TZ=-66,TY=H(TX,TZ);
+const t5=new THREE.Group();t5.position.set(TX,TY,TZ);scene.add(t5);
+{const base=new THREE.Mesh(new THREE.BoxGeometry(2.8,.2,2.8),mat(0x8a8f96,.9));base.position.y=.1;base.receiveShadow=base.castShadow=true;t5.add(base);
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,HT+.35,40,1,true),glsM);sh.position.y=.2+(HT+.35)/2;t5.add(sh);
+ const wt=new THREE.Mesh(new THREE.CylinderGeometry(.97,.97,HT,40),wtrM());wt.position.y=.2+HT/2;t5.add(wt);
+ [.2,.2+HT+.35].forEach(y=>{const r=new THREE.Mesh(new THREE.TorusGeometry(1,.04,8,40),metal);r.rotation.x=Math.PI/2;r.position.y=y;t5.add(r)});
+ const np=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,HT+.35,16,1,true),glsM);np.position.set(-1.7,.2+(HT+.35)/2,0);t5.add(np);
+ const nw=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,HT,16),wtrM());nw.position.set(-1.7,.2+HT/2,0);t5.add(nw);
+ const hp2=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.75,12),metal);hp2.rotation.z=Math.PI/2;hp2.position.set(-1.35,.32,0);t5.add(hp2);
+ const lb=txtSprite('caño angosto');lb.scale.set(1.4,.7,1);lb.position.set(-1.7,.2+HT+.75,0);t5.add(lb);
+ VD.forEach(d=>{const y=.2+HT-d;const pp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.3,10),metal);pp.rotation.z=Math.PI/2;pp.position.set(1.12,y,0);t5.add(pp);
+  const wh=new THREE.Mesh(new THREE.TorusGeometry(.09,.022,6,16),mat(0xd7263d,.5));wh.rotation.y=Math.PI/2;wh.position.set(1.22,y,0);t5.add(wh);
+  const l2=txtSprite(fmt(d,1)+' m');l2.scale.set(.9,.45,1);l2.position.set(1.75,y+.28,0);t5.add(l2)});
+ const sl=txtSprite('superficie');sl.scale.set(1.2,.6,1);sl.position.set(0,.2+HT+.7,0);t5.add(sl);
+ t5.traverse(o=>{if(o.isMesh&&o.material!==glsM)o.castShadow=true})}
+const filt=new THREE.Group();filt.position.set(TX+4.2,TY,TZ+1.6);scene.add(filt);
+{const b=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.7),mat(0xe8edf2,.5));b.position.y=.55;b.castShadow=true;filt.add(b);const st=new THREE.Mesh(new THREE.BoxGeometry(.92,.12,.72),mat(0x1f6feb,.5));st.position.y=.9;filt.add(st);
+ const lt=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0xff3b3b}));lt.position.set(0,1.2,0);filt.add(lt);filt.userData.lt=lt;
+ const l3=txtSprite('potabilizadora');l3.scale.set(1.5,.75,1);l3.position.set(0,1.65,0);filt.add(l3)}
+const JN=220,jg=new THREE.BufferGeometry(),jp=new Float32Array(JN*3).fill(-99);jg.setAttribute('position',new THREE.BufferAttribute(jp,3));
+const jet=new THREE.Points(jg,new THREE.PointsMaterial({size:.16,map:DT,transparent:true,depthWrite:false,color:0x1f78c8}));jet.frustumCulled=false;scene.add(jet);let jetD=0,jetOn=false;
+function jetTick(t){if(!jetOn)return;const y0=.2+HT-jetD,v=Math.sqrt(2*G*jetD),T=Math.sqrt(2*y0/G);for(let i=0;i<JN;i++){const sx=((i/JN)+t*.9)%1,tau=sx*T;jp[i*3]=TX+1.3+v*tau+(Math.random()-.5)*.03;jp[i*3+1]=TY+y0-.5*G*tau*tau;jp[i*3+2]=TZ+(Math.random()-.5)*.04}jg.attributes.position.needsUpdate=true}
+const Q51={k:'Antes de abrir las válvulas',t:`El tanque del refugio tiene <b>${HT} m</b> de agua. ¿Qué presión hace el agua en el fondo del tanque?`,u:'Pa',a:1000*G*HT,topic:'Presión hidrostática en el fondo de un recipiente',
+ h:'P = ρ · g · h, con h = la profundidad desde la superficie del agua.',sol:[`P = ρ · g · h = 1000 · 9,8 · ${HT}`,`P = ${fmt(1000*G*HT,0)} Pa (${fmt(G*HT,1)} kPa)`]};
+const Q52={k:'Para el manual del refugio',t:`La potabilizadora necesita al menos <b>${fmt(PMIN,0)} Pa</b>. ¿A qué profundidad mínima, debajo de la superficie, hay que poner la válvula?`,u:'m',a:PMIN/(1000*G),topic:'Despejar la profundidad mínima: h = P / (ρ · g)',
+ h:'Despejá h de P = ρ · g · h.',sol:[`h = P / (ρ · g) = ${fmt(PMIN,0)} ÷ (1000 · 9,8)`,`h = ${fmt(PMIN/(1000*G),2)} m`]};
+const Q53={k:'Pregunta trampa',t:`El <b>caño angosto</b> al lado del tanque también tiene <b>${HT} m</b> de agua, pero cien veces menos litros. ¿Qué presión hay en su fondo?`,u:'Pa',a:1000*G*HT,topic:'La presión depende de la profundidad, no de la cantidad de líquido',
+ h:'Mirá la fórmula P = ρ · g · h: ¿aparece el volumen o la cantidad de agua?',sol:[`P = ρ · g · h: solo importan la densidad y la profundidad`,`P = 1000 · 9,8 · ${HT} = ${fmt(1000*G*HT,0)} Pa, igual que en el tanque grande`,`Es la "paradoja hidrostática": un caño finito y un tanque enorme, con la misma altura de agua, tienen la misma presión en el fondo.`]};
+function startSt5(){phase='st';goSurf(TX-1.6,TZ+2.2,TX,TZ,new THREE.Vector3(TX+2.8,TY+2.6,TZ+9.8),new THREE.Vector3(TX+1.3,TY+1.2,TZ),'Mundo 2 · Estación 5 · El tanque del refugio');
+ setTimeout(()=>{radio(`De vuelta en la superficie. El agua del deshielo se guarda en el tanque del refugio. Para potabilizarla, la máquina necesita al menos ${fmt(PMIN/1000,0)} kPa.`,4500);setTimeout(()=>ask(Q51,st5Play),3800)},900)}
+function st5Play(){let fl=0,done=false,tried=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Conectá la potabilizadora</div><div style="font-size:15px">Necesita <b>${fmt(PMIN,0)} Pa</b>. Elegí qué válvula abrir (profundidad debajo de la superficie).</div><div class="opts">${VD.map((d,i)=>`<button class="o2" data-i="${i}"><b>Válvula ${i+1}</b><small>a ${fmt(d,1)} m</small></button>`).join('')}</div><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i,d=VD[i],P=1000*G*d,ok=P>=PMIN;act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));
+  jetD=d;jetOn=true;noise(1.2,'bandpass',1400+d*300,.18,0,.8);filt.userData.lt.material.color.set(ok?0x3ddc97:0xff3b3b);
+  if(ok){done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Elegir la profundidad según la presión necesaria');$('#am').innerHTML=`<b style="color:var(--ok)">¡Funciona!</b> A ${fmt(d,1)} m: ${fmt(P,0)} Pa ≥ ${fmt(PMIN,0)} Pa. Mirá el chorro: más profundidad, más presión, sale más lejos.`;
+   setTimeout(()=>{radio('¡Agua potable para todos! ¿Viste que el chorro de abajo sale con más fuerza? Es la presión del agua de arriba.',4000);setTimeout(()=>{act.style.display='none';ask(Q52,()=>ask(Q53,()=>{jetOn=false;jp.fill(-99);jg.attributes.position.needsUpdate=true;stationDone('El tanque del refugio','La presión depende solo de la profundidad: por eso el agua sale con más fuerza abajo.',startSt6)}))},3200)},800)}
+  else{SFX.bad();if(!tried.has(i)){tried.add(i);fl++}$('#am').innerHTML=`<b style="color:var(--bad)">No alcanza.</b> A ${fmt(d,1)} m hay ${fmt(P,0)} Pa: menos de ${fmt(PMIN,0)} Pa. La luz sigue en rojo.`}})}
+
+/* ---------- MUNDO 2 · ESTACIÓN 6: EL TUBO EN U ---------- */
+const U6=pick([{r:800,d:3,h:15},{r:900,d:2,h:20},{r:750,d:3,h:12}]),HW6=20*U6.r/1000;
+const UX=8,UZ=-66,UY=H(UX,UZ),TT=UY+.95,CM=.028,L0=12,AX=.32;
+const u6=new THREE.Group();scene.add(u6);
+{const tb=new THREE.Mesh(new THREE.BoxGeometry(2.2,.08,1.1),mat(0x8a5a2b,.7));tb.position.set(UX,TT-.04,UZ);tb.castShadow=tb.receiveShadow=true;u6.add(tb);
+ [[-1,-.45],[1,-.45],[-1,.45],[1,.45]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.92,.08),mat(0x6b4423,.8));l.position.set(UX+x,UY+.46,UZ+z);l.castShadow=true;u6.add(l)});
+ const st=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.3),mat(0x333,.6));st.position.set(UX,TT+.03,UZ);u6.add(st);
+ const c=document.createElement('canvas');c.width=256;c.height=1024;const g=c.getContext('2d');g.fillStyle='#f3efe2';g.fillRect(0,0,256,1024);g.fillStyle='#222';g.font='bold 34px sans-serif';
+ for(let k=0;k<=35;k++){const y=1024-8-k*(1000/35);g.fillRect(0,y,k%5?50:90,k%5?3:5);g.fillRect(256-(k%5?50:90),y,k%5?50:90,k%5?3:5);if(k%5===0)g.fillText(k,105,y+12)}
+ const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const ru=new THREE.Mesh(new THREE.PlaneGeometry(.36,35*CM*1.0286),new THREE.MeshStandardMaterial({map:tx,roughness:.7}));ru.position.set(UX,TT+.12+35*CM*1.0286/2-.008,UZ-.09);u6.add(ru)}
+const BY=TT+.12;
+{[-AX,AX].forEach(x=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,36*CM,16,1,true),glsM);a.position.set(UX+x,BY+18*CM,UZ);u6.add(a)});
+ const bt=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,AX*2,16,1,true),glsM);bt.rotation.z=Math.PI/2;bt.position.set(UX,BY,UZ);u6.add(bt)}
+const lw=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,1,14),wtrM()),lo=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,1,14),new THREE.MeshStandardMaterial({color:0xf2b705,transparent:true,opacity:.85,roughness:.15})),rw=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,1,14),wtrM()),bw=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,AX*2,14),wtrM());
+bw.rotation.z=Math.PI/2;bw.position.set(UX,BY,UZ);u6.add(lw,lo,rw,bw);
+let ho6=0;function uSet(ho){ho6=ho;const x=U6.r*ho/2000,li=L0-x,lt=li+ho,rt=L0+x;const col=(m,x0,a,b)=>{const h=Math.max(.001,(b-a)*CM);m.scale.y=h;m.position.set(UX+x0,BY+a*CM+h/2,UZ);m.visible=b-a>.01};
+ col(lw,-AX,0,li);col(lo,-AX,li,lt);col(rw,AX,0,rt);return{li,lt,rt,diff:lt-rt}}
+uSet(0);
+const Q61={k:'Conocer el aceite',t:`En el tubo en U del refugio, <b>20 cm de aceite</b> equilibran <b>${fmt(HW6,1)} cm de agua</b> (medidos desde la separación entre los dos líquidos). ¿Cuál es la densidad del aceite?`,u:'kg/m³',a:U6.r,topic:'Tubo en U: ρ₁ · h₁ = ρ₂ · h₂',
+ h:'A la altura de la separación, las presiones de los dos lados son iguales: ρ_aceite · g · h_aceite = ρ_agua · g · h_agua.',sol:[`ρ_aceite · 20 = 1000 · ${fmt(HW6,1)}`,`ρ_aceite = 1000 · ${fmt(HW6,1)} ÷ 20 = ${U6.r} kg/m³`,`Las alturas pueden quedar en cm: se simplifican.`]};
+const Q62={k:'Presión del aceite',t:`Con <b>${U6.h} cm</b> de aceite de densidad ${U6.r} kg/m³, ¿qué presión hace la columna de aceite sobre la separación con el agua?`,u:'Pa',a:U6.r*G*U6.h/100,topic:'Presión de una columna de líquido (pasar cm a m)',
+ h:'P = ρ · g · h, con h en metros (100 cm = 1 m).',sol:[`h = ${U6.h} cm = ${fmt(U6.h/100,2)} m`,`P = ${U6.r} · 9,8 · ${fmt(U6.h/100,2)} = ${fmt(U6.r*G*U6.h/100,1)} Pa`]};
+function startSt6(){phase='st';uSet(0);goSurf(UX+1.6,UZ+1.3,UX,UZ,new THREE.Vector3(UX+.4,TT+.85,UZ+2.15),new THREE.Vector3(UX,TT+.2,UZ),'Mundo 2 · Estación 6 · El tubo en U');
+ setTimeout(()=>{radio(`Última tarea del día: el generador del refugio usa aceite. Vamos a estudiarlo con el tubo en U del laboratorio de campo: agua de un lado, aceite del otro.`,4500);setTimeout(()=>ask(Q61,st6Play),3800)},900)}
+function st6Play(){let fl=0,done=false,lastB=0;
+ act.style.display='block';act.innerHTML=`<div class="kick">Calibrá el tubo en U</div><div style="font-size:15px">Echá aceite (${U6.r} kg/m³) en el brazo izquierdo hasta que su superficie quede <b>${U6.d} cm más alta</b> que la del agua. Usá la regla.</div><input type="range" id="osl" min="0" max="25" step="1" value="0" aria-label="Centímetros de aceite" style="padding:0;border:0;background:none;accent-color:#f2b705;height:44px;margin-top:6px"><div style="font-size:15px">Aceite echado: <b id="ov2">0</b> cm</div><button class="btn" id="ok6" style="width:100%;margin-top:8px">Listo, revisar</button><div class="msg" id="am">Pista: la diferencia NO es igual al aceite que echás. Pensá en ρ_aceite · h_aceite = ρ_agua · h_agua.</div>`;
+ const sl=$('#osl');sl.oninput=()=>{if(done)return;uSet(+sl.value);$('#ov2').textContent=sl.value;if(performance.now()-lastB>140){tone(500+Math.random()*200,.05,'sine',.05,0,300);lastB=performance.now()}};
+ $('#ok6').onclick=()=>{if(done)return;const r=uSet(+sl.value);if(Math.abs(+sl.value-U6.h)<.5){done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Relacionar alturas y densidades en el tubo en U');
+   $('#am').innerHTML=`<b style="color:var(--ok)">¡Calibrado!</b> Con ${U6.h} cm de aceite, la diferencia de niveles es ${fmt(r.diff,1)} cm.`;
+   setTimeout(()=>{radio('¡Perfecto! Como el aceite es menos denso, necesita más altura para hacer la misma presión que el agua.',4000);setTimeout(()=>{act.style.display='none';ask(Q62,()=>{w2done=true;stationDone('El tubo en U','En los vasos comunicantes, a la misma altura la presión es la misma: ρ₁ · h₁ = ρ₂ · h₂.',startSt7)})},3200)},800)}
+  else{fl++;SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">Todavía no.</b> Con ${sl.value} cm de aceite, la diferencia es ${fmt(r.diff,1)} cm y tiene que ser ${U6.d} cm.`}}}
+
+
+/* ---------- OBJETIVOS PARALELOS: cristales, cóndor y racha ---------- */
+let racha=0,bestR=0,nCrys=0,nFotos=0,condorShot=false,w3done=false;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+const crys=[],crM=new THREE.MeshStandardMaterial({color:0x9ff0ff,emissive:0x3fd0ff,emissiveIntensity:1.3,roughness:.1,metalness:.3,transparent:true,opacity:.92});
+[[-6,32],[8,40],[-12,10],[10,-12],[-5,-27],[13,-38],[-9,-52],[4,-58]].forEach(([x,z])=>{const y=inLake(x,z)?.06:H(x,z),g=new THREE.Group(),c=new THREE.Mesh(new THREE.OctahedronGeometry(.28,0),crM);c.scale.y=1.6;c.position.y=.6;c.castShadow=true;g.add(c);g.position.set(x,y,z);scene.add(g);crys.push({g,c,got:false})});
+function crysTick(dt,t){for(const k of crys){if(k.got)continue;k.c.rotation.y+=dt*1.5;k.c.position.y=.6+Math.sin(t*2+k.g.position.x)*.1;
+ if(Math.hypot(hero.position.x-k.g.position.x,hero.position.z-k.g.position.z)<1.3){k.got=true;k.g.visible=false;nCrys++;pts+=15;showPts();$('#crp').textContent='💎 '+nCrys+'/8';[1319,1760,2093].forEach((f,i)=>tone(f,.25,'sine',.08,i*.07));toast('💎 +15');if(nCrys===8)setTimeout(()=>toast('¡Todos los cristales! 💎'),1700)}}}
+const condor=new THREE.Group();scene.add(condor);
+{const bk=mat(0x15151a,.8),wh=mat(0xf2efe6,.9);const bd=new THREE.Mesh(new THREE.SphereGeometry(.45,12,8),bk);bd.scale.set(1,.7,2.2);condor.add(bd);
+ const cl=new THREE.Mesh(new THREE.TorusGeometry(.26,.1,6,14),wh);cl.position.z=.85;condor.add(cl);const hd=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),mat(0xb06a5a,.7));hd.position.z=1.15;condor.add(hd);
+ const tl=new THREE.Mesh(new THREE.BoxGeometry(.8,.05,.7),bk);tl.position.z=-1.1;condor.add(tl);
+ condor.userData.w=[-1,1].map(sd=>{const g=new THREE.Group();g.position.x=sd*.35;const w=new THREE.Mesh(new THREE.BoxGeometry(3.2,.06,.9),bk);w.position.x=sd*1.6;g.add(w);const tip=new THREE.Mesh(new THREE.BoxGeometry(.7,.04,.5),wh);tip.position.set(sd*1.2,.02,-.1);g.add(tip);condor.add(g);return g});
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(3.2,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));condor.add(hit);condor.userData.hit=hit}
+let cA=0;const rayc=new THREE.Raycaster(),_m=new THREE.Vector2();
+function condorTick(dt,t){const st=stCam&&!uwOn,ctr=st?stCam.look:hero.position;cA+=dt*(st?.22:.16);const R2=st?8:20;condor.position.set(ctr.x+Math.cos(cA)*R2,ctr.y+(st?6:14)+Math.sin(t*.4)*1.5,ctr.z+(st?-4:-10)+Math.sin(cA)*R2);
+ condor.rotation.set(0,-cA,.28);condor.userData.w.forEach((g,i)=>g.rotation.z=(i?-1:1)*Math.sin(t*1.2)*.12)}
+function tryPhoto(e){if(curScene!==scene||condorShot)return;const r=cv.getBoundingClientRect();_m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rayc.setFromCamera(_m,cam);
+ if(rayc.intersectObject(condor.userData.hit).length){condorShot=true;nFotos++;pts+=25;showPts();noise(.08,'highpass',3000,.4);tone(1800,.05,'square',.05,.06);$('#fade').style.transition='none';$('#fade').style.background='#fff';$('#fade').style.opacity=.85;
+  setTimeout(()=>{$('#fade').style.transition='';$('#fade').style.opacity=0;setTimeout(()=>$('#fade').style.background='',700)},80);toast('📷 ¡Foto del cóndor! +25')}}
+
+/* ---------- MUNDO 3 · PRENSA HIDRÁULICA ---------- */
+function mkJeep(){const j=new THREE.Group(),gr=mat(0x2f8a5c,.45,.3),dk=mat(0x1e2a24,.6),gl=new THREE.MeshStandardMaterial({color:0x9fd3f0,roughness:.05,metalness:.6}),tire=mat(0x161616,.9),rim=mat(0xb8c0c8,.3,.8);
+ const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;j.add(o);return o};
+ add(new THREE.BoxGeometry(3.6,.8,1.7),gr,0,.95,0);add(new THREE.BoxGeometry(2,.75,1.6),gr,-.45,1.72,0);add(new THREE.BoxGeometry(.05,.58,1.42),gl,.56,1.74,0);
+ [-.81,.81].forEach(z=>add(new THREE.BoxGeometry(1.7,.48,.02),gl,-.45,1.76,z));add(new THREE.BoxGeometry(.22,.26,1.8),dk,1.86,.68,0);add(new THREE.BoxGeometry(.22,.26,1.8),dk,-1.86,.68,0);
+ add(new THREE.BoxGeometry(1.9,.06,1.5),dk,-.45,2.14,0);[-.6,.6].forEach(z=>{const l=add(new THREE.CylinderGeometry(.11,.11,.06,14),new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffe08a,emissiveIntensity:.6}),1.82,1.08,z);l.rotation.z=Math.PI/2});
+ const sp=add(new THREE.CylinderGeometry(.4,.4,.28,20),tire,-1.98,1.25,0);sp.rotation.z=Math.PI/2;
+ const wh=[];[[1.2,.85],[1.2,-.85],[-1.2,.85],[-1.2,-.85]].forEach(([x,z],i)=>{const t=add(new THREE.CylinderGeometry(.42,.42,.32,22),tire,x,.42,z);t.rotation.x=Math.PI/2;const r=add(new THREE.CylinderGeometry(.22,.22,.34,16),rim,x,.42,z);r.rotation.x=Math.PI/2;wh.push([t,r])});
+ wh[0][0].scale.set(1,1,1);wh[0][0].scale.x=1;wh[0][0].geometry=new THREE.CylinderGeometry(.42,.42,.32,22);wh[0][0].scale.set(1.08,1,.8);wh[0][0].position.y=.36;wh[0][1].position.y=.36;
+ return j}
+const JX=7,JZ=36,JY=H(JX,JZ);
+const jeep=mkJeep();jeep.position.set(JX,JY,JZ);jeep.rotation.y=Math.PI/2;scene.add(jeep);
+const jack=new THREE.Group();jack.position.set(JX+1.05,JY,JZ-1.05);scene.add(jack);
+const jkM=mat(0xc0392b,.4,.4),oilM=new THREE.MeshStandardMaterial({color:0xd99a1e,transparent:true,opacity:.75,roughness:.2});
+{const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.14,.55),jkM);b.position.set(.25,.07,0);b.castShadow=true;jack.add(b)}
+const jSmall=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.4,12),glsM);jSmall.position.set(.62,.34,0);jack.add(jSmall);
+const jSmallOil=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,1,12),oilM);jack.add(jSmallOil);
+const jLever=new THREE.Group();jLever.position.set(.62,.58,0);jack.add(jLever);{const h=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.1,8),mat(0x333,.5,.6));h.rotation.z=Math.PI/2;h.position.x=.55;jLever.add(h);const g=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.22,10),mat(0x111,.9));g.rotation.z=Math.PI/2;g.position.x=1.05;jLever.add(g)}
+const jBigG=new THREE.Group();jack.add(jBigG);let jA2=400,jLift=0;
+function jackUpd(){jBigG.clear();const r=.05*Math.sqrt(jA2/100)*.9,top=.48+jLift*3/100;const sh=new THREE.Mesh(new THREE.CylinderGeometry(r+.02,r+.02,.36,20),glsM);sh.position.set(0,.32,0);jBigG.add(sh);
+ const ram=new THREE.Mesh(new THREE.CylinderGeometry(r,r,top-.14,20),mat(0x9aa3ad,.3,.85));ram.position.y=.14+(top-.14)/2;ram.castShadow=true;jBigG.add(ram);const pl=new THREE.Mesh(new THREE.CylinderGeometry(r+.05,r+.05,.04,20),mat(0x333,.5,.5));pl.position.y=top;jBigG.add(pl);
+ const oil=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.3,20),oilM);oil.position.y=.29;jBigG.add(oil);jSmallOil.scale.y=.3;jSmallOil.position.set(.62,.3,0);jeep.position.y=JY+jLift*3/100}
+jackUpd();
+const JMS=pick([1000,1200,1500]),JF2=JMS*G,JA2S=[200,400,600,800];
+const Q71={k:'Antes de bombear',t:`El jeep de la expedición (<b>${fmt(JMS,0)} kg</b>) pinchó una rueda. El gato hidráulico tiene un émbolo chico de <b>10 cm²</b> y uno grande de <b>400 cm²</b>. ¿Qué fuerza tenés que hacer en el émbolo chico para levantarlo?`,u:'N',a:JF2*10/400,topic:'Prensa hidráulica: F₁ / A₁ = F₂ / A₂',
+ h:'Principio de Pascal: F₁ / A₁ = F₂ / A₂. F₂ es el peso del jeep (m · g). Las dos áreas están en cm²: no hace falta pasarlas a m².',sol:[`F₂ = m · g = ${fmt(JMS,0)} · 9,8 = ${fmt(JF2,0)} N`,`F₁ = F₂ · A₁ / A₂ = ${fmt(JF2,0)} · 10 / 400`,`F₁ = ${fmt(JF2*10/400,1)} N`]};
+const Q72={k:'Multiplicador de fuerza',t:`Con un émbolo grande de <b>600 cm²</b> y el chico de 10 cm², ¿cuántas veces se multiplica la fuerza que hacés?`,u:'veces',a:60,topic:'La prensa multiplica la fuerza en la razón A₂ / A₁',
+ h:'Como F₁ / A₁ = F₂ / A₂, entonces F₂ / F₁ = A₂ / A₁.',sol:[`F₂ / F₁ = A₂ / A₁`,`= 600 ÷ 10 = 60 veces`]};
+function startSt7(){phase='st';jLift=0;jA2=400;jackUpd();goSurf(JX+1.9,JZ+2.6,JX,JZ,new THREE.Vector3(JX+5.2,JY+2.2,JZ-5.6),new THREE.Vector3(JX+.4,JY+.7,JZ-.6),'Mundo 3 · Estación 7 · El gato hidráulico');
+ setTimeout(()=>{radio(`Día 3: hora de volver. Pero el jeep pinchó una rueda. Con el brazo podés hacer como máximo 200 N. Elegí bien el gato hidráulico.`,4500);setTimeout(()=>ask(Q71,st7Play),3800)},900)}
+function st7Play(){let fl=0,busy=false,done=false,tried=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Levantá el jeep</div><div style="font-size:15px">El jeep pesa <b>${fmt(JF2,0)} N</b>. Émbolo chico: 10 cm². Podés empujar hasta <b>200 N</b>. Elegí el émbolo grande.</div><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${JA2S.map(a=>`<button class="o2${a===400?' on':''}" data-a="${a}"><b>${a}</b><small>cm²</small></button>`).join('')}</div><button class="btn" id="pump" style="width:100%">Bombear con 200 N</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();jA2=+b.dataset.a;jLift=0;jackUpd();act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));$('#am').textContent=''});
+ $('#pump').onclick=()=>{if(busy||done)return;busy=true;const need=JF2*10/jA2,ok=need<=200;let n=0;
+  const stroke=()=>{let t0=performance.now();const f=now=>{const q=Math.min(1,(now-t0)/380);jLever.rotation.z=-Math.sin(q*Math.PI)*.45;if(ok){jLift=Math.min(6,jLift+.035);jackUpd()}if(q<1)requestAnimationFrame(f);else{n++;if(n<4)stroke();else end()}};requestAnimationFrame(f);ok?SFX.hiss(.35):SFX.strain()};
+  const end=()=>{busy=false;if(ok){done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Elegir el émbolo grande según la fuerza disponible');$('#am').innerHTML=`<b style="color:var(--ok)">¡Sube!</b> Con ${jA2} cm² alcanza con ${fmt(need,0)} N.`;
+    setTimeout(()=>{radio('¡Bien! Con el émbolo grande, tus 200 N se multiplican y levantan más de una tonelada.',4000);setTimeout(()=>{act.style.display='none';ask(Q72,()=>stationDone('El gato hidráulico','La prensa multiplica la fuerza en la razón A₂ / A₁.',startSt8))},3000)},700)}
+   else{if(!tried.has(jA2)){tried.add(jA2);fl++}SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">No sube.</b> Con ${jA2} cm² necesitarías ${fmt(need,0)} N y solo tenés 200 N.`}};stroke()}}
+// --- Estación 8: cuánto baja y cuánto sube ---
+const A28=pick([400,500]),D2=10*10/A28,NEED8=Math.ceil(5/D2);
+const Q81={k:'Antes de bombear',t:`Ahora el gato tiene un émbolo grande de <b>${A28} cm²</b> (el chico sigue en 10 cm²). En cada bombeo, el émbolo chico baja <b>10 cm</b>. ¿Cuántos centímetros sube el jeep por cada bombeo?`,u:'cm',a:D2,topic:'Conservación del volumen: A₁ · d₁ = A₂ · d₂',
+ h:'El aceite que sale del cilindro chico entra en el grande: A₁ · d₁ = A₂ · d₂.',sol:[`A₁ · d₁ = A₂ · d₂`,`d₂ = 10 cm² · 10 cm ÷ ${A28} cm²`,`d₂ = ${fmt(D2,2)} cm por bombeo`]};
+const Q82={k:'Ganás fuerza, perdés recorrido',t:`Si bombeaste <b>${NEED8} veces</b> (10 cm cada vez), ¿cuántos <b>metros</b> recorrió en total el émbolo chico?`,u:'m',a:NEED8*.1,topic:'Recorrido total del émbolo chico',
+ h:'Multiplicá la cantidad de bombeos por los 10 cm de cada uno y pasá a metros.',sol:[`${NEED8} × 10 cm = ${NEED8*10} cm`,`= ${fmt(NEED8*.1,1)} m para subir el jeep solo ${fmt(NEED8*D2,1)} cm`,`La prensa no regala energía: multiplica la fuerza pero divide el recorrido.`]};
+function startSt8(){phase='st';jLift=0;jA2=A28;jackUpd();goSurf(JX+1.9,JZ+2.6,JX,JZ,new THREE.Vector3(JX+4.4,JY+1.4,JZ-4.4),new THREE.Vector3(JX+.6,JY+.55,JZ-.6),'Mundo 3 · Estación 8 · ¿Cuánto bombear?');
+ setTimeout(()=>{radio(`Para sacar la rueda pinchada, el jeep tiene que subir 5 cm. Pero ojo: si bombeás de más, el gato llega al tope. Hacé la cuenta antes.`,4500);setTimeout(()=>ask(Q81,st8Play),3800)},900)}
+function st8Play(){let fl=0,done=false,busy=false;
+ act.style.display='block';act.innerHTML=`<div class="kick">Bombeá lo justo</div><div style="font-size:15px">El jeep tiene que subir <b>entre 5 y 6 cm</b>. Elegí cuántas veces bombear.</div><input type="range" id="nsl" min="1" max="40" step="1" value="10" aria-label="Cantidad de bombeos" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="font-size:15px">Bombeos: <b id="nv">10</b> · Altura: <b id="hv">0</b> cm</div><button class="btn" id="go8" style="width:100%;margin-top:8px">Bombear</button><div class="msg" id="am"></div>`;
+ const sl=$('#nsl');sl.oninput=()=>$('#nv').textContent=sl.value;
+ $('#go8').onclick=()=>{if(busy||done)return;busy=true;jLift=0;jackUpd();const N=+sl.value;let n=0;
+  const stroke=()=>{let t0=performance.now();const f=now=>{const q=Math.min(1,(now-t0)/170);jLever.rotation.z=-Math.sin(q*Math.PI)*.45;if(q<1)requestAnimationFrame(f);else{n++;jLift=Math.min(8,n*D2);jackUpd();$('#hv').textContent=fmt(jLift,2);tone(150,.06,'triangle',.08);if(n<N&&jLift<8)stroke();else end()}};requestAnimationFrame(f)};
+  const end=()=>{busy=false;const h=jLift;if(h>=5&&h<=6){done=true;SFX.hiss(.6);SFX.ok();actScore(fl);if(fl>=2)errs.push('Calcular la cantidad de bombeos con A₁ · d₁ = A₂ · d₂');$('#am').innerHTML=`<b style="color:var(--ok)">¡Justo!</b> ${N} bombeos: el jeep subió ${fmt(h,2)} cm y la rueda quedó libre.`;
+    setTimeout(()=>{radio('¡Rueda cambiada! ¿Viste cuánto bombeaste para que suba tan poquito?',3800);setTimeout(()=>{act.style.display='none';ask(Q82,()=>stationDone('¿Cuánto bombear?','Lo que el émbolo chico baja, el grande lo sube dividido por A₂ / A₁.',startSt9))},3000)},700)}
+   else{fl++;SFX.bad();$('#am').innerHTML=h<5?`<b style="color:var(--bad)">Falta.</b> Con ${N} bombeos subió ${fmt(h,2)} cm: la rueda todavía toca el suelo.`:`<b style="color:var(--bad)">¡Tope!</b> Con ${N} bombeos subió ${fmt(h,2)} cm: te pasaste.`;setTimeout(()=>{jLift=0;jackUpd();$('#hv').textContent='0'},1400)}};stroke()}}
+// --- Estación 9: los frenos de la moto de nieve ---
+const F19=pick([50,60]),AMIN=pick([12,20]),FNEED=Math.round(F19*AMIN/2*.95),A9S=[4,8,12,20];
+const RX9=-8,RZ0=46,RZ1=35,RH=3.2,CRZ=24;const RY9=H(RX9,30);
+const ramp=new THREE.Mesh(new THREE.BoxGeometry(3,.4,Math.hypot(RZ0-RZ1,RH)),mat(0xf3f7fc,.9));ramp.position.set(RX9,RY9+RH/2-.1,(RZ0+RZ1)/2);ramp.rotation.x=-Math.atan2(RH,RZ0-RZ1);ramp.castShadow=ramp.receiveShadow=true;scene.add(ramp);
+const crev=new THREE.Mesh(new THREE.PlaneGeometry(6,2.2),new THREE.MeshStandardMaterial({color:0x0b2236,roughness:.4,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));crev.rotation.x=-Math.PI/2;crev.position.set(RX9,RY9+.08,CRZ);scene.add(crev);
+{const e=new THREE.Mesh(new THREE.BoxGeometry(6,.12,.1),mat(0x8fd3ff,.2,.2));e.position.set(RX9,RY9+.1,CRZ+1.1);scene.add(e);const lb=txtSprite('grieta');lb.scale.set(1.2,.6,1);lb.position.set(RX9+3.6,RY9+1,CRZ);scene.add(lb)}
+const sled9=new THREE.Group();scene.add(sled9);
+{const rd=mat(0xd7263d,.35,.3),dk=mat(0x1a1a1a,.8);const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;sled9.add(o);return o};
+ add(new THREE.BoxGeometry(.9,.45,2.2),rd,0,.55,0);add(new THREE.BoxGeometry(.7,.18,1),dk,0,.86,-.3);add(new THREE.BoxGeometry(.7,.35,.04),new THREE.MeshStandardMaterial({color:0x9fd3f0,transparent:true,opacity:.6}),0,.95,.55).rotation.x=-.4;
+ add(new THREE.BoxGeometry(.75,.3,1.1),dk,0,.3,-.6);[-.35,.35].forEach(x=>{const s2=add(new THREE.BoxGeometry(.12,.04,1.3),mat(0x333,.4,.7),x,.08,.85)});
+ add(new THREE.CylinderGeometry(.02,.02,.8,8),mat(0x333,.4,.7),0,1.05,.3).rotation.z=Math.PI/2;
+ add(new THREE.BoxGeometry(.45,.6,.35),mat(0xff4f0a,.6),0,1.25,-.25);add(new THREE.SphereGeometry(.2,14,10),mat(0x1b2a4a,.4,.3),0,1.72,-.2)}
+let s9=0;function sledAt(z){let y;if(z>RZ1){const f=(z-RZ1)/(RZ0-RZ1);y=RY9+f*RH+.15;sled9.rotation.x=-Math.atan2(RH,RZ0-RZ1)}else{y=RY9;sled9.rotation.x=0}sled9.position.set(RX9,y,z);sled9.rotation.y=Math.PI}
+sledAt(RZ0-.5);
+const Q91={k:'Frenos hidráulicos',t:`En la moto de nieve apretás la palanca de freno con <b>${F19} N</b> sobre un pistón de <b>2 cm²</b>. ¿Qué presión se genera en el líquido de frenos?`,u:'Pa',a:F19/2e-4,topic:'Presión en un sistema hidráulico: P = F / A',
+ h:'P = F / A, con el área en m²: 2 cm² = 0,0002 m².',sol:[`A = 2 cm² = 0,0002 m²`,`P = ${F19} N ÷ 0,0002 m² = ${fmt(F19/2e-4,0)} Pa`]};
+const Q92={k:'Pascal en los frenos',t:`Esa misma presión llega a la mordaza del freno, que tiene un pistón de <b>${AMIN} cm²</b>. ¿Qué fuerza hace sobre la pastilla?`,u:'N',a:F19/2e-4*AMIN*1e-4,topic:'La presión se transmite: F₂ = P · A₂',
+ h:'Por Pascal, la presión es la misma en todo el líquido: F₂ = P · A₂ (con A₂ en m²).',sol:[`A₂ = ${AMIN} cm² = ${fmt(AMIN*1e-4,4)} m²`,`F₂ = ${fmt(F19/2e-4,0)} Pa · ${fmt(AMIN*1e-4,4)} m² = ${fmt(F19/2e-4*AMIN*1e-4,0)} N`,`O directo: F₂ = F₁ · A₂ / A₁ = ${F19} · ${AMIN} / 2.`]};
+function startSt9(){phase='st';sledAt(RZ0-.5);goSurf(RX9+3.6,RZ0+1.5,RX9,RZ0-3,new THREE.Vector3(RX9+5.5,RY9+RH+3.4,RZ0+6),new THREE.Vector3(RX9,RY9+1,RZ0-9),'Mundo 3 · Estación 9 · Los frenos');
+ setTimeout(()=>{radio(`Última prueba antes de volver: bajar la ladera en la moto de nieve y frenar antes de la grieta. Hace falta una fuerza de frenado de al menos ${fmt(FNEED,0)} N.`,4500);setTimeout(()=>ask(Q91,st9Play),3800)},900)}
+function st9Play(){let fl=0,busy=false,done=false,a2=4,tried=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Frená antes de la grieta</div><div style="font-size:15px">Apretás con <b>${F19} N</b> sobre <b>2 cm²</b>. Hacen falta <b>${fmt(FNEED,0)} N</b> de frenado. Elegí el pistón de la mordaza.</div><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${A9S.map((a,i)=>`<button class="o2${!i?' on':''}" data-a="${a}"><b>${a}</b><small>cm²</small></button>`).join('')}</div><button class="btn" id="ride" style="width:100%">¡Bajar!</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();a2=+b.dataset.a;act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#ride').onclick=()=>{if(busy||done)return;busy=true;const F2=F19*a2/2,ok=F2>=FNEED;const stopZ=ok?CRZ+3.2+(F2-FNEED)/FNEED*2:CRZ;let t0=performance.now(),z=RZ0-.5;
+  tone(90,2.5,'sawtooth',.06,0,140);const f=now=>{const q=Math.min(1,(now-t0)/2600),e=1-Math.pow(1-q,2.2);z=RZ0-.5-(RZ0-.5-stopZ)*e;sledAt(z);stCam.pos.set(RX9+5.5,sled9.position.y+3.4,z+6.5);stCam.look.set(RX9,RY9+.6,z-6);if(q>.55&&Math.random()<.3)doKick(RX9,RY9,z-.5);if(q<1)return requestAnimationFrame(f);
+   if(ok){done=true;noise(.5,'bandpass',2500,.15);SFX.ok();actScore(fl);if(fl>=2)errs.push('Elegir el pistón para lograr la fuerza de frenado');$('#am').innerHTML=`<b style="color:var(--ok)">¡Frenaste!</b> Con ${a2} cm² la pastilla aprieta con ${fmt(F2,0)} N.`;
+    setTimeout(()=>{radio('¡Uf, qué frenada! Tus dedos hicieron poca fuerza, pero el líquido la transmitió y la mordaza la multiplicó.',4000);setTimeout(()=>{act.style.display='none';ask(Q92,()=>{w3done=true;stationDone('Los frenos','La presión se transmite igual a todo el líquido: F₂ = P · A₂.',startSt10)})},3000)},700)}
+   else{if(!tried.has(a2)){tried.add(a2);fl++}SFX.splash();let t1=performance.now();const fall2=n2=>{const r=Math.min(1,(n2-t1)/700);sled9.position.y=RY9-r*1.6;sled9.rotation.x=r*.7;if(r<1)requestAnimationFrame(fall2);else{stCam.pos.set(RX9+5.5,RY9+RH+3.4,RZ0+6);stCam.look.set(RX9,RY9+1,RZ0-9);$('#am').innerHTML=`<b style="color:var(--bad)">¡A la grieta!</b> Con ${a2} cm² frenás con ${fmt(F2,0)} N: menos de ${fmt(FNEED,0)} N. El equipo te rescató; probá otra vez.`;setTimeout(()=>{sledAt(RZ0-.5);busy=false},900)}};requestAnimationFrame(fall2)}};requestAnimationFrame(f)}}
+
+
+/* ---------- MUNDO 4 · ARQUÍMEDES ---------- */
+let w4done=false;
+// --- Estación 10: el cruce del río ---
+const V10=pick([.5,.6,.8]),MR10=pick([150,200]),CAP10=1000*V10-MR10,TG10=Math.round(CAP10*.75/5)*5,BX10=[25,40,55,70,85,100,120,150];
+const RVZ=-92;let RWY=-99;for(let x=-8;x<=8;x++)for(let z=-96;z<=-88;z++)RWY=Math.max(RWY,H(x,z));RWY+=.12;
+{const w=new THREE.Mesh(new THREE.PlaneGeometry(40,7.4,1,1),new THREE.MeshStandardMaterial({color:0x2b6f93,roughness:.12,metalness:.15,transparent:true,opacity:.93,envMapIntensity:1.2}));w.rotation.x=-Math.PI/2;w.position.set(0,RWY,RVZ);w.receiveShadow=true;scene.add(w);
+ [RVZ+3.75,RVZ-3.75].forEach(z=>{const b=new THREE.Mesh(new THREE.BoxGeometry(40,.5,.7),mat(0xeef4fa,.9));b.position.set(0,RWY+.12,z);b.receiveShadow=true;scene.add(b)})}
+const FN=90,fg=new THREE.BufferGeometry(),fp=new Float32Array(FN*3);for(let i=0;i<FN;i++){fp[i*3]=(Math.random()-.5)*36;fp[i*3+1]=RWY+.03;fp[i*3+2]=RVZ+(Math.random()-.5)*6.6}fg.setAttribute('position',new THREE.BufferAttribute(fp,3));
+const foam=new THREE.Points(fg,new THREE.PointsMaterial({size:.12,map:DT,transparent:true,depthWrite:false,color:0xffffff,opacity:.8}));foam.frustumCulled=false;scene.add(foam);
+function foamTick(dt){for(let i=0;i<FN;i++){fp[i*3]+=dt*(1.2+(i%5)*.15);if(fp[i*3]>18)fp[i*3]=-18}fg.attributes.position.needsUpdate=true}
+const raft=new THREE.Group();scene.add(raft);const logM=mat(0x8a5a2b,.8);
+for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,2.6,12),logM);l.rotation.x=Math.PI/2;l.position.x=(i-2.5)*.29;l.castShadow=true;raft.add(l)}
+[-.9,.9].forEach(z=>{const r=new THREE.Mesh(new THREE.BoxGeometry(1.8,.05,.08),mat(0x3a2a1a,.9));r.position.set(0,.13,z);raft.add(r)});
+const rBoxes=new THREE.Group();raft.add(rBoxes);let rLoad=[],rSink=0,rz=RVZ+2.9;
+function raftUpd(){const tot=rLoad.reduce((a,i)=>a+BX10[i],0),f=Math.min(1.35,(MR10+tot)/(1000*V10));raft.position.set(0,RWY+.14-.28*f-rSink,rz);rBoxes.clear();let x=-.75,z=-1.1,row=0,lay=0;
+ rLoad.forEach(i=>{const w=.28+BX10[i]/300;if(x+w>.85){x=-.75;z+=.55;if(z>.9){z=-1.1;lay++}}const b=new THREE.Mesh(new THREE.BoxGeometry(w,.28,.45),new THREE.MeshStandardMaterial({map:crTex,roughness:.8}));b.position.set(x+w/2,.28+lay*.29,z);b.castShadow=true;rBoxes.add(b);x+=w+.05});return tot}
+raftUpd();
+const Q101={k:'Antes de cargar',t:`Para cruzar el río tenés una balsa de troncos de <b>${fmt(V10,1)} m³</b> de volumen. ¿Cuál es el empuje máximo que puede recibir del agua (con la balsa totalmente sumergida)?`,u:'N',a:1000*G*V10,topic:'Principio de Arquímedes: E = ρ · g · V',
+ h:'Arquímedes: E = ρ_agua · g · V_sumergido.',sol:[`E = ρ · g · V`,`E = 1000 · 9,8 · ${fmt(V10,1)} = ${fmt(1000*G*V10,0)} N`]};
+const Q102={k:'Carga máxima',t:`La balsa tiene una masa de <b>${MR10} kg</b>. ¿Cuántos kg de carga podés subir como máximo sin que se hunda?`,u:'kg',a:CAP10,topic:'Flotación: el empuje máximo iguala al peso total',
+ h:'En el límite, E máximo = peso total: ρ · V · g = (m balsa + m carga) · g. La g se simplifica.',sol:[`Masa total máxima = ρ · V = 1000 · ${fmt(V10,1)} = ${fmt(1000*V10,0)} kg`,`Carga máxima = ${fmt(1000*V10,0)} − ${MR10} = ${fmt(CAP10,0)} kg`]};
+function startSt10(){phase='st';rLoad=[];rSink=0;rz=RVZ+2.9;raftUpd();goSurf(2.6,RVZ+5.2,0,RVZ,new THREE.Vector3(6.2,RWY+2.6,RVZ+4.2),new THREE.Vector3(0,RWY-.6,RVZ+.6),'Mundo 4 · Estación 10 · El cruce del río');
+ setTimeout(()=>{radio(`Último día. Para volver hay que cruzar el río del deshielo en balsa, llevando todas las provisiones posibles. Si la cargás de más, se hunde.`,4500);setTimeout(()=>ask(Q101,()=>ask(Q102,st10Play)),3800)},900)}
+function st10Play(){let fl=0,busy=false,done=false;const tot=()=>rLoad.reduce((a,i)=>a+BX10[i],0);
+ act.style.display='block';act.innerHTML=`<div class="kick">Cargá la balsa</div><div style="font-size:15px">Llevá <b>al menos ${TG10} kg</b> sin hundirla. Tocá una caja para subirla o bajarla.</div><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${BX10.map((m,i)=>`<button class="o2" data-i="${i}" style="text-align:center"><b>${m}</b><small>kg</small></button>`).join('')}</div><div style="font-size:15px">Carga: <b id="lv">0</b> kg · Meta: ${TG10} kg</div><button class="btn" id="sail" style="width:100%;margin-top:8px">Zarpar</button><div class="msg" id="am"></div>`;
+ const sync=()=>{$('#lv').textContent=raftUpd();act.querySelectorAll('.o2').forEach(b=>b.classList.toggle('on',rLoad.includes(+b.dataset.i)))};
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;const i=+b.dataset.i;SFX.click();$('#am').textContent='';if(rLoad.includes(i)){rLoad=rLoad.filter(x=>x!==i);sync();return}
+  rLoad.push(i);sync();tone(160,.12,'triangle',.15);
+  if(MR10+tot()>1000*V10){fl++;busy=true;SFX.splash();let t0=performance.now();const sk=n=>{const q=Math.min(1,(n-t0)/1000);rSink=.5*q;raftUpd();if(q<1)requestAnimationFrame(sk);else{rSink=0;rLoad.pop();sync();busy=false;$('#am').innerHTML=`<b style="color:var(--bad)">¡Se hundió!</b> El peso superó el empuje máximo (${fmt(1000*G*V10,0)} N). La caja volvió a la orilla.`}};requestAnimationFrame(sk)}});
+ $('#sail').onclick=()=>{if(busy||done)return;if(tot()<TG10){SFX.bad();$('#am').innerHTML=`<div>Te faltan provisiones: llevás ${tot()} kg y necesitás ${TG10} kg.</div>`;return}busy=true;done=true;let t0=performance.now();
+  const sl=n=>{const q=Math.min(1,(n-t0)/3200);rz=RVZ+2.9-5.8*q;raftUpd();stCam.pos.set(6.2,RWY+2.6,rz+1.3);stCam.look.set(0,RWY-.6,rz-2.3);if(Math.random()<.1)tone(200+Math.random()*200,.1,'sine',.05,0,500);if(q<1)return requestAnimationFrame(sl);
+   SFX.ok();actScore(fl);if(fl>=2)errs.push('Cargar una balsa según el empuje máximo');$('#am').innerHTML=`<b style="color:var(--ok)">¡Cruzaste!</b> ${tot()} kg a bordo y la balsa flota: el peso total no supera el empuje máximo.`;
+   setTimeout(()=>{radio('¡Del otro lado! La balsa se hunde justo lo necesario para desalojar agua de igual peso que ella y su carga.',4200);setTimeout(()=>{act.style.display='none';stationDone('El cruce del río','Un cuerpo flota mientras su peso no supere el empuje máximo: E = ρ · g · V.',startSt11)},3200)},600)};requestAnimationFrame(sl)}}
+
+// --- Estación 11: ¿es oro la pepita? ---
+const GOLD=Math.random()<.5,WA11=pick([1.96,2.94]),WW11=Math.round((WA11-WA11*1000/(GOLD?19300:5000))*100)/100,E11=Math.round((WA11-WW11)*100)/100,RHO11=1000*WA11/E11;
+const PX=3,PZ=-61,PY=H(PX,PZ),PT=PY+.95;
+{const tb=new THREE.Mesh(new THREE.BoxGeometry(1.6,.08,.9),mat(0x8a5a2b,.7));tb.position.set(PX,PT-.04,PZ);tb.castShadow=tb.receiveShadow=true;scene.add(tb);
+ [[-.7,-.38],[.7,-.38],[-.7,.38],[.7,.38]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.07,.92,.07),mat(0x6b4423,.8));l.position.set(PX+x,PY+.46,PZ+z);scene.add(l)});
+ const rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.2,8),metal);rod.position.set(PX-.45,PT+.6,PZ);scene.add(rod);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.5,8),metal);arm.rotation.z=Math.PI/2;arm.position.set(PX-.2,PT+1.18,PZ);scene.add(arm);
+ const bk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.38,28,1,true),glsM);bk.position.set(PX,PT+.19,PZ);scene.add(bk)}
+const bkW=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,1,28),wtrM());scene.add(bkW);
+const dyn=new THREE.Group();dyn.position.set(PX,PT+1.17,PZ);scene.add(dyn);
+{const c=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.34,14),new THREE.MeshStandardMaterial({color:0xe9eef2,roughness:.3}));c.position.y=-.2;dyn.add(c);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.03,14),mat(0xd7263d,.5));cap.position.y=-.03;dyn.add(cap)}
+const dHook=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,6),mat(0x444,.5,.6));scene.add(dHook);const dPtr=new THREE.Mesh(new THREE.BoxGeometry(.1,.012,.012),mat(0xd7263d,.4));scene.add(dPtr);
+const nug=new THREE.Mesh(new THREE.DodecahedronGeometry(.065,0),new THREE.MeshStandardMaterial({color:GOLD?0xd8a31a:0xc9ad4a,metalness:.95,roughness:GOLD?.25:.42}));nug.scale.set(1.2,.85,1);nug.castShadow=true;scene.add(nug);
+let nf=0;const WL0=.22;function nugUpd(f){nf=f;const wl=PT+WL0+.01*f,ny=PT+.62-(.62-WL0+.1)*f;nug.position.set(PX,ny,PZ);nug.rotation.y+=.01;
+ const sub=Math.max(0,Math.min(1,(wl-(ny-.065))/.13));bkW.scale.y=wl-PT;bkW.position.set(PX,PT+(wl-PT)/2,PZ);const rd=WA11-sub*E11,str=.08+rd*.04;
+ dHook.scale.y=Math.max(.01,PT+1.17-.37-str-ny);dHook.position.set(PX,(PT+1.17-.37-str+ny)/2,PZ);dPtr.position.set(PX,PT+1.17-.1-rd*.03,PZ+.05);return {sub,rd}}
+nugUpd(0);
+const Q111={k:'El empuje',t:`El dinamómetro marcaba <b>${fmt(WA11,2)} N</b> con la pepita en el aire y <b>${fmt(WW11,2)} N</b> con la pepita sumergida. ¿Cuánto vale el empuje?`,u:'N',a:E11,topic:'Empuje = peso en el aire − peso aparente',
+ h:'El agua empuja hacia arriba: E = P_aire − P_sumergido.',sol:[`E = ${fmt(WA11,2)} − ${fmt(WW11,2)}`,`E = ${fmt(E11,2)} N`]};
+const Q112={k:'La densidad',t:`Con ese empuje, ¿cuál es la densidad de la pepita? (Pesa ${fmt(WA11,2)} N en el aire.)`,u:'kg/m³',a:RHO11,topic:'Densidad con el principio de Arquímedes: ρ = m / V',
+ h:'Paso 1: V = E / (ρ_agua · g). Paso 2: m = P / g. Paso 3: ρ = m / V. (Atajo: ρ = 1000 · P / E.)',sol:[`V = ${fmt(E11,2)} ÷ (1000 · 9,8) = ${fmt(E11/9800*1e6,1)} cm³`,`m = ${fmt(WA11,2)} ÷ 9,8 = ${fmt(WA11/G*1000,0)} g`,`ρ = m / V = ${fmt(RHO11,0)} kg/m³`]};
+function startSt11(){phase='st';nugUpd(0);goSurf(PX+1.3,PZ+1.3,PX,PZ,new THREE.Vector3(PX+.85,PT+.8,PZ+1.75),new THREE.Vector3(PX,PT+.38,PZ),'Mundo 4 · Estación 11 · ¿Es oro?');
+ setTimeout(()=>{radio(`En la orilla encontraste una pepita dorada. ¿Oro de verdad o pirita, el "oro de los tontos"? Arquímedes lo resolvió hace 2.200 años con la corona del rey: vamos a hacer lo mismo.`,5000);setTimeout(st11Play,4200)},900)}
+function st11Play(){let fl=0,meas=false;
+ act.style.display='block';act.innerHTML=`<div class="kick">Medí con el dinamómetro</div><div style="font-size:15px">Bajá la pepita hasta que quede totalmente sumergida y mirá cómo cambia la lectura.</div><input type="range" id="psl" min="0" max="1" step="0.02" value="0" aria-label="Bajar la pepita" style="padding:0;border:0;background:none;accent-color:var(--gold);height:44px;margin-top:6px"><div class="big" style="font-family:Rajdhani;font-size:26px">Dinamómetro: <span id="rdv">${fmt(WA11,2)}</span> N</div><button class="btn" id="mk" style="width:100%;margin-top:8px" disabled>Anotar la medición</button><div class="msg" id="am"></div>`;
+ const sl=$('#psl');sl.oninput=()=>{const r=nugUpd(+sl.value);$('#rdv').textContent=fmt(r.rd,2);if(r.sub>0&&r.sub<1&&Math.random()<.3)tone(400+Math.random()*300,.05,'sine',.05,0,900);$('#mk').disabled=r.sub<.999};
+ $('#mk').onclick=()=>{if(meas)return;meas=true;SFX.ok();sl.disabled=true;act.style.display='none';
+  ask(Q111,()=>ask(Q112,()=>{act.style.display='block';act.innerHTML=`<div class="kick">El veredicto</div><div style="font-size:15px">Oro: <b>19.300 kg/m³</b> · Pirita: <b>5.000 kg/m³</b>. Según tu medición (${fmt(RHO11,0)} kg/m³), la pepita es…</div><div class="opts" style="grid-template-columns:1fr 1fr"><button class="o2" data-g="1"><b>¡Oro!</b><small>19.300 kg/m³</small></button><button class="o2" data-g="0"><b>Pirita</b><small>5.000 kg/m³</small></button></div><div class="msg" id="am"></div>`;
+   let dn=false;act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(dn)return;const g=b.dataset.g==='1';if(g===GOLD){dn=true;GOLD?SFX.win():SFX.ok();actScore(fl);$('#am').innerHTML=GOLD?'<b style="color:var(--gold)">¡Es oro de verdad! 🥇</b> Bonus +50 pts.':'<b style="color:var(--ok)">¡Bien detectado!</b> Es pirita: brilla igual, pero es casi 4 veces menos densa.';if(GOLD){pts+=50;showPts()}
+    setTimeout(()=>{act.style.display='none';stationDone('¿Es oro?','Con el empuje se mide el volumen de cualquier objeto, aunque tenga forma rara. Y con el volumen, la densidad.',startSt12)},2800)}
+    else{fl++;SFX.bad();errs.push('Comparar densidades para identificar un material');$('#am').innerHTML='<b style="color:var(--bad)">Revisá.</b> Compará tu densidad con las dos de referencia.'}})}))}}
+
+// --- Estación 12: el globo meteorológico ---
+const M12=pick([2.0,2.5,3.0]),RA=1.0,RHE=.17,V12S=[1.5,2.5,3.5,4.5],VMIN=M12/(RA-RHE);
+const GX=-3,GZ=-80,GY=H(GX,GZ);
+const bal=new THREE.Group();scene.add(bal);const balS=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),new THREE.MeshStandardMaterial({color:0xf6f3ee,roughness:.35,transparent:true,opacity:.95}));balS.castShadow=true;bal.add(balS);
+const son=new THREE.Group();bal.add(son);{const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.3),mat(0xff6b1a,.5));son.add(b);const an=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.35,6),metal);an.position.set(.1,.25,0);son.add(an);const pc=new THREE.Mesh(new THREE.SphereGeometry(.12,10,6,0,6.3,0,1.4),mat(0xd7263d,.6));pc.position.y=.45;son.add(pc);son.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+const bStr=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,6),mat(0xeeeeee,.5));bal.add(bStr);
+let bV=2.5,bY=0;function balUpd(){const r=Math.cbrt(3*bV/(4*Math.PI));balS.scale.setScalar(r);balS.position.y=1.6+r;son.position.y=.12;bStr.scale.y=1.45;bStr.position.y=.95;bal.position.set(GX,GY+bY,GZ)}
+balUpd();
+const Q121={k:'Empuje en el aire',t:`¡En el aire también hay empuje! Un globo de <b>3 m³</b> está en la altura, donde el aire tiene una densidad de <b>1,0 kg/m³</b>. ¿Qué empuje recibe?`,u:'N',a:RA*G*3,topic:'Arquímedes en gases: E = ρ_aire · g · V',
+ h:'Es la misma fórmula: E = ρ_fluido · g · V, pero el fluido ahora es el aire.',sol:[`E = 1,0 · 9,8 · 3`,`E = 29,4 N`]};
+const Q122={k:'Para el próximo lanzamiento',t:`El globo y la sonda juntos tienen una masa de <b>${fmt(M12,1)} kg</b>. El helio tiene una densidad de <b>0,17 kg/m³</b>. ¿Cuál es el volumen mínimo del globo para que suba?`,u:'m³',a:VMIN,topic:'Volumen mínimo para que un globo suba',
+ h:'Sube si el empuje supera el peso total: ρ_aire · V = m + ρ_helio · V. Despejá V.',sol:[`ρ_aire · V = m + ρ_He · V`,`V · (1,0 − 0,17) = ${fmt(M12,1)}`,`V = ${fmt(M12,1)} ÷ 0,83 = ${fmt(VMIN,2)} m³`]};
+function startSt12(){phase='st';bV=2.5;bY=0;balUpd();goSurf(GX+2.2,GZ+1.2,GX,GZ,new THREE.Vector3(GX-1.6,GY+2.2,GZ+7.5),new THREE.Vector3(GX,GY+1.6,GZ),'Mundo 4 · Estación 12 · El globo meteorológico');
+ setTimeout(()=>{radio(`Antes de irnos, la base necesita datos del clima: hay que lanzar un globo meteorológico con helio. Si el volumen no alcanza, no despega.`,4500);setTimeout(()=>ask(Q121,st12Play),3800)},900)}
+function st12Play(){let fl=0,busy=false,done=false,tried=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Inflá y soltá el globo</div><div style="font-size:15px">Globo + sonda: <b>${fmt(M12,1)} kg</b>. Aire: 1,0 kg/m³ · Helio: 0,17 kg/m³. Elegí cuánto inflarlo.</div><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${V12S.map(v=>`<button class="o2${v===2.5?' on':''}" data-v="${v}"><b>${fmt(v,1)}</b><small>m³</small></button>`).join('')}</div><button class="btn" id="rel" style="width:100%">¡Soltar!</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;bV=+b.dataset.v;balUpd();SFX.hiss(.5);act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));$('#am').textContent=''});
+ $('#rel').onclick=()=>{if(busy||done)return;busy=true;const net=((RA-RHE)*bV-M12)*G,ok=net>0;let t0=performance.now();SFX.whoosh&&0;noise(.3,'bandpass',800,.15);
+  const up=n=>{const q=(n-t0)/1000;if(ok){bY=Math.min(45,1.2*q*q+.6*q);balUpd();stCam.look.set(GX,GY+1.6+bY*.9,GZ);stCam.pos.set(GX-1.6,GY+2.2+bY*.55,GZ+7.5+bY*.25);if(bY<45)return requestAnimationFrame(up);
+    done=true;SFX.win();actScore(fl);if(fl>=2)errs.push('Volumen del globo según el empuje del aire');$('#am').innerHTML=`<b style="color:var(--ok)">¡Despegó!</b> Con ${fmt(bV,1)} m³ el empuje del aire supera el peso: sobra una fuerza de ${fmt(net,1)} N hacia arriba.`;
+    setTimeout(()=>{radio('¡Datos recibidos! El mismo principio que hace flotar la balsa hace subir el globo: el aire también empuja.',4200);setTimeout(()=>{act.style.display='none';ask(Q122,()=>{w4done=true;stationDone('El globo meteorológico','Arquímedes vale para cualquier fluido: líquidos y gases. El globo sube porque desaloja aire más pesado que él.',finalRep)})},3400)},500)}
+   else{bY=Math.max(0,Math.sin(Math.min(1,q/1.2)*Math.PI)*.4);balUpd();if(q<1.2)return requestAnimationFrame(up);busy=false;if(!tried.has(bV)){tried.add(bV);fl++}SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">No despega.</b> Con ${fmt(bV,1)} m³ el empuje neto alcanza para ${fmt((RA-RHE)*bV,2)} kg y el equipo pesa ${fmt(M12,1)} kg.`}};requestAnimationFrame(up)}}
+
+/* ---------- BUCLE ---------- */
+const shC=new THREE.Vector3(0,0,46);let cineT=0,fallT=0,stepAcc=0,lastT=performance.now(),walk=0;
+const camPos=new THREE.Vector3(0,40,120),look=new THREE.Vector3();
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
+let comp=null,bloom=null;
+if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass){try{const pr=R.getPixelRatio(),w2=R.capabilities.isWebGL2,opt={type:w2&&R.extensions.has('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType};
+ const rt=w2&&THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(innerWidth*pr,innerHeight*pr,opt):new THREE.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,opt);
+ comp=new THREE.EffectComposer(R,rt);comp.addPass(new THREE.RenderPass(scene,cam));bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.35,.55,.93);comp.addPass(bloom);
+ comp.addPass(new THREE.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec3 c=max(texture2D(tDiffuse,vUv).rgb,0.);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.12);c=mix(c*vec3(.94,1.,1.09),c*vec3(1.07,1.,.92),smoothstep(.25,.85,l));c=(c-.5)*1.07+.5;float d=distance(vUv,vec2(.5));c*=1.-.38*smoothstep(.38,.9,d);gl_FragColor=vec4(c,1.);}'}));
+ R.shadowMap.autoUpdate=false}catch(e){comp=null}}
+function resize2(){if(comp){comp.setSize(innerWidth,innerHeight);bloom.resolution.set(innerWidth/2,innerHeight/2)}}
+addEventListener('resize',()=>{resize();resize2()});resize();
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
+ // movimiento
+ let mv=0;if(phase==='play'){const ixx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),izz=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
+  const mag=Math.min(1,Math.hypot(ixx,izz));if(mag>.12){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let mx=fx*-izz+rx*ixx,mz=fz*-izz+rz*ixx;const l=Math.hypot(mx,mz);mx/=l;mz/=l;
+   const sp=GEAR[gear].sp*mag;const nx=Math.max(-17.5,Math.min(17.5,hero.position.x+mx*sp*dt)),nz=Math.max(-80,Math.min(55,hero.position.z+mz*sp*dt));const wasShore=hero.position.z>2;
+   hero.position.x=nx;hero.position.z=nz;mv=sp;const tr=Math.atan2(mx,mz);let d=tr-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,dt*10);
+   if(wasShore!==(nz>2))drawGear();stepAcc+=sp*dt;if(stepAcc>(gear?1.1:.8)){stepAcc=0;const onI=inLake(nx,nz);onI?SFX.ice():SFX.snow();if(!onI){addPrint(nx,nz,hero.rotation.y);doKick(nx,hero.position.y,nz)}}}
+  const onIce=inLake(hero.position.x,hero.position.z);hero.position.y=onIce?.06:H(hero.position.x,hero.position.z);
+  if(onIce){const r=P()/PL;
+   if(r>1){stab-=dt*(22+10*Math.min(6,r));creakT-=dt;if(creakT<=0){SFX.creak();creakT=.5}
+    const lv=Math.floor((100-stab)/18);if(lv>crackLvl){crackLvl=lv;SFX.crack();crackAt(hero.position.x,hero.position.z,false);$('#flash').style.boxShadow=`inset 0 0 120px 30px rgba(255,60,60,${.15*lv})`}
+    if(!warned){warned=true;radio('¡Escucho crujidos! ¡El hielo no aguanta tanta presión! ¡Volvé a la orilla!',4000)}
+    if(stab<=0)fall()}
+   else{stab=Math.min(100,stab+dt*10);if(r>.8){creakT-=dt;if(creakT<=0&&mv){SFX.creak();if(Math.random()<.3)SFX.ping();creakT=1.6+Math.random()}if(!raqWarn){raqWarn=true;radio('Cruje… pero aguanta. Paso firme y sin saltar.',3500)}}
+    else if(Math.random()<dt*.15)SFX.ping()}}
+  else{stab=Math.min(100,stab+dt*25);if(crackLvl&&stab>99){crackLvl=0;$('#flash').style.boxShadow=''}}
+  crysTick(dt,t);if(hero.position.z<FZ+6&&!onIce)win()}
+ if(phase==='fall'){fallT+=dt;hero.position.y=.06-fallT*1.6;body.rotation.x=Math.min(.6,fallT);chunks.forEach(c=>{c.rotation.x+=c.userData.r*dt;c.rotation.z+=c.userData.r*dt*.6;c.position.y-=dt*.25});if(fallT>1.6&&fallT-dt<=1.6)respawn()}else body.rotation.x=0;
+ // animación de caminar
+ walk+=mv*dt*2.6;const sw=mv?Math.sin(walk)*.55:0;legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.8;armR.rotation.x=sw*.8;body.position.y=mv?Math.abs(Math.cos(walk))*.05:Math.sin(t*2)*.01;torso.scale.set(1+Math.sin(t*2)*.012,1,1+Math.sin(t*2)*.012);head.rotation.y=mv?0:Math.sin(t*.4)*.35;body.rotation.y=mv?Math.sin(walk)*.06:0;
+ puffT-=dt;if(puffT<=0&&phase!=='fall'){puffT=2.4;const pf=puffs[puffI++%puffs.length];pf.life=1;pf.sp.position.copy(hero.localToWorld(new THREE.Vector3(0,1.8,.35)))}
+ puffs.forEach(pf=>{if(pf.life>0){pf.life-=dt*.7;pf.sp.material.opacity=Math.max(0,pf.life)*.35;const sc=.25+(1-pf.life)*.6;pf.sp.scale.set(sc,sc,1);pf.sp.position.y+=dt*.25;pf.sp.position.x+=dt*.3}});
+ for(let i=0;i<KN;i++){const v=kv[i];if(v[3]>0){v[3]-=dt;v[1]-=6*dt;kp[i*3]+=v[0]*dt;kp[i*3+1]+=v[1]*dt;kp[i*3+2]+=v[2]*dt;if(v[3]<=0)kp[i*3+1]=-50}}kg.attributes.position.needsUpdate=true;
+
+ if(model){mixer.update(dt);if(phase==='fall')anim3('Idle');else if(mv>2.95)anim3('Run',mv/4.2);else if(mv>.1)anim3('Walk',Math.max(.6,mv/1.75));else anim3('Idle');
+  wrap.rotation.x=phase==='fall'?-Math.min(.7,fallT):0;const ry=hero.rotation.y,bx=-Math.sin(ry),bz=-Math.cos(ry);
+  if(spine&&mPack){spine.getWorldPosition(_v);mPack.position.set(_v.x+bx*.3,_v.y-.1,_v.z+bz*.3);mPack.rotation.y=ry}
+  feet.forEach((f,k)=>{f.getWorldPosition(_v);const y=Math.max(hero.position.y+.02,_v.y-.08);mEq[1][k].position.set(_v.x,y,_v.z);mEq[1][k].rotation.y=ry;mEq[2][k].position.set(_v.x,y,_v.z);mEq[2][k].rotation.y=ry})}
+ // HUD estabilidad
+ const s=Math.max(0,stab),sb=$('#stb');sb.style.width=s+'%';const col=s>70?'var(--ok)':s>35?'var(--gold)':'var(--bad)';sb.style.background=col;const st=$('#stt');st.style.color=col;
+ st.textContent=!inLake(hero.position.x,hero.position.z)?'en tierra firme':s>70?(P()/PL>.8?'cruje':'estable'):s>35?'se raja':'crítico';
+ // cámara
+ if(uwOn)uwTick(dt,t);jetTick(t);condorTick(dt,t);foamTick(dt);
+ const hp=hero.position;let tgt;if(phase==='intro'){const a=t*.05;tgt=new THREE.Vector3(Math.sin(a)*70,28,LZ+Math.cos(a)*70);look.set(0,2,LZ)}
+ else if(stCam){tgt=stCam.pos;look.lerp(stCam.look,Math.min(1,dt*5))}
+ else{const dist=8.5;tgt=new THREE.Vector3(hp.x+Math.sin(yaw)*dist*Math.cos(pitch),hp.y+1.6+dist*Math.sin(pitch),hp.z+Math.cos(yaw)*dist*Math.cos(pitch));look.lerp(new THREE.Vector3(hp.x,hp.y+1.5,hp.z),phase==='cine'?.04:Math.min(1,dt*8));
+  if(phase==='cine'){cineT+=dt;if(cineT>3.5)phase='wait'}}
+ camPos.lerp(tgt,stCam?Math.min(1,dt*4):phase==='intro'?.02:phase==='cine'?.035:Math.min(1,dt*6));cam.position.copy(camPos);
+ if(phase==='fall')cam.position.add(new THREE.Vector3((Math.random()-.5)*.25,(Math.random()-.5)*.25,0));cam.lookAt(look);
+ if(Math.hypot(hp.x-shC.x,hp.z-shC.z)>8)shC.set(Math.round(hp.x),0,Math.round(hp.z));sun.position.set(shC.x-25,28,shC.z-45);sun.target.position.copy(shC);
+ // nieve
+ const p=sg.attributes.position.array;for(let i=0;i<SN;i++){p[i*3+1]-=sv[i]*dt;p[i*3]+=Math.sin(t*.7+i)*dt*.6+dt*1.2;if(p[i*3+1]<-1){p[i*3+1]=28;p[i*3]=(Math.random()-.5)*70;p[i*3+2]=(Math.random()-.5)*70}}
+ sg.attributes.position.needsUpdate=true;snow.position.set(hp.x,0,hp.z);
+ if(splash.visible){for(let i=0;i<SPN;i++){const v=spv[i];v[1]-=9.8*dt;spp[i*3]+=v[0]*dt;spp[i*3+1]=Math.max(-1,spp[i*3+1]+v[1]*dt);spp[i*3+2]+=v[2]*dt}spg.attributes.position.needsUpdate=true}
+ // bandera
+ const fa=flag.geometry.attributes.position;for(let i=0;i<fa.count;i++){const x=flagBase[i*3];fa.setZ(i,Math.sin(x*3+t*6)*.12*(x+.8))}fa.needsUpdate=true;
+ if(comp){R.shadowMap.needsUpdate=true;comp.render()}else R.render(curScene,cam);requestAnimationFrame(tick)}
+setGear(0);showPts();$('#load').style.display='none';intro();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

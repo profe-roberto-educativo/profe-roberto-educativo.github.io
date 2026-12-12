@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Expedición física 3D: el bosque</title>
+<meta name="claude:search" content="Juego educativo de física en 3D para el celular: una expedición por un bosque patagónico en otoño con 12 estaciones sobre presión en sólidos, presión en líquidos, prensa hidráulica y principio de Arquímedes: cruzar un mallín de barro, partir leña, bucear en un bosque sumergido, un dique de castores, un tubo en U con miel, un gato hidráulico, un partidor de leña, una grúa, una balsa de troncos y un motor hundido.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de aventura de supervivencia, tenso y épico, para adolescentes
+   IDEA: la tableta de campo de un guardaparque sobre un bosque patagónico 3D en vivo
+   PICTURE: el lago helado en 3D a pantalla completa, con el explorador en tercera persona
+   COLOUR and TYPE: noche andina #0f1b33 en paneles, naranja expedición #ff6b1a, celeste radio #4cc3ff; Rajdhani + Nunito
+   LAYOUT: lienzo 3D completo; HUD arriba, equipo debajo, radio y joystick abajo */
+:root{color-scheme:dark;--ink:#eef4fb;--mute:#a9bcdc;--acc:#ff6b1a;--sky:#4cc3ff;--ok:#3ddc97;--bad:#ff5d6c;--gold:#ffd166;--pan:rgba(13,24,45,.82)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f1b33;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
+h1,h2,h3,.hd{font-family:Rajdhani,Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5px;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--acc);color:#1a0d02;border:0;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:800;font-family:Rajdhani;font-size:19px;text-transform:uppercase;box-shadow:0 4px 0 #b84509}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b84509}.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid #3b5590}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;pointer-events:none;z-index:3}.hud>*{pointer-events:auto}
+.pan{background:var(--pan);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #2f4b78;border-radius:12px}
+#tl{left:12px;top:12px;max-width:50%}
+#tl h1{font-size:clamp(20px,5vw,30px);text-shadow:0 2px 8px #0008}#tl h1 span{color:var(--acc);display:block}
+.lvl{display:inline-block;margin-top:6px;padding:4px 10px;font-family:Rajdhani;font-weight:700;text-transform:uppercase;color:#9fdcff;font-size:15px}
+#tr{right:12px;top:12px;width:min(46%,240px);padding:8px 10px}#tr .lab{font-size:13px}
+.lab{font-family:Rajdhani;font-weight:700;text-transform:uppercase;font-size:14px;letter-spacing:.4px}
+.bar{height:10px;border-radius:9px;background:#0b1428;overflow:hidden;margin:5px 0 6px;border:1px solid #2f4b78}.bar i{display:block;height:100%;width:100%;transition:width .15s,background .3s}
+#gear{left:12px;right:12px;top:auto;display:flex;gap:8px;justify-content:center}
+.g{flex:1;max-width:150px;display:flex;align-items:center;gap:6px;padding:6px 8px;min-height:52px;border-radius:12px;background:var(--pan);border:2px solid #2f4b78;text-align:left}
+.g svg{width:34px;height:34px;flex:none}.g b{font-family:Rajdhani;text-transform:uppercase;font-size:15px;display:block;line-height:1}.g small{color:var(--mute);font-size:12px;white-space:nowrap}
+.g.on{border-color:var(--acc);background:rgba(60,30,10,.85)}.g:disabled{opacity:.5}
+#radio{left:12px;right:12px;bottom:150px;display:none;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px;border-color:var(--sky);max-width:560px;margin:0 auto}
+#radio svg{width:52px;height:52px;border-radius:8px;border:2px solid var(--sky)}#radio .hd{color:#9fdcff;font-size:15px}#radio p{margin:2px 0 0;font-size:15px}
+#joy{left:22px;bottom:22px;width:116px;height:116px;border-radius:50%;background:rgba(13,24,45,.45);border:2px solid rgba(159,220,255,.5);touch-action:none}
+#knob{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:rgba(255,107,26,.9);box-shadow:0 0 18px rgba(255,107,26,.6)}
+#br{right:16px;bottom:28px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.ib{width:52px;height:52px;border-radius:14px;background:var(--pan);border:1px solid #2f4b78;font-size:20px}
+#pts{font-family:Rajdhani;font-weight:700;font-size:18px;padding:6px 12px}
+.ov{position:fixed;inset:0;z-index:6;display:none;place-items:center;padding:16px;background:rgba(5,10,22,.55)}
+.card{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:rgba(17,30,56,.96);border:1px solid #2f4b78;border-radius:16px;padding:20px}
+.card::before,.card::after{content:"";position:absolute;width:48px;height:20px;border:3px solid var(--acc);pointer-events:none}.card::before{left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:16px 0 0 0}.card::after{right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 16px 0}
+.kick{color:var(--gold);font-family:Rajdhani;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+input{font:inherit;font-size:18px;background:#0b1428;color:var(--ink);border:2px solid #3b5590;border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.qrow .btn{grid-column:1/-1}.unit{font-weight:800;font-size:18px;white-space:nowrap}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px}.fb.good{background:rgba(61,220,151,.14);border:1px solid var(--ok)}.fb.warn{background:rgba(255,209,102,.1);border:1px solid var(--gold)}.fb.bad{background:rgba(255,93,108,.12);border:1px solid var(--bad)}
+.sol{margin:8px 0 0;padding-left:20px}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stars{font-size:40px;letter-spacing:6px;color:var(--gold)}.stars .off{color:#2c4377}
+#fade{position:fixed;inset:0;background:#06101f;opacity:0;pointer-events:none;z-index:5;transition:opacity .6s}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 120px 30px rgba(255,60,60,0);transition:box-shadow .3s}
+#act{left:12px;right:12px;bottom:14px;display:none;padding:14px;max-width:560px;margin:0 auto}
+#act .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.o2{background:rgba(11,20,40,.9);border:2px solid #2f4b78;border-radius:12px;padding:8px;min-height:52px;text-align:left}.o2 b{font-family:Rajdhani;text-transform:uppercase;display:block;font-size:15px;line-height:1.1}.o2 small{color:var(--mute);font-size:12px}.o2.on{border-color:var(--acc);background:rgba(60,30,10,.9)}
+#act .msg{margin-top:8px;font-size:15px}body.stm #radio{top:134px;bottom:auto}body.stm #br{top:12px;bottom:auto;flex-direction:row}body.stm #tl h1{display:none}body.stm #tl{top:64px;max-width:70%}body.stm #joy,body.stm #gear,body.stm #tr{display:none!important}
+#visor{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;background:radial-gradient(ellipse 80% 62% at 50% 42%,transparent 58%,rgba(2,12,22,.9) 100%)}
+#gauge{right:12px;top:168px;display:none;padding:8px 12px;width:min(52%,230px)}#gauge .big{font-family:Rajdhani;font-weight:700;font-size:26px;line-height:1}
+body.uw #radio{top:auto;bottom:232px}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:8;font-family:Rajdhani;font-weight:700;font-size:30px;color:var(--gold);text-shadow:0 2px 10px #000a;pointer-events:none;opacity:0;transition:opacity .3s,transform .6s}
+#toast.on{opacity:1;transform:translate(-50%,-90%)}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:#0f1b33;font-family:Rajdhani;font-size:22px;text-transform:uppercase}
+@media (min-width:900px){#radio{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:30px}#gear{left:auto;right:12px;flex-direction:column;width:200px;top:150px!important}.g{max-width:none}}
+</style>
+<div id="load">Cargando la expedición…</div>
+<canvas id="c" aria-label="Escena 3D del bosque"></canvas>
+<div id="visor"><svg id="cracks" viewBox="0 0 400 800" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;display:none"><g stroke="rgba(235,245,255,.85)" stroke-width="2" fill="none"><path d="M210 330 l-40 -70 -10 -60 M210 330 l60 -40 50 -10 M210 330 l20 80 -15 70 M210 330 l-70 30 -60 -5 M170 260 l-30 10 M270 290 l10 -35"/><path d="M215 335 l-38 -68 M215 335 l55 -38" stroke="rgba(0,20,40,.5)"/></g></svg></div><div class="hud pan" id="gauge"></div><div id="flash"></div><div id="fade"></div><div id="toast"></div>
+<div class="hud" id="tl"><h1>Expedición física<span>El bosque</span></h1><div class="lvl pan">Estación 1 · El mallín</div></div>
+<div class="hud pan" id="tr"><div class="lab">Firmeza del barro: <span id="stt" style="color:var(--ok)">estable</span></div><div class="bar"><i id="stb" style="background:var(--ok)"></i></div><div class="lab" style="color:var(--mute)">Peso total: <span id="wt" style="color:var(--ink)"></span></div><div class="lab" style="color:var(--mute)">El barro aguanta: <span id="lim" style="color:var(--ink)"></span></div></div>
+<div class="hud" id="gear" style="top:172px"></div>
+<div class="hud pan" id="radio"></div>
+<div class="hud pan" id="act"></div>
+<div class="hud" id="joy" aria-label="Joystick para caminar"><div id="knob"></div></div>
+<div class="hud" id="br"><span class="pan" id="pts">0 pts</span><span class="pan" id="crp" style="font-family:Rajdhani;font-weight:700;font-size:18px;padding:6px 10px">🍄 0/8</span><button class="ib" id="book" aria-label="Bitácora de fórmulas">📒</button><button class="ib" id="mute" aria-label="Sonido">🔊</button></div>
+<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+<div class="ov" id="bkov" style="z-index:7"><div class="card" id="bkc"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+<script>
+{
+const $=s=>document.querySelector(s),G=9.8;
+const fmt=(n,d=2)=>Number(n).toLocaleString('es-AR',{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+if(!window.THREE){$('#load').textContent='No se pudo cargar el motor 3D. Revisá la conexión.';throw 0}
+let nick='';try{nick=localStorage.getItem('bp3d-nick')||''}catch(e){}
+
+/* ---------- DATOS DEL NIVEL 1 (el mallín) ---------- */
+const M=pick([60,65,70,75,80]),F=M*G,PL=pick([2500,3000]);
+const GEAR=[{n:'Zapatillas',a:400,sp:3.4},{n:'Botas anchas',a:1200,sp:3.0},{n:'Raquetas de barro',a:3200,sp:2.5}];
+let gear=0,pts=0,maxPts=0,fails=0,errs=[],phase='intro',stab=100,creakT=0,sinkD=0,warned=false,raqWarn=false;
+const P=()=>F/(GEAR[gear].a/1e4);
+$('#wt').textContent=fmt(F,0)+' N';$('#lim').textContent=fmt(PL,0)+' Pa';
+
+/* ---------- SONIDO ---------- */
+let AC=null,muted=false,NB=null,amb=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.15,type='sine',v=.2,w=0,sl=0){const a=ac();if(!a||muted)return;const t=a.currentTime+w,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function nb(a){if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
+function noise(d=.2,ft='lowpass',fq=800,v=.3,w=0,q=1,fq2=0){const a=ac();if(!a||muted)return;const t=a.currentTime+w,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nb(a);f.type=ft;f.frequency.setValueAtTime(fq,t);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,t+d);f.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d+.05)}
+const SFX={
+ ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.16,i*.08))},
+ bad(){tone(200,.25,'sawtooth',.08,0,120)},click(){tone(880,.05,'square',.035)},
+ leaf(){noise(.12,'bandpass',2000+Math.random()*900,.2,0,.8,800)},
+ mud(){noise(.2,'lowpass',520+Math.random()*200,.34,0,1.2,160);tone(95+Math.random()*40,.14,'sine',.07,0,55)},
+ blub(){tone(170+Math.random()*140,.2,'sine',.1,0,520);tone(120,.12,'sine',.05,.08,300)},
+ gurgle(){for(let i=0;i<4;i++)setTimeout(()=>SFX.blub(),i*110);noise(.6,'lowpass',300,.2,0,4,120)},
+ ping(){tone(1800+Math.random()*700,.25,'sine',.04,0,1300)},
+ win(){[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.11))},
+ radio(){noise(.12,'bandpass',2000,.12,0,3);tone(1200,.06,'square',.03,.12)},
+ hiss(d=1.2){noise(d,'bandpass',2800,.16,0,2,1100);tone(70,d,'sawtooth',.05,0,120)},strain(){tone(85,.9,'sawtooth',.1,0,65);noise(.9,'lowpass',300,.25)},
+ splash(){noise(.9,'lowpass',2600,.55,0,.7,180);for(let i=0;i<6;i++)tone(300+Math.random()*500,.08,'sine',.08,Math.random()*.4,900)},
+ chop(){noise(.07,'bandpass',1100,.7,0,1.5);tone(150,.2,'triangle',.28,0,85)},
+ split(){noise(.3,'highpass',1600,.55);noise(.4,'lowpass',700,.4,.03,1,200);tone(95,.35,'sine',.28,0,50)},
+ bird(){const b=1700+Math.random()*900,n=2+Math.floor(Math.random()*4);for(let i=0;i<n;i++)tone(b*(1-i*.07),.11,'sine',.035,i*.14,b*.75)},
+ woodpk(){for(let i=0;i<7;i++)noise(.03,'bandpass',1300,.18,i*.06,3)}
+};
+function startAmb(){const a=ac();if(!a||amb||muted)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain(),l2=a.createOscillator(),lg2=a.createGain();
+ s.buffer=nb(a);s.loop=true;f.type='bandpass';f.frequency.value=900;f.Q.value=.5;g.gain.value=.045;l.frequency.value=.09;lg.gain.value=420;l.connect(lg).connect(f.frequency);l2.frequency.value=.06;lg2.gain.value=.03;l2.connect(lg2).connect(g.gain);
+ s.connect(f).connect(g).connect(a.destination);s.start();l.start();l2.start();const iv=setInterval(()=>{const r=Math.random();if(r<.45)SFX.bird();else if(r<.53)SFX.woodpk()},2300);amb={s,l,l2,iv}}
+function stopAmb(){if(amb){try{amb.s.stop();amb.l.stop();amb.l2.stop()}catch(e){}clearInterval(amb.iv);amb=null}}
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊';muted?stopAmb():startAmb()};
+
+/* ---------- MUNDO 3D ---------- */
+const cv=$('#c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const mob=Math.min(innerWidth,innerHeight)<700;
+R.setPixelRatio(Math.min(devicePixelRatio,mob?1.6:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;R.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,1200);
+scene.fog=new THREE.Fog(0xd9d4bf,70,420);
+const sunDir=new THREE.Vector3(-.45,.22,-1).normalize();
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color(0x3b6f9f)},mid:{value:new THREE.Color(0xa9c8de)},hor:{value:new THREE.Color(0xf3d29c)},sd:{value:sunDir}},
+ vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top,mid,hor,sd;varying vec3 vP;void main(){float h=vP.y;vec3 c=mix(hor,mid,smoothstep(-.02,.2,h));c=mix(c,top,smoothstep(.2,.65,h));float s=max(dot(vP,normalize(sd)),0.);c+=vec3(1.,.8,.55)*pow(s,6.)*.28;c=pow(c,vec3(2.2));c+=vec3(1.,.9,.7)*(pow(s,900.)*8.+pow(s,60.)*.9);gl_FragColor=linearToOutputTexel(vec4(c,1.));}'});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,16),skyMat);scene.add(sky);
+{const es=new THREE.Scene();es.add(new THREE.Mesh(sky.geometry,skyMat));const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(es,.04).texture}
+const sun=new THREE.DirectionalLight(0xffd7a0,1.45);sun.castShadow=true;sun.shadow.mapSize.set(mob?1024:2048,mob?1024:2048);
+Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:200});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight(0xbcd3e6,0x5a4a30,.62));
+
+const LZ=-28,RX=14,RZ=20,MUDY=.02,WL=-1.15;
+const inBog=(x,z)=>(x/RX)**2+((z-LZ)/RZ)**2<1;
+const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function H(x,z){const q=Math.sqrt((x/RX)**2+((z-LZ)/RZ)**2);if(q<1)return -.06;
+ const base=.3*Math.sin(x*.27)*Math.sin(z*.21)+.18*Math.sin(x*.6+z*.45)+.45*Math.sin(x*.05+1)*Math.cos(z*.04);
+ const w=Math.max(0,Math.abs(x)-21);return (base+.45)*ss(1,1.3,q)+Math.pow(w,1.4)*.35-2.7*ss(-83,-93,z)+(z<-125?3*ss(-125,-140,z):0)}
+function snowNormal(){const N=256,h=new Float32Array(N*N);for(let i=0;i<N*N;i++)h[i]=Math.random();for(let k=0;k<3;k++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;h[i]=(h[i]*2+h[y*N+(x+1)%N]+h[((y+1)%N)*N+x])/4}
+ const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,dx=(h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N])*3,dy=(h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x])*3,l=Math.hypot(dx,dy,1);im.data[i*4]=(-dx/l*.5+.5)*255;im.data[i*4+1]=(-dy/l*.5+.5)*255;im.data[i*4+2]=(1/l*.5+.5)*255;im.data[i*4+3]=255}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.repeat.set(70,110);return t}
+const n3=(x,y,z)=>Math.sin(x*1.7+y*2.3)*Math.cos(z*1.9-x*.7)*.5+Math.sin(x*3.1-z*2.7+y*1.3)*.25;
+const ridge=(x,y,z)=>1-Math.abs(n3(x,y,z)*1.6);
+function mountain(x,z,s,h,rot,det=3){const g=new THREE.IcosahedronGeometry(1,det),p=g.attributes.position,col=[];
+ for(let i=0;i<p.count;i++){let vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i);const k=1+.32*ridge(vx*1.6+x,vy*1.6,vz*1.6+z)+.12*n3(vx*5,vy*5,vz*5)+.05*n3(vx*11,vy*11,vz*11);p.setXYZ(i,vx*k,vy*k*(vy>0?1.25:1),vz*k)}
+ g.computeVertexNormals();const nr=g.attributes.normal;
+ for(let i=0;i<p.count;i++){const vy=p.getY(i),ny=nr.getY(i),v=n3(p.getX(i)*7,vy*7,p.getZ(i)*7);const snow=ny>.52-vy*.25+v*.15&&vy>-.35||vy>1.05;
+  if(snow){const b=.93+v*.05;col.push(b*.95,b*.97,b)}else{const b=.28+v*.07+Math.max(0,vy)*.05;col.push(b*1.05,b*.98,b*.95)}}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9}));m.scale.set(s,h,s);m.rotation.y=rot;m.position.set(x,-h*.3,z);m.receiveShadow=true;scene.add(m)}
+// suelo del bosque: musgo, hojas caídas y tierra
+{const g=new THREE.PlaneGeometry(460,460,190,190);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=H(x,z);p.setY(i,y);const v=n3(x*.09,1,z*.09),v2=n3(x*.4,2,z*.4)*.5,q=Math.sqrt((x/RX)**2+((z-LZ)/RZ)**2);
+  let c=v+v2>.15?[.5,.26,.09]:v+v2<-.05?[.2,.3,.12]:[.3,.28,.14];if(v2>.18)c=[.58,.36,.1];
+  const wet=1-ss(1,1.45,q);c=c.map((k,j)=>k*(1-wet*.55)+[.2,.15,.09][j]*wet*.55);if(y<WL+.35&&z<-80)c=[.46,.42,.33];
+  const n=.9+.1*Math.sin(x*1.3)*Math.cos(z*1.1);col.push(c[0]*n,c[1]*n,c[2]*n)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+ const nm=snowNormal();nm.repeat.set(90,90);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,normalMap:nm,normalScale:new THREE.Vector2(.3,.3)}));m.receiveShadow=true;scene.add(m)}
+// el mallín: barro con charcos que brillan
+const MC=document.createElement('canvas');MC.width=MC.height=1024;const mx=MC.getContext('2d');const RC=document.createElement('canvas');RC.width=RC.height=512;const rx=RC.getContext('2d');
+function mudBase(){seed=13;const gr=mx.createRadialGradient(512,512,80,512,512,560);gr.addColorStop(0,'#3a2a18');gr.addColorStop(.75,'#4a3520');gr.addColorStop(1,'#5b4a2a');mx.fillStyle=gr;mx.fillRect(0,0,1024,1024);
+ for(let i=0;i<900;i++){mx.fillStyle=`rgba(${20+rnd()*40|0},${14+rnd()*26|0},${6+rnd()*14|0},${rnd()*.35})`;mx.beginPath();mx.ellipse(rnd()*1024,rnd()*1024,rnd()*28+4,rnd()*14+3,rnd()*3,0,7);mx.fill()}
+ rx.fillStyle='#e6e6e6';rx.fillRect(0,0,512,512);
+ for(let i=0;i<46;i++){const x=rnd()*1024,y=rnd()*1024,r=18+rnd()*60,a=rnd()*3;mx.fillStyle='rgba(30,40,38,.75)';mx.beginPath();mx.ellipse(x,y,r,r*.55,a,0,7);mx.fill();rx.fillStyle='#141414';rx.beginPath();rx.ellipse(x/2,y/2,r/2,r*.275,a,0,7);rx.fill()}
+ for(let i=0;i<120;i++){mx.fillStyle=`rgba(${150+rnd()*60|0},${70+rnd()*40|0},20,${.5+rnd()*.4})`;mx.beginPath();mx.ellipse(rnd()*1024,rnd()*1024,4+rnd()*5,2+rnd()*2,rnd()*3,0,7);mx.fill()}
+ mudTex.needsUpdate=true;rghTex.needsUpdate=true}
+const mudTex=new THREE.CanvasTexture(MC);mudTex.encoding=THREE.sRGBEncoding;mudTex.anisotropy=4;const rghTex=new THREE.CanvasTexture(RC);
+const mudMat=new THREE.MeshStandardMaterial({map:mudTex,roughnessMap:rghTex,roughness:1,metalness:.05,envMapIntensity:1.4,normalMap:snowNormal(),normalScale:new THREE.Vector2(.25,.25)});mudMat.normalMap.repeat.set(10,14);
+const mud=new THREE.Mesh(new THREE.CircleGeometry(1,96),mudMat);mud.rotation.x=-Math.PI/2;mud.scale.set(RX*1.04,RZ*1.04,1);mud.position.set(0,MUDY,LZ);mud.receiveShadow=true;scene.add(mud);mudBase();
+const toPx=(x,z)=>[(x/RX/1.04+1)/2*1024,(1+(z-LZ)/RZ/1.04)/2*1024];
+function mudPrint(x,z,big,rot){const[px,py]=toPx(x,z);mx.save();mx.translate(px,py);mx.rotate(-rot);mx.fillStyle='rgba(18,12,6,.55)';mx.beginPath();mx.ellipse(0,0,big?11:5,big?(gear===2?17:9):8,0,0,7);mx.fill();mx.restore();mudTex.needsUpdate=true}
+function mudHole(x,z){const[px,py]=toPx(x,z);mx.fillStyle='rgba(14,10,5,.85)';mx.beginPath();mx.ellipse(px,py,30,22,0,0,7);mx.fill();mudTex.needsUpdate=true}
+// juncos y matas en el borde del mallín
+const reedG=new THREE.ConeGeometry(.035,1,4);reedG.translate(0,.5,0);
+const reeds=new THREE.InstancedMesh(reedG,new THREE.MeshStandardMaterial({color:0x8a8a3a,roughness:.9}),mob?900:1600);
+{const d=new THREE.Object3D(),c=new THREE.Color();seed=61;let n=0;while(n<reeds.count){const a=rnd()*6.283,q=.86+rnd()*.32,cx=Math.cos(a)*RX*q,cz=LZ+Math.sin(a)*RZ*q;if(Math.abs(cx)<4.5&&q<1.12){continue}
+ for(let k=0;k<6&&n<reeds.count;k++,n++){const x=cx+(rnd()-.5)*.7,z=cz+(rnd()-.5)*.7;d.position.set(x,Math.max(MUDY,H(x,z))-.02,z);d.rotation.set((rnd()-.5)*.35,rnd()*6,(rnd()-.5)*.35);const h=.6+rnd()*.9;d.scale.set(1,h,1);d.updateMatrix();reeds.setMatrixAt(n,d.matrix);c.setHSL(.15+rnd()*.06,.45,.3+rnd()*.15);reeds.setColorAt(n,c)}}
+ reeds.castShadow=true;scene.add(reeds)}
+// árboles: lengas en otoño, coihues siempre verdes
+const ST={cabin:[6,-73,7],axe:[-5,-63,2.6],barrow:[-12,-55,4.5],dam:[17,-77,6],utube:[11,-64,2],wood:[1.5,-64.5,2],road:[6,36,9],split:[-2.5,-78,2.6],crane:[-14,-77,5]};
+const nearSt=(x,z,pad)=>Object.values(ST).some(([a,b,r])=>Math.hypot(x-a,z-b)<r+pad);
+const trunkG=new THREE.CylinderGeometry(.16,.3,1,7);trunkG.translate(0,.5,0);
+const crownG=new THREE.IcosahedronGeometry(1,1);{const p=crownG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.22*n3(x*2,y*2,z*2);p.setXYZ(i,x*k,y*k,z*k)}crownG.computeVertexNormals()}
+const barkM=new THREE.MeshStandardMaterial({color:0x5a4634,roughness:.95,flatShading:true}),crownM=new THREE.MeshStandardMaterial({roughness:.85,flatShading:true});
+const trees=[];seed=77;
+for(let i=0;i<900&&trees.length<(mob?360:520);i++){const x=(rnd()-.5)*200,z=-84+rnd()*170,q=Math.sqrt((x/RX)**2+((z-LZ)/RZ)**2);
+ if(q<1.3||(Math.abs(x)<7.5&&z<44)||(Math.abs(z-36)<3.2&&x>-12&&x<26)||nearSt(x,z,2.5))continue;trees.push([x,z,rnd()])}
+for(let i=0;i<220;i++){const x=(rnd()-.5)*260,z=-128-rnd()*30;trees.push([x,z,rnd()])}
+const trunks=new THREE.InstancedMesh(trunkG,barkM,trees.length),crowns=new THREE.InstancedMesh(crownG,crownM,trees.length*3);
+{const d=new THREE.Object3D(),c=new THREE.Color(),PAL=[0xb7351f,0xc9541a,0xd9791c,0xe0a11e,0x9c2a1c,0xc86a2c],GRN=[0x2f5a35,0x3d6a2c,0x27492c];
+ trees.forEach(([x,z,r],i)=>{const h=7+r*9,s=.9+r*.8,y=H(x,z)-.2;d.position.set(x,y,z);d.rotation.set((r-.5)*.08,r*6,0);d.scale.set(s,h,s);d.updateMatrix();trunks.setMatrixAt(i,d.matrix);
+  const green=r>.72;for(let k=0;k<3;k++){const cs=(green?1.9:2.3)*s*(1-k*.18)*(.85+((r*97+k*13)%1)*.35);d.position.set(x+Math.sin(r*40+k*2.1)*cs*.45,y+h*(.58+k*.17),z+Math.cos(r*31+k*1.7)*cs*.45);d.rotation.set(r*3+k,r*5,k);d.scale.set(cs,cs*(green?1.15:.8),cs);d.updateMatrix();crowns.setMatrixAt(i*3+k,d.matrix);
+   c.setHex(green?GRN[(i+k)%3]:PAL[(i*7+k)%PAL.length]);c.offsetHSL(0,0,(((r*53+k*7)%1)-.5)*.08);crowns.setColorAt(i*3+k,c)}});
+ trunks.castShadow=crowns.castShadow=true;trunks.receiveShadow=crowns.receiveShadow=true;scene.add(trunks,crowns)}
+// arbustos, helechos y troncos caídos
+{const g=new THREE.IcosahedronGeometry(1,0),bm=new THREE.MeshStandardMaterial({roughness:.9,flatShading:true}),N=mob?380:650,b=new THREE.InstancedMesh(g,bm,N),d=new THREE.Object3D(),c=new THREE.Color();seed=91;let n=0;
+ while(n<N){const x=(rnd()-.5)*120,z=-84+rnd()*150,q=Math.sqrt((x/RX)**2+((z-LZ)/RZ)**2);if(q<1.2||Math.abs(x)<3.5||nearSt(x,z,1)||(Math.abs(z-36)<3&&x>-12&&x<26))continue;const s=.35+rnd()*.8;d.position.set(x,H(x,z)+s*.25,z);d.rotation.set(rnd(),rnd()*6,rnd());d.scale.set(s*1.4,s*.7,s*1.3);d.updateMatrix();b.setMatrixAt(n,d.matrix);c.setHex(rnd()<.6?0x46682c:rnd()<.5?0x7a8a2a:0xa0521e);c.offsetHSL(0,0,(rnd()-.5)*.1);b.setColorAt(n,c);n++}
+ b.castShadow=true;b.receiveShadow=true;scene.add(b);
+ const lm=new THREE.MeshStandardMaterial({color:0x6b5640,roughness:1,flatShading:true}),mm=new THREE.MeshStandardMaterial({color:0x4f7a33,roughness:1});seed=93;
+ for(let i=0;i<26;i++){const x=(rnd()<.5?-1:1)*(9+rnd()*30),z=-80+rnd()*120;if(nearSt(x,z,2)||Math.sqrt((x/RX)**2+((z-LZ)/RZ)**2)<1.3)continue;const L=3+rnd()*5,r=.25+rnd()*.25,lg=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,L,9),lm);lg.rotation.set(0,rnd()*3,Math.PI/2);lg.position.set(x,H(x,z)+r*.8,z);lg.castShadow=lg.receiveShadow=true;scene.add(lg);
+  const ms=new THREE.Mesh(new THREE.CylinderGeometry(r*1.02,r*1.12,L*.7,9,1,true,0,2.2),mm);ms.rotation.copy(lg.rotation);ms.position.copy(lg.position);scene.add(ms)}
+ const rg=new THREE.DodecahedronGeometry(1,0),rm=new THREE.MeshStandardMaterial({color:0x6a6560,flatShading:true,roughness:1}),mc=new THREE.MeshStandardMaterial({color:0x4d7a2e,roughness:1});seed=21;
+ for(let i=0;i<46;i++){const x=(rnd()-.5)*60,z=-82+rnd()*130;if(Math.sqrt((x/RX)**2+((z-LZ)/RZ)**2)<1.2||Math.abs(x)<4||nearSt(x,z,1.2)||(Math.abs(z-36)<3&&x>-12&&x<26))continue;const s=.4+rnd()*1.3,r=new THREE.Mesh(rg,rm);r.scale.set(s,s*.7,s*1.1);r.rotation.set(rnd(),rnd()*6,rnd());r.position.set(x,H(x,z)+s*.2,z);r.castShadow=r.receiveShadow=true;scene.add(r);
+  const c2=new THREE.Mesh(new THREE.SphereGeometry(1,10,6,0,6.3,0,1.1),mc);c2.scale.set(s*.9,s*.3,s);c2.position.set(x,H(x,z)+s*.55,z);scene.add(c2)}}
+// montañas nevadas detrás del lago
+seed=3;for(let i=0;i<14;i++)mountain(-260+i*40+rnd()*20,-230-rnd()*70,40+rnd()*26,70+rnd()*60,rnd()*6,4);
+for(let i=0;i<8;i++){const sd=i%2?1:-1;mountain(sd*(95+rnd()*40),-120+i*30,30+rnd()*14,24+rnd()*22,rnd()*6)}
+{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');seed=5;for(let i=0;i<26;i++){const x=40+rnd()*176,y=50+rnd()*40,r=18+rnd()*34,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,128)}
+ const tx=new THREE.CanvasTexture(c);for(let i=0;i<9;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,color:i%3?0xffe3c4:0xdfe8f5,transparent:true,opacity:.75,fog:false,depthWrite:false}));sp.scale.set(160+rnd()*120,55+rnd()*30,1);sp.position.set(-320+i*80+rnd()*40,70+rnd()*60,-420-rnd()*120);scene.add(sp)}}
+// el lago
+{const lg=new THREE.PlaneGeometry(320,70);const w=new THREE.Mesh(lg,new THREE.MeshStandardMaterial({color:0x2c5f6e,roughness:.12,metalness:.2,transparent:true,opacity:.72,envMapIntensity:1.3}));w.rotation.x=-Math.PI/2;w.position.set(0,WL,-122);scene.add(w);
+ if(THREE.Reflector){const rs=mob?512:1024,rf=new THREE.Reflector(lg,{clipBias:.003,textureWidth:rs,textureHeight:rs,color:0x7f98a0});rf.rotation.x=-Math.PI/2;rf.position.set(0,WL-.03,-122);scene.add(rf)}}
+// rayos de luz entre los árboles
+const rays=[];{const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.3,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,4,128);const tx=new THREE.CanvasTexture(c);
+ [[-9,10],[10,-2],[-11,-50],[9,-56],[-4,30],[14,20]].forEach(([x,z],i)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.7,2.6,16,16,1,true),new THREE.MeshBasicMaterial({map:tx,color:0xffe2a8,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.set(x,H(x,z)+7,z);m.rotation.set(.25,0,-.35);scene.add(m);rays.push(m)})}
+// la seccional de guardaparques
+const wood=(c0,c1,n,w=256)=>{const c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d');for(let i=0;i<n;i++){const y=i*w/n;g.fillStyle=i%2?c0:c1;g.fillRect(0,y,w,w/n);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,y+w/n-3,w,3);g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,y+2,w,2)}for(let i=0;i<60;i++){g.strokeStyle='rgba(40,20,5,.25)';g.beginPath();const y=Math.random()*w;g.moveTo(Math.random()*w,y);g.lineTo(Math.random()*w,y+Math.random()*3);g.stroke()}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const logTex=wood('#7a5230','#6b4527',8),plankTex=wood('#9a6b3a','#8d5f31',6);
+const FZ=-66,CBX=ST.cabin[0],CBZ=ST.cabin[1],CBY=H(CBX,CBZ+2);
+{const cab=new THREE.Group();cab.position.set(CBX,CBY,CBZ);scene.add(cab);const lt=logTex.clone();lt.needsUpdate=true;lt.repeat.set(2,1);
+ const wm=new THREE.MeshStandardMaterial({map:lt,roughness:.85});const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;cab.add(o);return o};
+ add(new THREE.BoxGeometry(7,3,5),wm,0,1.5,0);add(new THREE.BoxGeometry(7.6,.35,6.2),new THREE.MeshStandardMaterial({map:plankTex,roughness:.8}),0,.18,.6);
+ const rf=new THREE.MeshStandardMaterial({color:0x8c2f1f,roughness:.55,metalness:.35});[-1,1].forEach(sd=>{const r=add(new THREE.BoxGeometry(8,.12,3.6),rf,0,3.9,sd*1.45);r.rotation.x=sd*.62});
+ const gb=new THREE.Shape();gb.moveTo(-2.5,0);gb.lineTo(2.5,0);gb.lineTo(0,1.6);gb.lineTo(-2.5,0);[-3.5,3.5].forEach(x=>{const o=add(new THREE.ShapeGeometry(gb),wm,x,3,0);o.rotation.y=Math.PI/2*(x<0?-1:1)});
+ const pr=add(new THREE.BoxGeometry(7.4,.1,2.2),rf,0,3.05,3.6);pr.rotation.x=-.18;[-3.3,3.3].forEach(x=>add(new THREE.CylinderGeometry(.1,.1,2.8,8),new THREE.MeshStandardMaterial({color:0x5b3a22}),x,1.6,4.4));
+ add(new THREE.BoxGeometry(1,2,.12),new THREE.MeshStandardMaterial({color:0x4a2c16,roughness:.7}),0,1.25,2.52);
+ const glow=new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb35c,emissiveIntensity:1.1});[-2.2,2.2].forEach(x=>{add(new THREE.BoxGeometry(1.1,.9,.08),glow,x,1.7,2.52);add(new THREE.BoxGeometry(1.25,1.05,.06),new THREE.MeshStandardMaterial({color:0x2f5a35}),x,1.7,2.5)});
+ add(new THREE.BoxGeometry(.8,2.4,.8),new THREE.MeshStandardMaterial({color:0x6e6a66,roughness:1,flatShading:true}),2.4,4.4,-.8);
+ const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#3b2410';g.fillRect(0,0,512,128);g.strokeStyle='#e8c58a';g.lineWidth=6;g.strokeRect(8,8,496,112);g.fillStyle='#f3dfb5';g.font='bold 44px Rajdhani,sans-serif';g.textAlign='center';g.fillText('SECCIONAL',256,60);g.font='bold 30px Rajdhani,sans-serif';g.fillText('GUARDAPARQUES',256,100);
+ const st=new THREE.CanvasTexture(c);st.encoding=THREE.sRGBEncoding;add(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshStandardMaterial({map:st,roughness:.8}),0,2.65,2.56);
+ const pl=new THREE.PointLight(0xffb060,1.1,12);pl.position.set(0,1.8,4);cab.add(pl)}
+const smoke=[];for(let i=0;i<10;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:null,color:0xdedad2,transparent:true,opacity:0,depthWrite:false}));scene.add(sp);smoke.push({sp,life:i/10})}
+const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1,12,6),new THREE.MeshStandardMaterial({color:0x2f8a5c,side:THREE.DoubleSide,roughness:.7}));
+{const fx=-1.5,fz=FZ+1,pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,4.2),new THREE.MeshStandardMaterial({color:0xdddddd,metalness:.6,roughness:.4}));pole.position.set(fx,H(fx,fz)+2.1,fz);pole.castShadow=true;scene.add(pole);flag.position.set(fx+.82,H(fx,fz)+3.6,fz);flag.castShadow=true;scene.add(flag)}
+const flagBase=flag.geometry.attributes.position.array.slice();
+// matas firmes dentro del mallín (donde crecen hongos)
+function tussock(x,z){const m=new THREE.Mesh(new THREE.SphereGeometry(.9,12,8,0,6.3,0,1.3),new THREE.MeshStandardMaterial({color:0x5b6b2a,roughness:1}));m.scale.set(1,.35,1);m.position.set(x,MUDY-.05,z);m.receiveShadow=true;scene.add(m);
+ const d=new THREE.Object3D();for(let k=0;k<14;k++){const r=new THREE.Mesh(reedG,reeds.material);const a=k/14*6.28;r.position.set(x+Math.cos(a)*.6,MUDY,z+Math.sin(a)*.6);r.rotation.set((Math.random()-.5)*.3,0,(Math.random()-.5)*.3);r.scale.y=.6+Math.random()*.6;r.material=new THREE.MeshStandardMaterial({color:0x8f8a3a});scene.add(r)}}
+
+
+/* ---------- EXPLORADOR ---------- */
+const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const hero=new THREE.Group(),body=new THREE.Group();hero.add(body);
+function part(geo,m,x,y,z,par=body){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par.add(o);return o}
+const jacket=mat(0xff4f0a,.55),jacketD=mat(0xc23a06,.6),pants=mat(0x1f2b45,.85),bootM=mat(0x6b3f1d,.7),sole=mat(0x161616,.9),fur=mat(0xeee6d6,1),skin=mat(0xe9b48c,.6),navy=mat(0x1b2a4a,.8),glove=mat(0x222428,.6);
+const prof=[[0,0],[.3,0],[.35,.08],[.37,.25],[.39,.45],[.4,.6],[.36,.72],[.22,.8],[0,.82]].map(q=>new THREE.Vector2(q[0],q[1]));
+const torso=part(new THREE.LatheGeometry(prof,28),jacket,0,.9,0);
+[1.08,1.24,1.4].forEach(y=>{part(new THREE.TorusGeometry(.39,.016,6,30),jacketD,0,y,0).rotation.x=Math.PI/2});
+part(new THREE.BoxGeometry(.025,.66,.02),mat(0x2a2a2a,.4,.7),0,1.3,.395);
+part(new THREE.CylinderGeometry(.36,.36,.08,24),navy,0,.93,0);
+{const g=new THREE.TorusGeometry(.23,.09,10,30),q=g.attributes.position;for(let i=0;i<q.count;i++){const k=1+.2*Math.sin(i*12.99)*Math.sin(i*4.1);q.setXYZ(i,q.getX(i)*k,q.getY(i)*k,q.getZ(i)*k)}g.computeVertexNormals();const h=part(g,fur,0,1.69,-.04);h.rotation.x=Math.PI/2+.3}
+part(new THREE.SphereGeometry(.27,18,12,0,Math.PI*2,0,Math.PI*.55),jacket,0,1.7,-.12).rotation.x=-1.1;
+part(new THREE.CylinderGeometry(.16,.2,.12,18),navy,0,1.65,0);
+const head=new THREE.Group();head.position.set(0,1.86,0);body.add(head);
+part(new THREE.SphereGeometry(.19,22,16),skin,0,0,0,head);
+part(new THREE.SphereGeometry(.2,22,12,0,Math.PI*2,0,Math.PI*.55),navy,0,.03,0,head);
+part(new THREE.TorusGeometry(.19,.035,8,26),mat(0x2c3f66,.8),0,.04,0,head).rotation.x=Math.PI/2;
+part(new THREE.SphereGeometry(.065,10,8),fur,0,.24,0,head);
+part(new THREE.SphereGeometry(.035,8,6),skin,0,-.03,.185,head);
+[-.065,.065].forEach(x=>part(new THREE.SphereGeometry(.018,6,4),mat(0x111),x,-.0,.17,head));
+{const gog=new THREE.Group();gog.position.set(0,.1,.12);gog.rotation.x=-.4;head.add(gog);part(new THREE.BoxGeometry(.3,.09,.06),mat(0x15171c,.5),0,0,0,gog);part(new THREE.BoxGeometry(.27,.07,.02),new THREE.MeshStandardMaterial({color:0xff9a3c,roughness:.05,metalness:.95,envMapIntensity:2.2}),0,0,.035,gog)}
+function mkPack(){const bp=new THREE.Group();const lea=mat(0x7a5230,.85);
+ part(new THREE.BoxGeometry(.52,.66,.26),lea,0,0,0,bp);part(new THREE.CylinderGeometry(.26,.26,.26,16,1,false,0,Math.PI),lea,0,.33,0,bp).rotation.set(Math.PI/2,0,Math.PI/2);
+ part(new THREE.BoxGeometry(.4,.3,.1),mat(0x5e3d20,.85),0,-.12,-.16,bp);part(new THREE.CylinderGeometry(.11,.11,.62,14),mat(0x2f6e9e,.7),0,.5,0,bp).rotation.z=Math.PI/2;
+ part(new THREE.CylinderGeometry(.05,.05,.22,10),mat(0xc0c8d0,.25,.9),.3,-.05,0,bp);
+ part(new THREE.CylinderGeometry(.018,.018,.75,6),mat(0x222,.6),-.16,0,-.17,bp).rotation.z=.15;part(new THREE.BoxGeometry(.26,.035,.035),mat(0x9aa3ad,.3,.9),-.11,.35,-.17,bp);return bp}
+{const bp=mkPack();bp.position.set(0,1.3,-.4);body.add(bp)}
+[-.16,.16].forEach(x=>{part(new THREE.BoxGeometry(.06,.62,.035),mat(0x3a2a1a,.8),x,1.3,.39);part(new THREE.BoxGeometry(.06,.035,.5),mat(0x3a2a1a,.8),x,1.6,-.02)});
+function limb(x,y,len,r,m,ball){const g=new THREE.Group();g.position.set(x,y,0);body.add(g);if(ball)part(new THREE.SphereGeometry(r*1.2,14,10),ball,0,0,0,g);part(new THREE.CylinderGeometry(r,r*.85,len,14),m,0,-len/2,0,g);return g}
+const legL=limb(-.15,.92,.8,.13,pants,pants),legR=limb(.15,.92,.8,.13,pants,pants);
+function mkBoot(leg){const b=new THREE.Group();b.position.set(0,-.82,.05);leg.add(b);part(new THREE.BoxGeometry(.22,.17,.34),bootM,0,0,0,b);part(new THREE.BoxGeometry(.24,.05,.38),sole,0,-.1,.01,b);part(new THREE.CylinderGeometry(.13,.14,.08,14),mat(0x2a2a2a,.8),0,.1,-.04,b);return b}
+const bootL=mkBoot(legL),bootR=mkBoot(legR);
+const armL=limb(-.4,1.55,.62,.095,jacket,jacket),armR=limb(.4,1.55,.62,.095,jacket,jacket);armL.rotation.z=-.12;armR.rotation.z=.12;
+[armL,armR].forEach(a=>{const gl=part(new THREE.SphereGeometry(.1,10,8),glove,0,-.66,.02,a);gl.scale.set(1,1.2,1);part(new THREE.CylinderGeometry(.11,.1,.07,12),fur,0,-.58,0,a)});
+const rubM=new THREE.MeshStandardMaterial({color:0x2b2f33,roughness:.8}),raqM=new THREE.MeshStandardMaterial({map:plankTex,roughness:.75});
+const eq=[[],[],[]];[bootL,bootR].forEach(b=>{const p1=new THREE.Mesh(new THREE.BoxGeometry(.34,.06,.52),rubM);p1.position.set(0,-.12,.02);p1.castShadow=true;b.add(p1);eq[1].push(p1);
+ const r=new THREE.Mesh(new THREE.BoxGeometry(.62,.045,.95),raqM);r.position.set(0,-.13,.04);r.castShadow=true;b.add(r);eq[2].push(r)});
+function setGear(i){gear=i;eq.forEach((a,k)=>a.forEach(o=>o.visible=k===i));mEq.forEach((a,k)=>a.forEach(o=>o.visible=k===i&&!!model));drawGear()}
+// personaje 3D profesional con esqueleto y animaciones (si no carga, queda el anterior)
+let model=null,mixer=null,acts={},curAct=null,spine=null,feet=[],mPack=null;const mEq=[[],[],[]],wrap=new THREE.Group();hero.add(wrap);
+function anim3(n,ts=1){const a=acts[n];if(!a)return;a.timeScale=ts;if(curAct===a)return;a.reset().setEffectiveWeight(1).fadeIn(.3).play();if(curAct)curAct.fadeOut(.3);curAct=a}
+const MODEL_URLS=['/_blob/e4250e6be154a529c0833190f566ca6c','https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Soldier.glb'];
+function loadModel(i,ok){if(!THREE.GLTFLoader||i>=MODEL_URLS.length)return;new THREE.GLTFLoader().load(MODEL_URLS[i],ok,undefined,()=>loadModel(i+1,ok))}
+loadModel(0,g=>{model=g.scene;model.rotation.y=Math.PI;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material)o.material.envMapIntensity=.8}});
+ wrap.add(model);body.visible=false;mixer=new THREE.AnimationMixer(model);g.animations.forEach(c=>acts[c.name]=mixer.clipAction(c));anim3('Idle');
+ const bn=n=>model.getObjectByName('mixamorig'+n)||model.getObjectByName('mixamorig:'+n);spine=bn('Spine2');feet=['LeftFoot','RightFoot'].map(bn).filter(Boolean);
+ mPack=mkPack();scene.add(mPack);
+ feet.forEach(()=>{const p1=new THREE.Mesh(new THREE.BoxGeometry(.32,.06,.5),rubM);p1.castShadow=true;const g1=new THREE.Group();g1.add(p1);p1.position.z=.05;scene.add(g1);mEq[1].push(g1);
+  const r=new THREE.Mesh(new THREE.BoxGeometry(.6,.045,.92),raqM);r.castShadow=true;const g2=new THREE.Group();g2.add(r);r.position.z=.06;scene.add(g2);mEq[2].push(g2)});setGear(gear)});
+const _v=new THREE.Vector3();
+scene.add(hero);
+const START=new THREE.Vector3(0,0,22);hero.position.copy(START);hero.rotation.y=Math.PI;
+
+/* ---------- PARTÍCULAS ---------- */
+function dotTex(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)}
+const DT=dotTex();
+// hojas que caen
+const LN=mob?700:1300,lfg=new THREE.BufferGeometry(),lfp=new Float32Array(LN*3),lfc=new Float32Array(LN*3),lfv=new Float32Array(LN);
+{const PAL=[[.85,.3,.1],[.9,.5,.1],[.95,.7,.15],[.7,.2,.1]];for(let i=0;i<LN;i++){lfp[i*3]=(Math.random()-.5)*60;lfp[i*3+1]=Math.random()*16;lfp[i*3+2]=(Math.random()-.5)*60;lfv[i]=.5+Math.random()*.9;const c=PAL[i%4];lfc.set(c,i*3)}}
+lfg.setAttribute('position',new THREE.BufferAttribute(lfp,3));lfg.setAttribute('color',new THREE.BufferAttribute(lfc,3));
+const leaves=new THREE.Points(lfg,new THREE.PointsMaterial({size:.17,map:DT,transparent:true,depthWrite:false,vertexColors:true,opacity:.95}));leaves.frustumCulled=false;scene.add(leaves);
+// salpicaduras (barro o agua)
+const SPN=160,spg=new THREE.BufferGeometry(),spp=new Float32Array(SPN*3),spv=[];spg.setAttribute('position',new THREE.BufferAttribute(spp,3));
+const splash=new THREE.Points(spg,new THREE.PointsMaterial({size:.22,map:DT,transparent:true,depthWrite:false,color:0x4a3420}));splash.visible=false;splash.frustumCulled=false;scene.add(splash);
+function doSplash(p,col=0x4a3420,y0=MUDY){splash.material.color.set(col);splash.visible=true;spv.length=0;for(let i=0;i<SPN;i++){spp[i*3]=p.x;spp[i*3+1]=y0+.1;spp[i*3+2]=p.z;const a=Math.random()*6.3,s=.6+Math.random()*2.2;spv.push([Math.cos(a)*s,2+Math.random()*4,Math.sin(a)*s])}}
+const KN=90,kg=new THREE.BufferGeometry(),kp=new Float32Array(KN*3).fill(-50),kv=[];for(let i=0;i<KN;i++)kv.push([0,0,0,0]);kg.setAttribute('position',new THREE.BufferAttribute(kp,3));
+const kick=new THREE.Points(kg,new THREE.PointsMaterial({size:.1,map:DT,transparent:true,depthWrite:false,color:0x5a3d22}));kick.frustumCulled=false;scene.add(kick);let kI=0;
+function doKick(x,y,z,n=7,col){if(col!==undefined)kick.material.color.set(col);for(let k=0;k<n;k++){const i=kI++%KN;kp[i*3]=x;kp[i*3+1]=y+.05;kp[i*3+2]=z;kv[i]=[(Math.random()-.5)*1.4,1+Math.random()*1.5,(Math.random()-.5)*1.4,.7]}}
+// huellas en el barro
+let side=1;function addPrint(x,z,rot){side=-side;mudPrint(x+Math.cos(rot)*.16*side,z-Math.sin(rot)*.16*side,gear>0,rot)}
+// burbujas y anillo de barro cuando te hundís
+const ring=new THREE.Mesh(new THREE.RingGeometry(.3,.8,28),new THREE.MeshBasicMaterial({color:0x1e140a,transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
+const bubs=[];for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshStandardMaterial({color:0x3b2a18,roughness:.15,metalness:.1}));b.visible=false;scene.add(b);bubs.push({b,t:0})}
+let bubI=0;function bubble(){const k=bubs[bubI++%bubs.length],a=Math.random()*6.3;k.b.position.set(hero.position.x+Math.cos(a)*.5,MUDY,hero.position.z+Math.sin(a)*.5);k.t=1;k.b.visible=true;SFX.blub()}
+
+/* ---------- CONTROLES ---------- */
+const keys={},joy={x:0,y:0,id:null};let yaw=0,pitch=.2,drag=null;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+const J=$('#joy'),K=$('#knob');
+function jset(e){const r=J.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}joy.x=dx/m;joy.y=dy/m;K.style.transform=`translate(${dx}px,${dy}px)`}
+J.addEventListener('pointerdown',e=>{joy.id=e.pointerId;J.setPointerCapture(e.pointerId);jset(e);ac()});J.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)jset(e)});
+const jend=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;K.style.transform=''}};J.addEventListener('pointerup',jend);J.addEventListener('pointercancel',jend);
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId,sx:e.clientX,sy:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.08,Math.min(.9,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY}});
+cv.addEventListener('pointerup',e=>{if(drag&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<10)tryPhoto(e);drag=null});
+
+/* ---------- HUD ---------- */
+const ICON=[`<svg viewBox="0 0 40 40"><path d="M6 26 q2 -8 12 -9 l8 -5 q6 2 8 8 v6 z" fill="#3a8fd8" stroke="#1d4f80" stroke-width="2"/><path d="M5 30h31" stroke="#f2f2f2" stroke-width="4"/></svg>`,
+ `<svg viewBox="0 0 40 40"><path d="M12 5h11v18l9 4v5H7v-5l5-3z" fill="#3c4a2a" stroke="#1f2716" stroke-width="2"/><rect x="4" y="31" width="32" height="5" rx="2" fill="#2b2f33"/></svg>`,
+ `<svg viewBox="0 0 40 40"><rect x="9" y="3" width="22" height="34" rx="4" fill="#9a6b3a" stroke="#5b3a1a" stroke-width="2"/><path d="M9 12h22M9 20h22M9 28h22" stroke="#5b3a1a" stroke-width="2"/></svg>`];
+const shore=()=>hero.position.z>-5;
+function drawGear(){$('#gear').innerHTML=GEAR.map((g,i)=>`<button class="g${i===gear?' on':''}" data-i="${i}" ${phase!=='play'?'disabled':''}>${ICON[i]}<span><b>${g.n}</b><small>${fmt(g.a,0)} cm²</small></span></button>`).join('');
+ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>{if(!shore()){radio('Solo podés cambiarte el calzado en tierra firme, antes del mallín. ¡Volvé atrás!');return}SFX.click();setGear(+b.dataset.i)})}
+let rT=null;
+function radio(t,ms=7000){const r=$('#radio');r.style.display='grid';r.innerHTML=`${AV}<div><div class="hd">Inés · Guardaparque</div><p id="rt"></p></div>`;SFX.radio();let i=0;const el=$('#rt');clearInterval(r._iv);r._iv=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(r._iv)},18);clearTimeout(rT);rT=setTimeout(()=>r.style.display='none',ms+t.length*18);r.onclick=()=>r.style.display='none'}
+const AV=`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#2f5a35"/><path d="M12 64 q20 -24 40 0z" fill="#6b7a3a"/><rect x="27" y="40" width="10" height="8" fill="#c98f63"/><path d="M19 34 q-3 14 6 16 M45 34 q3 14 -6 16" stroke="#2b1a10" stroke-width="5" fill="none"/><ellipse cx="32" cy="33" rx="11" ry="13" fill="#d9a074"/><circle cx="28" cy="33" r="1.5" fill="#222"/><circle cx="36" cy="33" r="1.5" fill="#222"/><path d="M29 39 q3 2 6 0" stroke="#8a3e2a" fill="none"/><ellipse cx="32" cy="22" rx="20" ry="4" fill="#8a6a3a"/><path d="M22 22 q10 -16 20 0z" fill="#9c7a44"/><path d="M22 20h20" stroke="#5b3a1a" stroke-width="2"/></svg>`;
+const ov=$('#ov'),ovc=$('#ovc');const show=h=>{ovc.innerHTML=h;ov.style.display='grid'},hide=()=>ov.style.display='none';
+const showPts=()=>$('#pts').textContent=fmt(pts,0)+' pts';
+const nearV=(v,a)=>Math.abs(v-a)<=Math.abs(a)*.02;
+function parseNum(s){s=String(s).trim().replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return s===''?NaN:Number(s)}
+function unitHint(v,a){if(!v)return '';const L=Math.log10(Math.abs(v/a)),k=Math.round(L);if(k!==0&&Math.abs(L-k)<.02)return `Tu resultado da ${k>0?fmt(10**k,0)+' veces más grande':fmt(10**-k,0)+' veces más chico'} que el correcto: <b>revisá las unidades</b>. `;if(nearV(v*G,a)||nearV(v/G,a))return 'Parece que falta (o sobra) multiplicar por <b>g = 9,8 m/s²</b>. ';return ''}
+/* ---------- TIEMPO Y CANJE DE PUNTOS ----------
+   Ajustá estos valores a gusto: */
+const T_PREG=180,   // segundos para cada pregunta
+      T_EXTRA=60,   // segundos que se compran
+      P_EXTRA=30,   // puntos que cuesta comprar tiempo
+      BONUS=20;     // bonus por responder bien rápido (primer intento, antes de la mitad del tiempo)
+let compras=0,ptsGastados=0,tmr=null;
+const fmtT=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+const coin=()=>{tone(988,.08,'square',.06);tone(1319,.25,'square',.06,.08)},tic=()=>tone(1500,.04,'square',.04);
+function ask(q,done){let tries=0,over=false;maxPts+=100;let left=T_PREG,tot=T_PREG;const sol=`<ol class="sol">${q.sol.map(x=>'<li>'+x+'</li>').join('')}</ol>`;
+ show(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="kick">${q.k}</div><div class="hd" id="tt" style="font-size:24px;white-space:nowrap">⏱ ${fmtT(left)}</div></div><div class="bar"><i id="tb" style="background:var(--ok)"></i></div>
+ <p style="margin:6px 0 14px;font-size:17px">${q.t}</p><form id="qf" class="qrow"><input id="qa" inputmode="decimal" autocomplete="off" placeholder="Tu respuesta" aria-label="Tu respuesta"><span class="unit">${q.u}</span><button class="btn">Comprobar</button></form>
+ <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px"><button class="btn ghost" id="buy">⏱ +${T_EXTRA} s por ${P_EXTRA} pts</button><button class="btn ghost" id="bk2" aria-label="Ver fórmulas">📒</button></div><div id="fb"></div>`);
+ const stop=()=>{over=true;clearInterval(tmr);$('#buy').style.display='none'};$('#bk2').onclick=()=>$('#book').onclick();
+ const upd=()=>{$('#tt').textContent='⏱ '+fmtT(Math.max(0,left));const r=left/tot,tb=$('#tb');tb.style.width=Math.max(0,r*100)+'%';tb.style.background=r>.5?'var(--ok)':r>.2?'var(--gold)':'var(--bad)';$('#tt').style.color=left<=20?'var(--bad)':'';const b=$('#buy');b.disabled=pts<P_EXTRA;b.title=pts<P_EXTRA?'No te alcanzan los puntos':''};
+ const fin=()=>{stop();$('#qa').disabled=true;$('#qf button').disabled=true;$('#go').onclick=()=>{SFX.click();hide();done()}};
+ clearInterval(tmr);upd();tmr=setInterval(()=>{if(over)return;left--;upd();if(left<=10&&left>0)tic();
+  if(left<=0){SFX.bad();errs.push(q.topic+' (se terminó el tiempo)');$('#fb').innerHTML=`<div class="fb bad"><b>⏱ ¡Se terminó el tiempo!</b> Así se resuelve:${sol}<div>Respuesta: <b>${fmt(q.a,3)} ${q.u}</b></div></div><div class="row"><button class="btn" id="go">Entendido, sigo</button></div>`;fin()}},1000);
+ $('#buy').onclick=()=>{if(over||pts<P_EXTRA)return;pts-=P_EXTRA;ptsGastados+=P_EXTRA;compras++;showPts();left+=T_EXTRA;tot=Math.max(tot,left);coin();upd()};
+ $('#qf').onsubmit=e=>{e.preventDefault();if(over)return;const v=parseNum($('#qa').value),fb=$('#fb');if(isNaN(v)){fb.innerHTML='<div class="fb warn">Escribí un número (podés usar coma).</div>';return}
+  if(nearV(v,q.a)){if(!tries){racha++;bestR=Math.max(bestR,racha)}else racha=0;const rb=!tries&&racha>1?Math.min(50,10*(racha-1)):0;const bon=(!tries&&left>tot/2?BONUS:0)+rb,p=(tries?60:100)+bon;if(rb)setTimeout(()=>toast('🔥 Racha x'+racha+'  +'+rb),300);pts+=p;showPts();SFX.ok();fb.innerHTML=`<div class="fb good"><b>¡Correcto! +${p} pts</b>${bon?` <span style="color:var(--gold)">(incluye +${bon} por rapidez ⚡)</span>`:''}<details><summary>Ver la resolución</summary>${sol}</details></div><div class="row"><button class="btn" id="go">Seguir</button></div>`;fin()}
+  else{tries++;racha=0;SFX.bad();const uh=unitHint(v,q.a);if(tries<2)fb.innerHTML=`<div class="fb warn"><b>Todavía no.</b> ${uh}<br><b>Pista:</b> ${q.h}</div>`;
+   else{errs.push(q.topic);fb.innerHTML=`<div class="fb bad"><b>Veamos cómo se resuelve:</b>${sol}<div>Respuesta: <b>${fmt(q.a,3)} ${q.u}</b></div></div><div class="row"><button class="btn" id="go">Entendido, sigo</button></div>`;fin()}}};
+ setTimeout(()=>$('#qa')&&$('#qa').focus({preventScroll:true}),50)}
+const bk=$('#bkov');
+$('#book').onclick=()=>{SFX.click();bk.style.display='grid';$('#bkc').innerHTML=`<div class="kick">Bitácora de fórmulas</div><h2 style="font-size:28px;margin:6px 0 10px">Presión sobre sólidos</h2><p><b>P = F / A</b>: presión (Pa) = fuerza (N) ÷ área (m²)</p><p><b>F = m · g</b>: el peso, con g = 9,8 m/s²</p><p><b>1 m² = 10.000 cm²</b> y <b>1 m² = 1.000.000 mm²</b></p><p>Misma fuerza + más área = <b>menos presión</b>. Menos área = <b>más presión</b>.</p>${uwOn||w2done?'<h2 style="font-size:24px;margin:14px 0 8px">Presión en líquidos</h2><p><b>P = ρ · g · h</b>: densidad (kg/m³) × g × profundidad (m)</p><p>Agua: <b>ρ = 1000 kg/m³</b>. 1 kPa = 1000 Pa</p><p><b>P total = P atm + ρ · g · h</b></p>':''}${w3done?'<h2 style="font-size:24px;margin:14px 0 8px">Prensa hidráulica</h2><p><b>F₁ / A₁ = F₂ / A₂</b> y <b>A₁ · d₁ = A₂ · d₂</b></p>':''}<h2 style="font-size:24px;margin:14px 0 8px">Arquímedes</h2><p><b>E = ρ_fluido · g · V_sumergido</b></p><p>Flota si E ≥ Peso. Peso aparente = Peso − E</p><p>Densidad: ρ = m / V</p><p style="color:var(--mute)">Ojo: si estás respondiendo, el reloj sigue corriendo.</p><div class="row"><button class="btn" id="cl">Cerrar</button></div>`;$('#cl').onclick=()=>bk.style.display='none'};
+
+
+/* ---------- FLUJO DEL NIVEL 1 ---------- */
+const Q1={k:'Antes de entrar al mallín',t:`Con la mochila cargás <b>${M} kg</b>. Con las <b>botas anchas</b> apoyás en total <b>1200 cm²</b>. ¿Qué presión ejercés sobre el barro?`,u:'Pa',a:F/.12,topic:'Presión: P = F / A y pasaje de cm² a m²',
+ h:'P = F / A. Primero el peso: F = m · g. Después pasá el área a m² (1 m² = 10 000 cm²).',sol:[`F = m · g = ${M} · 9,8 = ${fmt(F,1)} N`,`A = 1200 cm² ÷ 10 000 = 0,12 m²`,`P = ${fmt(F,1)} N ÷ 0,12 m² = ${fmt(F/.12,0)} Pa`]};
+const Q2={k:'Informe para la seccional',t:`El barro del mallín aguanta como máximo <b>${fmt(PL,0)} Pa</b>. ¿Cuál es el área mínima de apoyo para cruzarlo sin hundirte? Respondé en <b>cm²</b>.`,u:'cm²',a:F/PL*1e4,topic:'Despejar el área mínima: A = F / P (en cm²)',
+ h:'Despejá A de P = F / A: A = F / P. Te da en m²; para pasarlo a cm², multiplicá por 10 000.',sol:[`A = F / P = ${fmt(F,1)} N ÷ ${fmt(PL,0)} Pa = ${fmt(F/PL,4)} m²`,`A = ${fmt(F/PL,4)} × 10 000 = ${fmt(F/PL*1e4,0)} cm²`,`Por eso solo las raquetas (3200 cm²) te sostienen: reparten el peso en mucha más área.`]};
+/* ---------- REGISTRO DE ALUMNOS (Supabase educativa) ---------- */
+const SB_URL='https://knpqzjhuhljdxbconikx.supabase.co',SB_KEY='sb_publishable_Weqd_hFITXD8LLbyR3RUZg_TTwNgIjB';
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+async function rpc(fn,args){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal});const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&d.message)||('HTTP '+r.status));return d}finally{clearTimeout(tm)}}
+let alumno=null,online=false;
+const STN=['El mallín','El hacha','La carretilla de leña','El bosque sumergido','El dique de los castores','El tubo en U con miel','El árbol caído','El partidor de leña','La grúa del aserradero','La balsa de troncos','¿Qué madera es?','El motor hundido'];
+function cola(){try{return JSON.parse(LS('exp-cola')||'[]')}catch(e){return[]}}
+async function flushCola(){if(!alumno)return;let q=cola();while(q.length){try{await rpc('exp_guardar',q[0]);q.shift();LS('exp-cola',JSON.stringify(q))}catch(e){break}}}
+function saveRes(name,p,m,n,e){if(!alumno)return;const est=STN.indexOf(name)+13;if(est<13)return;const q=cola();q.push({p_alumno:alumno.id,p_estacion:est,p_nombre:name,p_puntos:p,p_maximo:m,p_estrellas:n,p_errores:e,p_extra:{caidas:fails,compras,cristales:nCrys,fotos:nFotos,racha:bestR}});LS('exp-cola',JSON.stringify(q));flushCola()}
+const isIG=/Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+const HEAD=`<h1 style="font-size:38px;margin:6px 0 4px">Expedición física<br><span style="color:var(--acc)">El bosque</span></h1>`;
+const IGW=isIG?`<div class="fb warn" style="margin:8px 0"><b>Abrilo en Chrome.</b> Desde Instagram el juego puede andar mal o no guardar tus resultados. Tocá los tres puntitos de arriba y elegí "Abrir en el navegador".</div>`:'';
+function intro(){show(`<div class="kick">Cargando la expedición…</div>${HEAD}`);
+ const qp=new URLSearchParams(location.search),c=(qp.get('c')||'').trim().toUpperCase();if(c&&c!==LS('exp-curso')){LS('exp-curso',c);if(LS('exp-alumno-curso')!==c)LS('exp-alumno',null)}
+ const code=LS('exp-curso'),aid=LS('exp-alumno');
+ (async()=>{try{
+   if(aid){const r=await rpc('exp_alumno_ok',{p_alumno:aid});online=true;if(r&&r.length){alumno={id:aid,nombre:r[0].nombre,apellido:r[0].apellido,curso:r[0].curso};nick=alumno.nombre;return welcome()}LS('exp-alumno',null)}
+   if(code){const r=await rpc('exp_curso_info',{p_codigo:code});online=true;if(r&&r.length)return regForm(code,r[0]);LS('exp-curso',null);return libre('El código de curso no existe. Pedile a tu profe el link de nuevo.')}
+   libre()}catch(e){libre()}})()}
+function welcome(){flushCola();show(`<div class="kick">${esc(alumno.curso)}</div>${HEAD}<p style="font-size:18px">¡Hola, <b>${esc(alumno.nombre)}</b>! Tus resultados se guardan y le llegan a tu profe.</p>${IGW}<p style="margin:12px 0 0">Elegí tu aventura:</p><div class="row" style="margin-top:8px"><button class="btn" id="go1">🌲 El bosque</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ La montaña helada</a></div><p style="color:var(--mute);font-size:14px">¿No sos ${esc(alumno.nombre)} ${esc(alumno.apellido)}? <a href="#" id="notme" style="color:var(--sky)">Anotarme con otro nombre</a></p><p style="color:var(--mute);font-size:14px;margin-bottom:0">Caminás con el joystick (o con las flechas). Arrastrá la pantalla para girar la cámara. Usá auriculares.</p>`);
+ $('#go1').onclick=startGame;$('#notme').onclick=e=>{e.preventDefault();LS('exp-alumno',null);alumno=null;intro()}}
+function regForm(code,cur){show(`<div class="kick">Inscripción · ${esc(cur.nombre)}${cur.escuela?' · '+esc(cur.escuela):''}</div>${HEAD}${IGW}<form id="rf"><div style="display:grid;gap:8px"><input id="rn" maxlength="40" placeholder="Nombre" aria-label="Nombre" autocomplete="given-name" required><input id="ra" maxlength="40" placeholder="Apellido" aria-label="Apellido" autocomplete="family-name" required><input id="rc" inputmode="tel" maxlength="20" placeholder="Celular (opcional, ej: 2604123456)" aria-label="Celular" autocomplete="tel"></div>
+ <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;color:var(--mute)"><input type="checkbox" id="rk" style="width:24px;height:24px;min-height:24px;padding:0;flex:none;margin-top:2px;accent-color:#ff6b1a"><span>Acepto que el profe guarde mi celular <b>solo para armar el grupo de WhatsApp de la materia</b>. Si soy menor de edad, lo hablé con un adulto responsable. Se borra al terminar el año.</span></label>
+ <div class="row"><button class="btn">Anotarme y empezar</button></div><div id="rm"></div></form><p style="color:var(--mute);font-size:13px;margin-bottom:0">Tu nombre y tus resultados solo los ve tu profe.</p>`);
+ $('#rf').onsubmit=async e=>{e.preventDefault();const n=$('#rn').value.trim(),a=$('#ra').value.trim(),cel=$('#rc').value.trim(),k=$('#rk').checked;
+  if(n.length<2||a.length<2){$('#rm').innerHTML='<div class="fb warn">Escribí tu nombre y tu apellido.</div>';return}
+  if(cel&&!k){$('#rm').innerHTML='<div class="fb warn">Si dejás tu celular, tildá la autorización. Si no, dejalo vacío.</div>';return}
+  $('#rf button').disabled=true;$('#rm').innerHTML='<div style="margin-top:8px">Anotándote…</div>';
+  try{const id=await rpc('exp_registrar',{p_codigo:code,p_nombre:n,p_apellido:a,p_celular:cel||null,p_autoriza:k});LS('exp-alumno',id);LS('exp-alumno-curso',code);alumno={id,nombre:n,apellido:a,curso:cur.nombre};nick=n;SFX.ok();welcome()}
+  catch(err){$('#rf button').disabled=false;const m=String(err.message||'');$('#rm').innerHTML=`<div class="fb bad">${m.includes('celular')?'Revisá el número de celular (solo números, con característica).':m.includes('lleno')?'El curso ya está completo. Avisale a tu profe.':'No se pudo anotar. Revisá la conexión y probá de nuevo.'}</div>`}}}
+function libre(msg){show(`<div class="kick">Modo libre</div>${HEAD}${msg?`<div class="fb warn" style="margin:8px 0">${esc(msg)}</div>`:''}${IGW}<p style="color:var(--mute)">Cruzá un pantano de barro, buceá en un bosque sumergido, partí leña con una prensa hidráulica y navegá en una balsa de troncos. En cada paso, la física decide.</p><form id="hf"><input id="nk" maxlength="20" placeholder="Tu apodo de explorador" aria-label="Apodo" value="${esc(nick)}"><div class="row"><button class="btn">🌲 Comenzar en el bosque</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ Ir a la montaña helada</a></div></form><p style="color:var(--mute);font-size:13px;margin-bottom:0">Jugando sin el link de tu profe, los resultados no se guardan.</p>`);
+ $('#hf').onsubmit=e=>{e.preventDefault();nick=$('#nk').value.trim()||'Explorador';LS('bp3d-nick',nick);startGame()}}
+function startGame(){ac();startAmb();SFX.click();hide();phase='cine';cineT=0;const h=location.hash;for(let k=2;k<=12;k++)if(h==='#estacion'+k){({2:startSt2,3:startSt3,4:startSt4,5:startSt5,6:startSt6,7:startSt7,8:startSt8,9:startSt9,10:startSt10,11:startSt11,12:startSt12})[k]();return}
+ setTimeout(()=>{radio(`Seccional Lago a ${nick}: te habla Inés, la guardaparque. Bienvenido al bosque. Para llegar a la seccional tenés que cruzar el mallín, un pantano de barro blando. Antes, un cálculo.`,4000)},600);
+ setTimeout(()=>ask(Q1,startPlay),4400)}
+function startPlay(){phase='play';if(location.hash==='#prueba-mallin'){hero.position.set(0,0,-4)}drawGear();radio(`El barro del mallín aguanta ${fmt(PL,0)} Pa. Elegí el calzado en la tableta (solo en tierra firme) y caminá hasta la seccional, la cabaña del fondo.`)}
+let stuckT=0;
+function stuck(){phase='fall';fails++;SFX.gurgle();doSplash(hero.position);mudHole(hero.position.x,hero.position.z);stuckT=0;$('#flash').style.boxShadow='inset 0 0 140px 40px rgba(90,60,30,.75)'}
+function respawn(){$('#fade').style.opacity=1;setTimeout(()=>{mudBase();splash.visible=false;hero.position.copy(START);hero.rotation.y=Math.PI;yaw=0;stab=100;sinkD=0;warned=false;phase='play';drawGear();$('#flash').style.boxShadow='';ring.material.opacity=0;
+ $('#fade').style.opacity=0;radio(`¡Te sacamos con la soga! Con ${GEAR[gear].n.toLowerCase()} hacías ${fmt(P(),0)} Pa y el barro aguanta ${fmt(PL,0)} Pa. Mismo peso, más área: menos presión.`)},900)}
+function win(){phase='win';SFX.win();const ap=Math.max(40,100-30*fails);maxPts+=100;pts+=ap;showPts();if(fails>=2)errs.push('Elegir el área de apoyo según la presión máxima');
+ radio(`¡Llegaste a la seccional, ${nick}! Con ${GEAR[gear].n.toLowerCase()} hacías ${fmt(P(),0)} Pa: menos de lo que aguanta el barro. Último cálculo para el informe.`,5000);setTimeout(()=>ask(Q2,()=>stationDone('El mallín',`Te quedaste atascado en el barro ${fails} ${fails===1?'vez':'veces'}.`,startSt2)),3200)}
+
+/* ---------- ESTACIONES (comunes) ---------- */
+let stCam=null,mark={p:0,m:0,e:0};const stRes=[];
+const act=$('#act');
+function stationDone(name,note,next){const p=pts-mark.p,m=maxPts-mark.m,e=errs.slice(mark.e);mark={p:pts,m:maxPts,e:errs.length};const f=m?p/m:1,n=f>=.9?3:f>=.6?2:1;stRes.push({name,p,m,n});saveRes(name,p,m,n,e);SFX.win();
+ show(`<div class="kick">Estación completada</div><h2 style="font-size:32px;margin:6px 0">${name}</h2><div class="stars">${[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')}</div><p style="font-family:Rajdhani;font-size:26px;margin:4px 0">${p} / ${m} pts</p><p>${note}</p>${e.length?`<p>Para repasar: ${e.join('; ')}.</p>`:'<p>¡Sin errores, impecable!</p>'}<div class="row"><button class="btn" id="nx">Seguir la expedición</button></div>`);
+ $('#nx').onclick=()=>{SFX.click();hide();next()}}
+function goTo(x,z,lx,lz,cam,lk,lvl){huemulShot=false;$('#fade').style.opacity=1;setTimeout(()=>{surface();document.body.classList.add('stm');hero.position.set(x,H(x,z),z);hero.rotation.y=Math.atan2(lx-x,lz-z);
+ stCam={pos:cam,look:lk};camPos.copy(cam);look.copy(lk);$('.lvl').textContent=lvl;$('#fade').style.opacity=0},700)}
+function actScore(f){maxPts+=100;pts+=Math.max(40,100-30*f);showPts()}
+const mat2=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const metal=new THREE.MeshStandardMaterial({color:0xb8c0c8,metalness:.9,roughness:.3});
+function txtSprite(t){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(20,30,20,.78)';g.fillRect(8,12,112,40);g.fillStyle='#ffd166';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText(t,64,44);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sp.scale.set(1,.5,1);return sp}
+
+/* ---------- MUNDO 1 · ESTACIÓN 2: EL HACHA ---------- */
+const F2=pick([300,400,500]),PR=6e6;const TOOLS=[{n:'Filo afilado',a:25},{n:'Filo gastado',a:250},{n:'Maza plana',a:2500}];
+const AXX=ST.axe[0],AXZ=ST.axe[1],AXY=H(AXX,AXZ);
+const stump=new THREE.Mesh(new THREE.CylinderGeometry(.45,.52,.45,16),new THREE.MeshStandardMaterial({color:0x7a5a3a,roughness:.9}));stump.position.set(AXX,AXY+.225,AXZ);stump.castShadow=stump.receiveShadow=true;scene.add(stump);
+{const top=new THREE.Mesh(new THREE.CircleGeometry(.44,24),new THREE.MeshStandardMaterial({color:0xc9a06a,roughness:.8}));top.rotation.x=-Math.PI/2;top.position.set(AXX,AXY+.452,AXZ);scene.add(top);
+ const pile=new THREE.Group();pile.position.set(AXX-1.3,AXY,AXZ-1.1);scene.add(pile);const lm=new THREE.MeshStandardMaterial({color:0x8a6040,roughness:.9});for(let r=0;r<3;r++)for(let i=0;i<4-r;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.9,10),lm);l.rotation.z=Math.PI/2;l.position.set(0,.14+r*.26,(i-1.5+r*.5)*.29);l.castShadow=true;pile.add(l)}}
+const logG=new THREE.CylinderGeometry(.2,.2,.45,18,1,false,0,Math.PI),endM=new THREE.MeshStandardMaterial({color:0xd8b07a,roughness:.8}),barkL=new THREE.MeshStandardMaterial({color:0x5a3f28,roughness:.95});
+const halves=[0,1].map(k=>{const g=new THREE.Group(),m=new THREE.Mesh(logG,[barkL,endM,endM]);m.rotation.y=k*Math.PI;g.add(m);const f=new THREE.Mesh(new THREE.PlaneGeometry(.4,.45),endM);f.rotation.y=k?Math.PI/2:-Math.PI/2;g.add(f);m.castShadow=true;g.position.set(AXX,AXY+.675,AXZ);scene.add(g);return g});
+function logReset(){halves.forEach((g,k)=>{g.position.set(AXX,AXY+.675,AXZ);g.rotation.set(0,0,0)})}logReset();
+const axe=new THREE.Group();axe.position.set(AXX+.78,AXY+1.28,AXZ);scene.add(axe);
+{const h=new THREE.Mesh(new THREE.CylinderGeometry(.022,.026,.95,8),mat2(0x8a5a2b,.7));h.rotation.z=Math.PI/2;h.position.x=-.45;h.castShadow=true;axe.add(h)}
+const axeHead=new THREE.Group();axeHead.position.x=-.9;axe.add(axeHead);
+function buildAxe(k){axeHead.clear();let m;if(k<2){m=new THREE.Mesh(new THREE.BoxGeometry(.1,.26,.07),new THREE.MeshStandardMaterial({color:0x3a3d42,metalness:.8,roughness:.35}));m.position.y=-.06;axeHead.add(m);
+  const e=new THREE.Mesh(new THREE.BoxGeometry(.14,.07,k?.05:.008),new THREE.MeshStandardMaterial({color:k?0x6d6f72:0xe6ebf0,metalness:.95,roughness:k?.5:.1}));e.position.set(0,-.21,0);axeHead.add(e)}
+ else{m=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2),new THREE.MeshStandardMaterial({color:0x2b2d30,metalness:.7,roughness:.45}));m.position.y=-.06;axeHead.add(m)}
+ axeHead.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+buildAxe(1);axe.rotation.z=-1.35;axe.visible=false;
+const Q21={k:'Antes de partir la leña',t:`Le pegás al tronco con una fuerza de <b>${F2} N</b>. El <b>filo gastado</b> del hacha apoya <b>250 mm²</b> sobre la madera. ¿Qué presión ejercés?`,u:'Pa',a:F2/250e-6,topic:'Presión con áreas chicas: pasaje de mm² a m²',
+ h:'P = F / A. Pasá el área a m²: 1 m² = 1.000.000 mm².',sol:[`A = 250 mm² ÷ 1.000.000 = 0,00025 m²`,`P = F / A = ${F2} N ÷ 0,00025 m² = ${fmt(F2/250e-6,0)} Pa`,`O sea, ${fmt(F2/250e-6/1e6,2)} MPa (megapascales).`]};
+const Q22={k:'Para el manual del leñador',t:`La lenga seca se parte con al menos <b>6.000.000 Pa</b>. Golpeando con ${F2} N, ¿cuál es el área máxima que puede tener el filo? (en mm²)`,u:'mm²',a:F2/PR*1e6,topic:'Despejar el área máxima: A = F / P (en mm²)',
+ h:'Despejá A = F / P. Te da en m²; para pasarlo a mm², multiplicá por 1.000.000.',sol:[`A = F / P = ${F2} N ÷ 6.000.000 Pa = ${fmt(F2/PR,6)} m²`,`A = ${fmt(F2/PR,6)} × 1.000.000 = ${fmt(F2/PR*1e6,1)} mm²`,`Por eso hay que afilar el hacha: menos área, más presión con la misma fuerza.`]};
+function startSt2(){phase='st';axe.visible=true;buildAxe(1);logReset();goTo(AXX+1.05,AXZ-.2,AXX,AXZ,new THREE.Vector3(AXX-1.1,AXY+1.9,AXZ+3.1),new THREE.Vector3(AXX+.3,AXY+.85,AXZ),'Bosque · Estación 2 · El hacha');
+ setTimeout(()=>{radio(`Esta noche va a helar y hay que tener leña para la salamandra. La lenga seca es dura: se parte solo si la presión del filo llega a 6 MPa.`,4500);setTimeout(()=>ask(Q21,st2Play),3600)},900)}
+function st2Play(){let k=1,fl=0,hits=0,busy=false,failK=new Set();logReset();
+ act.style.display='block';act.innerHTML=`<div class="kick">Partí el tronco</div><div style="font-size:15px">Golpeás con <b>${F2} N</b>. Hacen falta <b>6.000.000 Pa</b>. Elegí la herramienta y dale 2 hachazos.</div><div class="opts">${TOOLS.map((o,i)=>`<button class="o2${i===1?' on':''}" data-i="${i}"><b>${o.n}</b><small>${fmt(o.a,0)} mm²</small></button>`).join('')}</div><button class="btn" id="hit" style="width:100%">¡Hachazo!</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||hits>=2)return;SFX.click();k=+b.dataset.i;act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));buildAxe(k);hits=0;logReset();$('#am').textContent=''});
+ $('#hit').onclick=()=>{if(busy||hits>=2)return;busy=true;noise(.25,'bandpass',900,.15,0,1,2500);const P=F2/(TOOLS[k].a*1e-6),ok=P>=PR;
+  let t0=performance.now();const sw=now=>{const q=Math.min(1,(now-t0)/300);axe.rotation.z=-1.35+1.8*q*q;if(q<1)requestAnimationFrame(sw);else hitDone()};requestAnimationFrame(sw);
+  function hitDone(){doKick(AXX,AXY+.9,AXZ,9,0xd8b07a);
+   if(ok){hits++;if(hits<2){SFX.chop();halves.forEach((g,i)=>g.position.x=AXX+(i?-.015:.015));$('#am').innerHTML=`<b style="color:var(--ok)">¡Entra!</b> ${fmt(P/1e6,1)} MPa ≥ 6 MPa · hachazo 1 de 2`}
+    else{SFX.split();let t2=performance.now();const fly=n=>{const q=Math.min(1,(n-t2)/650);halves.forEach((g,i)=>{const s=i?-1:1;g.position.set(AXX+s*(.1+q*.55),AXY+.675+Math.sin(q*Math.PI)*.35-q*.45,AXZ);g.rotation.set(0,0,-s*q*1.45)});if(q<1)requestAnimationFrame(fly)};requestAnimationFrame(fly);
+     actScore(fl);if(fl>=2)errs.push('Elegir un filo chico para lograr mucha presión');SFX.ok();$('#am').innerHTML=`<b style="color:var(--ok)">¡Partido!</b> ${fmt(P/1e6,1)} MPa: la madera no aguantó.`;
+     setTimeout(()=>{radio(`¡Leña lista! Con ${fmt(TOOLS[k].a,0)} mm² hacías ${fmt(P/1e6,1)} MPa. Para cortar o clavar, conviene poca área.`,4000);setTimeout(()=>{act.style.display='none';ask(Q22,()=>{axe.visible=false;stationDone('El hacha','Ahora viste el otro lado de P = F / A: para partir, conviene poca área.',startSt3)})},3000)},700)}}
+   else{noise(.1,'lowpass',500,.4);tone(110,.2,'triangle',.25,0,70);if(!failK.has(k)){failK.add(k);fl++}let j=0;const jig=()=>{axe.rotation.z=.45-Math.sin(j/14*Math.PI)*.5;if(++j<15)requestAnimationFrame(jig)};jig();
+    $('#am').innerHTML=`<b style="color:var(--bad)">Rebota.</b> Con ${fmt(TOOLS[k].a,0)} mm² hacés ${fmt(P/1e6,2)} MPa: no llega a 6 MPa.`}
+   setTimeout(()=>{let t1=performance.now();const up=now=>{const q=Math.min(1,(now-t1)/320);axe.rotation.z=.45-1.8*q;if(q<1)requestAnimationFrame(up);else busy=false};requestAnimationFrame(up)},ok?120:260)}}}
+
+/* ---------- MUNDO 1 · ESTACIÓN 3: LA CARRETILLA DE LEÑA ---------- */
+const F3=pick([700,800,900]),PM3=80000;const WH=[{n:'Rueda fina',a:15},{n:'Rueda balón',a:60},{n:'Doble rueda',a:120}];
+const BX=ST.barrow[0],BZ0=-50.6,BZ1=-60.2,BPZ=ST.barrow[1],BY=H(BX,BPZ);
+{const pm=new THREE.Mesh(new THREE.CircleGeometry(1,48),mudMat);pm.rotation.x=-Math.PI/2;pm.scale.set(2.2,3.2,1);let y=-9;for(let z=-58;z<=-52;z++)for(let x=-14;x<=-10;x++)y=Math.max(y,H(x,z));pm.position.set(BX,y+.03,BPZ);pm.receiveShadow=true;scene.add(pm);
+ const sh=new THREE.Group();sh.position.set(BX,H(BX,-63),-63.2);scene.add(sh);const lm=new THREE.MeshStandardMaterial({color:0x8a6040,roughness:.9}),pm2=mat2(0x5b3a22,.8);
+ [[-1.3,-.6],[1.3,-.6],[-1.3,.6],[1.3,.6]].forEach(([x,z])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.12,2.2,.12),pm2);p.position.set(x,1.1,z);p.castShadow=true;sh.add(p)});
+ const rf=new THREE.Mesh(new THREE.BoxGeometry(3,.08,1.6),new THREE.MeshStandardMaterial({color:0x8c2f1f,roughness:.55,metalness:.3}));rf.position.y=2.25;rf.rotation.x=.12;rf.castShadow=true;sh.add(rf);
+ for(let r=0;r<5;r++)for(let i=0;i<8;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1,8),lm);l.rotation.x=Math.PI/2;l.position.set(-1.05+i*.3,.12+r*.24,-.1);l.castShadow=true;sh.add(l)}}
+const barrow=new THREE.Group();scene.add(barrow);const bWheel=new THREE.Group();barrow.add(bWheel);
+{const tr=mat2(0x2f6e4a,.5,.4),dk=mat2(0x333,.6,.5);const add=(g,m,x,y,z,p=barrow)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+ add(new THREE.BoxGeometry(.75,.08,1),tr,0,.62,.05);[-1,1].forEach(s=>{const w=add(new THREE.BoxGeometry(.06,.4,1.05),tr,s*.42,.8,.05);w.rotation.z=s*.25});const f=add(new THREE.BoxGeometry(.8,.4,.06),tr,0,.8,-.48);f.rotation.x=-.4;add(new THREE.BoxGeometry(.8,.4,.06),tr,0,.8,.56);
+ [-1,1].forEach(s=>{const h=add(new THREE.CylinderGeometry(.025,.025,2,8),dk,s*.28,.62,.35);h.rotation.x=Math.PI/2-.12;add(new THREE.BoxGeometry(.05,.42,.05),dk,s*.28,.25,.5)});
+ const lm=new THREE.MeshStandardMaterial({color:0x8a6040,roughness:.9});for(let i=0;i<7;i++){const l=add(new THREE.CylinderGeometry(.09,.09,.85,8),lm,(i%3-1)*.2,.78+Math.floor(i/3)*.16,.05);l.rotation.x=Math.PI/2}}
+let bw=1,bSink=0,bz=BZ0;
+function buildWheel(k){bWheel.clear();const tire=mat2(0x161616,.9),rim=mat2(0xb8c0c8,.3,.8);const w=k===0?.05:.2,r=.26;const xs=k===2?[-.14,.14]:[0];
+ xs.forEach(x=>{const t=new THREE.Mesh(k===0?new THREE.CylinderGeometry(r,r,w,22):new THREE.TorusGeometry(r-.06,.085,10,22),tire);if(k===0)t.rotation.z=Math.PI/2;else t.rotation.y=Math.PI/2;t.position.x=x;t.castShadow=true;bWheel.add(t);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,k===0?.07:.16,12),rim);h.rotation.z=Math.PI/2;h.position.x=x;bWheel.add(h)});bWheel.position.set(0,.27,-.72)}
+function barrowAt(z){bz=z;let y=H(BX,z);const pd=Math.hypot(0,(z-BPZ)/3.2)<1;if(pd)y=Math.max(y,BY);barrow.position.set(BX,y-bSink,z);bWheel.rotation.x=-(BZ0-z)/.26}
+buildWheel(1);barrowAt(BZ0);
+const Q31={k:'Antes de empujar',t:`Con la leña cargada, la rueda de la carretilla soporta <b>${F3} N</b> (el resto lo sostienen tus brazos). La <b>rueda fina</b> apoya <b>15 cm²</b> sobre el suelo. ¿Qué presión hace?`,u:'Pa',a:F3/15e-4,topic:'Presión de una rueda sobre el suelo',
+ h:'P = F / A, con el área en m²: 15 cm² = 0,0015 m².',sol:[`A = 15 cm² ÷ 10 000 = 0,0015 m²`,`P = ${F3} N ÷ 0,0015 m² = ${fmt(F3/15e-4,0)} Pa`]};
+const Q32={k:'Conclusión',t:`Con la misma carga, ¿cuántas veces <b>menor</b> es la presión con la <b>doble rueda</b> (120 cm²) que con la rueda fina (15 cm²)?`,u:'veces',a:8,topic:'Relación inversa entre presión y área',
+ h:'La fuerza es la misma: la presión es inversamente proporcional al área. Compará las áreas.',sol:[`P_fina / P_doble = A_doble / A_fina`,`= 120 ÷ 15 = 8 veces`,`Por eso los tractores y las carretillas de obra tienen ruedas anchas.`]};
+function startSt3(){phase='st';bSink=0;buildWheel(1);barrowAt(BZ0);goTo(BX,BZ0+1.4,BX,BZ1,new THREE.Vector3(BX+5.2,BY+2.9,BPZ+5.5),new THREE.Vector3(BX,BY+.4,BPZ-.5),'Bosque · Estación 3 · La carretilla de leña');
+ setTimeout(()=>{radio(`Ahora hay que llevar la leña al leñero, pero el camino tiene un charco de barro. Ese barro aguanta ${fmt(PM3,0)} Pa. Elegí bien la rueda.`,4500);setTimeout(()=>ask(Q31,st3Play),3600)},900)}
+function st3Play(){let fl=0,busy=false,done=false,tried=new Set();bw=1;
+ act.style.display='block';act.innerHTML=`<div class="kick">Cruzá el barro con la carretilla</div><div style="font-size:15px">La rueda carga <b>${F3} N</b>. El barro aguanta <b>${fmt(PM3,0)} Pa</b>. Elegí la rueda.</div><div class="opts">${WH.map((w,i)=>`<button class="o2${i===1?' on':''}" data-i="${i}"><b>${w.n}</b><small>${w.a} cm²</small></button>`).join('')}</div><button class="btn" id="push" style="width:100%">Empujar</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();bw=+b.dataset.i;buildWheel(bw);act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));$('#am').textContent=''});
+ $('#push').onclick=()=>{if(busy||done)return;busy=true;const P=F3/(WH[bw].a*1e-4),ok=P<=PM3,zEnd=ok?BZ1:BPZ+.9;let t0=performance.now(),lastS=0;
+  const mv=n=>{const q=Math.min(1,(n-t0)/(ok?3600:2200)),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,z=BZ0+(zEnd-BZ0)*e;barrowAt(z);hero.position.set(BX,H(BX,z+1.3),z+1.3);
+   const inP=Math.abs(z-.72-BPZ)<3;if(n-lastS>260){lastS=n;inP?SFX.mud():SFX.leaf();if(inP)doKick(BX,BY,z-.72,4,0x4a3420)}
+   stCam.pos.set(BX+5.2,BY+2.9,z+3.2);stCam.look.set(BX,BY+.4,z-1.8);if(q<1)return requestAnimationFrame(mv);
+   if(ok){done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Elegir la rueda de mayor área para no hundirse');$('#am').innerHTML=`<b style="color:var(--ok)">¡Pasó!</b> ${WH[bw].n}: ${fmt(P,0)} Pa ≤ ${fmt(PM3,0)} Pa.`;
+    setTimeout(()=>{radio(`¡Leña guardada! Con la doble rueda el peso se reparte en ${WH[bw].a} cm² y el barro aguanta.`,4000);setTimeout(()=>{act.style.display='none';ask(Q32,()=>stationDone('La carretilla de leña','Misma fuerza, más área de apoyo: menos presión y no te hundís.',startSt4))},3000)},700)}
+   else{if(!tried.has(bw)){tried.add(bw);fl++}SFX.gurgle();let t1=performance.now();const sk=n2=>{const r=Math.min(1,(n2-t1)/900);bSink=.22*r;barrowAt(bz);if(r<1)requestAnimationFrame(sk);else{$('#am').innerHTML=`<b style="color:var(--bad)">¡Se encajó!</b> ${WH[bw].n}: ${fmt(P,0)} Pa supera los ${fmt(PM3,0)} Pa. Probá con otra rueda.`;setTimeout(()=>{bSink=0;barrowAt(BZ0);hero.position.set(BX,H(BX,BZ0+1.3),BZ0+1.3);stCam.pos.set(BX+5.2,BY+2.9,BPZ+5.5);stCam.look.set(BX,BY+.4,BPZ-.5);busy=false},1300)}};requestAnimationFrame(sk);for(let i=0;i<4;i++)setTimeout(()=>doKick(BX,BY,bz-.72,6,0x4a3420),i*180)}};requestAnimationFrame(mv)}}
+
+
+/* ---------- MUNDO 2 · ESTACIÓN 4: EL BOSQUE SUMERGIDO (presión en líquidos) ---------- */
+let curScene=scene,uw=null,uwOn=false,w2done=false,dep=0,depT=0,uwL={};
+const HM=pick([20,24,28]),PMX=1000*G*HM,TD=pick([10,12,14,16]),ALT=pick([{a:800,p:92000},{a:1000,p:90000}]);
+function uwAmb(){stopAmb();const a=ac();if(!a||muted)return;const s2=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();s2.buffer=nb(a);s2.loop=true;f.type='lowpass';f.frequency.value=260;g.gain.value=.12;l.frequency.value=.2;lg.gain.value=90;l.connect(lg).connect(f.frequency);s2.connect(f).connect(g).connect(a.destination);s2.start();l.start();amb={s:s2,l,l2:l,iv:0}}
+const UWS={inhale(){noise(.7,'bandpass',1700,.07,0,2.5,2300)},exhale(){for(let i=0;i<9;i++)tone(220+Math.random()*380,.09,'sine',.07,.05+i*.07+Math.random()*.05,700)},beep(){tone(1250,.12,'square',.05)},grab(){tone(660,.1,'triangle',.15);tone(990,.25,'triangle',.15,.1)}};
+function buildUW(){uw=new THREE.Scene();uw.background=new THREE.Color(0x2f8a7e);uw.fog=new THREE.FogExp2(0x2f8a7e,.055);uw.environment=scene.environment;
+ const su=new THREE.DirectionalLight(0xd8ffe8,1.3);su.position.set(4,25,6);su.castShadow=true;su.shadow.mapSize.set(1024,1024);Object.assign(su.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:80});uw.add(su,su.target);
+ const he=new THREE.HemisphereLight(0x9fe0d0,0x0a1a16,.7);uw.add(he);const lamp=new THREE.SpotLight(0xfff2d6,0,18,.6,.5,1.2);uw.add(lamp,lamp.target);uwL={su,he,lamp};
+ const sm=new THREE.MeshStandardMaterial({color:0xc8f5e6,emissive:0x5fc9b0,emissiveIntensity:.85,roughness:.2,side:THREE.DoubleSide,transparent:true,opacity:.92});const sf=new THREE.Mesh(new THREE.PlaneGeometry(240,240,60,60),sm);sf.rotation.x=Math.PI/2;sf.position.y=.4;uw.add(sf);uwL.sf=sf;
+ {const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.15,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,4,128);const tx=new THREE.CanvasTexture(c);
+  uwL.rays=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.8+i*.25,3+i*1.2,34,24,1,true),new THREE.MeshBasicMaterial({map:tx,color:0xc8ffe0,transparent:true,opacity:.09,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.position.set((i-2.5)*1.8,-16.6,-1+(i%3)*1.2);m.rotation.z=(i-2.5)*.06;uw.add(m);uwL.rays.push(m)}}
+ // el bosque sumergido: árboles muertos de pie
+ const dw=new THREE.MeshStandardMaterial({color:0x6f716a,roughness:.95,flatShading:true}),dk=new THREE.MeshStandardMaterial({color:0x4b4f48,roughness:1,flatShading:true});seed=41;
+ const tree=(x,z,h,r)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r,h,8),dw);t.position.set(x,-42+h/2,z);t.castShadow=t.receiveShadow=true;uw.add(t);
+  for(let k=0;k<5;k++){const L=1.5+rnd()*3,b=new THREE.Mesh(new THREE.CylinderGeometry(.05,r*.3,L,6),dk),a=rnd()*6.3,y=-42+h*(.45+rnd()*.5);b.position.set(x+Math.cos(a)*L*.42,y+L*.25,z+Math.sin(a)*L*.42);b.rotation.set(Math.sin(a)*1.1,0,-Math.cos(a)*1.1);b.castShadow=true;uw.add(b)}};
+ [[-3.2,-3,30,.55],[4.5,-4.2,33,.6],[-6.5,1.5,26,.5],[7,1,28,.5],[-1.5,-7,32,.65],[2.6,-9,25,.5],[-9,-6,31,.55],[10,-7,29,.55],[0,-14,34,.7],[-12,-12,30,.6],[13,-13,32,.6]].forEach(a=>tree(...a));
+ {const g=new THREE.PlaneGeometry(120,120,60,60);g.rotateX(-Math.PI/2);const q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i);q.setY(i,1.5*n3(x*.15,1,z*.15)+.5*n3(x*.6,2,z*.6))}g.computeVertexNormals();const b=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x5c5a44,roughness:1,flatShading:true}));b.position.y=-42;b.receiveShadow=true;uw.add(b)}
+ const rockM=new THREE.MeshStandardMaterial({color:0x51605a,roughness:.95,flatShading:true}),dg=new THREE.DodecahedronGeometry(1,1);for(let i=0;i<18;i++){const r=new THREE.Mesh(dg,rockM),sc=.5+rnd()*2;r.position.set(-15+rnd()*30,-41.5,-3+rnd()*14);r.scale.setScalar(sc);r.castShadow=true;uw.add(r)}
+ // rama donde quedó la cámara trampa
+ const br=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,3.4,8),dw);br.rotation.z=Math.PI/2-.1;br.position.set(1.6,-TD-.5,-2.2);br.castShadow=true;uw.add(br);
+ const rp=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,42,6),mat(0xffd166,.6));rp.position.set(.9,-21,-.7);uw.add(rp);
+ for(let m=5;m<=40;m+=5){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.25,8),mat(0xd7263d,.5));b.position.set(.9,-m,-.7);uw.add(b);const lb=txtSprite(m+' m');lb.position.set(1.55,-m,-.7);uw.add(lb)}
+ const cap=new THREE.Group();const cb=new THREE.Mesh(new THREE.BoxGeometry(.32,.42,.22),mat(0x4a5a2a,.7));cap.add(cb);const ln=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.06,16),new THREE.MeshStandardMaterial({color:0x111,roughness:.1,metalness:.8}));ln.rotation.x=Math.PI/2;ln.position.set(0,.06,.13);cap.add(ln);
+ const bea=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0xff3b3b}));bea.position.set(.1,.15,.12);cap.add(bea);const bl=new THREE.PointLight(0xff5040,1.5,5);bl.position.set(0,.3,.3);cap.add(bl);cap.position.set(1.4,-TD+.02,-2.2);cap.traverse(o=>{if(o.isMesh)o.castShadow=true});uw.add(cap);uwL.cap=cap;uwL.bl=bl;uwL.bea=bea;
+ const N=1200,g=new THREE.BufferGeometry(),pp=new Float32Array(N*3);for(let i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*24;pp[i*3+1]=(Math.random()-.5)*24;pp[i*3+2]=(Math.random()-.5)*24}g.setAttribute('position',new THREE.BufferAttribute(pp,3));
+ const ms=new THREE.Points(g,new THREE.PointsMaterial({size:.06,map:DT,transparent:true,depthWrite:false,color:0xd8f0c8,opacity:.7}));uw.add(ms);uwL.ms=ms;
+ const BN=70,bg=new THREE.BufferGeometry(),bp2=new Float32Array(BN*3).fill(-99);bg.setAttribute('position',new THREE.BufferAttribute(bp2,3));const bub=new THREE.Points(bg,new THREE.PointsMaterial({size:.12,map:DT,transparent:true,depthWrite:false,color:0xeaf8ff}));bub.frustumCulled=false;uw.add(bub);uwL.bub=bub;uwL.bv=new Array(BN).fill(0);uwL.bi=0;
+ const tank=new THREE.Group();[-.11,.11].forEach(x=>{const c2=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.62,14),mat(0xffd166,.35,.5));c2.position.x=x;tank.add(c2)});const vlv=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.12,8),metal);vlv.position.y=.36;tank.add(vlv);tank.traverse(o=>{if(o.isMesh)o.castShadow=true});uw.add(tank);uwL.tank=tank;
+ buildMotor();uwL.breath=2;uwL.beep=0;uwL.carry=false;uwL.fix=null}
+const fogA=new THREE.Color(0x2f8a7e),fogB=new THREE.Color(0x04161a),_c=new THREE.Color();
+function uwBub(x,y,z,n){const bp2=uwL.bub.geometry.attributes.position.array;for(let k=0;k<n;k++){const i=uwL.bi++%uwL.bv.length;bp2[i*3]=x+(Math.random()-.5)*.3;bp2[i*3+1]=y;bp2[i*3+2]=z+(Math.random()-.5)*.3;uwL.bv[i]=1+Math.random()}}
+function uwTick(dt,t){dep+=(depT-dep)*Math.min(1,dt*1.6);const k=Math.min(1,dep/40);_c.copy(fogA).lerp(fogB,Math.pow(k,.7));uw.background.copy(_c);uw.fog.color.copy(_c);
+ uwL.su.intensity=1.4*Math.exp(-dep/11);uwL.he.intensity=.08+.65*Math.exp(-dep/16);uwL.lamp.intensity=Math.min(2.2,dep/8);
+ hero.position.set(.12*Math.sin(t*.7),-dep-1.25+.06*Math.sin(t*1.3),0);hero.rotation.y=Math.atan2(1.4,-2.2)+.15*Math.sin(t*.3);
+ const hp=hero.position;uwL.su.position.set(hp.x+4,hp.y+25,6);uwL.su.target.position.copy(hp);uwL.lamp.position.set(hp.x,hp.y+1.7,hp.z+.3);uwL.lamp.target.position.set(1.4,hp.y+.4,-2.4);
+ if(spine){spine.getWorldPosition(_v);const ry=hero.rotation.y;uwL.tank.position.set(_v.x-Math.sin(ry)*.3,_v.y-.08,_v.z-Math.cos(ry)*.3);uwL.tank.rotation.y=ry}else{uwL.tank.position.set(hp.x-.3*Math.sin(hero.rotation.y),hp.y+1.3,hp.z-.3*Math.cos(hero.rotation.y));uwL.tank.rotation.y=hero.rotation.y}
+ if(uwL.carry)uwL.cap.position.set(hp.x+.35,hp.y+1.05,hp.z+.1);
+ uwL.bl.intensity=uwL.carry?0:(Math.sin(t*5)>0?1.8:.2);uwL.bea.visible=uwL.bl.intensity>1;
+ for(const r of uwL.rays){r.material.opacity=.05+.045*Math.sin(t*.6+r.position.x*3);r.rotation.y+=dt*.03}
+ uwL.ms.position.set(hp.x,hp.y+1,hp.z);uwL.ms.rotation.y+=dt*.01;
+ const P=1000*G*dep,r=P/PMX;
+ uwL.breath-=dt;if(uwL.breath<=0){uwL.breath=r>.85?2.4:4.6;UWS.inhale();setTimeout(()=>{if(!uwOn)return;UWS.exhale();uwBub(hp.x,hp.y+1.9,hp.z+.2,9)},900)}
+ const bp2=uwL.bub.geometry.attributes.position.array;for(let i=0;i<uwL.bv.length;i++)if(uwL.bv[i]>0){bp2[i*3+1]+=uwL.bv[i]*dt*1.4;bp2[i*3]+=Math.sin(t*4+i)*dt*.2;if(bp2[i*3+1]>0){uwL.bv[i]=0;bp2[i*3+1]=-99}}uwL.bub.geometry.attributes.position.needsUpdate=true;
+ if(r>.85&&!uwL.done){uwL.beep-=dt;if(uwL.beep<=0){uwL.beep=r>1?.3:.7;UWS.beep()}}
+ if(uwL.mot)motTick(dt,t);
+ const g=$('#gauge');g.innerHTML=`<div class="lab" style="color:var(--mute)">Profundidad</div><div class="big">${fmt(dep,1)} m</div><div class="lab" style="color:var(--mute);margin-top:6px">Manómetro (agua)</div><div class="big" style="color:${r>1?'var(--bad)':r>.85?'var(--gold)':'var(--ink)'}">${fmt(P/1000,1)} kPa</div><div class="bar"><i style="width:${Math.min(100,r*100)}%;background:${r>1?'var(--bad)':r>.85?'var(--gold)':'var(--ok)'}"></i></div><div class="lab" style="color:var(--mute)">Traje: hasta ${fmt(PMX/1000,0)} kPa</div>`;
+ if(uwL.fix){stCam.pos.copy(uwL.fix.pos);stCam.look.copy(uwL.fix.look)}else{stCam.pos.set(hp.x+3.3,hp.y+1.9,hp.z+4.3);stCam.look.set(.75,hp.y+.55,-1.2)}}
+const Q41={k:'Antes de bajar',t:`La cámara trampa que filmaba truchas quedó enganchada en una rama, a <b>${TD} m</b> de profundidad. ¿Qué presión ejerce el agua a esa profundidad? (Solo el agua, sin la atmósfera; ρ = 1000 kg/m³.)`,u:'Pa',a:1000*G*TD,topic:'Presión hidrostática: P = ρ · g · h',
+ h:'En un líquido, P = ρ · g · h: densidad × gravedad × profundidad.',sol:[`P = ρ · g · h`,`P = 1000 kg/m³ · 9,8 m/s² · ${TD} m = ${fmt(1000*G*TD,0)} Pa`,`Es decir, ${fmt(G*TD,1)} kPa.`]};
+const Q42={k:'Informe de seguridad',t:`Tu traje de buceo aguanta hasta <b>${fmt(PMX/1000,1)} kPa</b> de presión del agua. ¿Cuál es la profundidad máxima a la que podés bajar?`,u:'m',a:HM,topic:'Despejar la profundidad: h = P / (ρ · g)',
+ h:'Despejá h de P = ρ · g · h, y pasá los kPa a Pa (1 kPa = 1000 Pa).',sol:[`P = ${fmt(PMX/1000,1)} kPa = ${fmt(PMX,0)} Pa`,`h = P / (ρ · g) = ${fmt(PMX,0)} ÷ (1000 · 9,8)`,`h = ${HM} m`]};
+const Q43={k:'Bonus: el aire también pesa',t:`El lago está a <b>${fmt(ALT.a,0)} m</b> sobre el nivel del mar, donde la presión atmosférica es <b>${fmt(ALT.p,0)} Pa</b>. ¿Cuál es la presión <b>total</b> sobre vos a ${TD} m de profundidad?`,u:'Pa',a:ALT.p+1000*G*TD,topic:'Presión total: P = P atm + ρ · g · h',
+ h:'Sobre el agua también empuja el aire: P total = P atmosférica + ρ · g · h.',sol:[`Agua: ρ · g · h = ${fmt(1000*G*TD,0)} Pa`,`P total = ${fmt(ALT.p,0)} + ${fmt(1000*G*TD,0)} = ${fmt(ALT.p+1000*G*TD,0)} Pa`,`Cada 10 m de agua, la presión sube casi lo mismo que toda la atmósfera.`]};
+function enterUW(lvl,then){phase='st';if(!uw)buildUW();$('#fade').style.opacity=1;
+ setTimeout(()=>{document.body.classList.add('stm','uw');uw.add(hero);if(mPack)mPack.visible=false;eq.forEach(a=>a.forEach(o=>o.visible=false));mEq.forEach(a=>a.forEach(o=>o.visible=false));
+  curScene=uw;if(comp)comp.passes[0].scene=uw;uwOn=true;dep=0;depT=0;uwL.fix=null;stCam={pos:new THREE.Vector3(3.4,1,4.4),look:new THREE.Vector3(.7,-.2,-1.1)};camPos.copy(stCam.pos);look.copy(stCam.look);
+  $('.lvl').textContent=lvl;$('#visor').style.display='block';$('#gauge').style.display='block';uwAmb();$('#fade').style.opacity=0;then()},800)}
+function startSt4(){enterUW('Mundo 2 · Estación 4 · El bosque sumergido',()=>{uwL.cap.visible=true;uwL.carry=false;uwL.cap.position.set(1.4,-TD+.02,-2.2);
+  setTimeout(()=>{radio(`Día 2. Este lago se formó cuando un derrumbe tapó el río, y el bosque quedó bajo el agua. Hay que rescatar la cámara trampa. Bajá por el cabo guía: cuanto más hondo, más presión.`,4500);setTimeout(()=>ask(Q41,st4Play),3800)},900)})}
+function st4Play(){let fl=0,was=false;uwL.done=false;
+ act.style.display='block';act.innerHTML=`<div class="kick">Bajá a buscar la cámara</div><div style="font-size:15px">Está a <b>${TD} m</b> (buscá la luz roja). Tu traje aguanta hasta <b>${fmt(PMX/1000,1)} kPa</b>.</div><input type="range" id="dsl" min="0" max="40" step="0.5" value="${depT}" aria-label="Profundidad" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute)"><span>Superficie</span><span>40 m</span></div><button class="btn" id="grab" style="width:100%;margin-top:8px" disabled>Agarrar la cámara</button><div class="msg" id="am"></div>`;
+ const sl=$('#dsl');let lastB=0;
+ const chk=()=>{const d=depT;if(d>HM&&!was){was=true;fl++;tone(2400,.3,'square',.05);noise(.3,'highpass',2400,.4);$('#cracks').style.display='block';$('#flash').style.boxShadow='inset 0 0 140px 40px rgba(255,60,60,.45)';radio('¡Alerta! ¡El visor se raja! ¡Subí ya!',3000);$('#am').innerHTML=`<b style="color:var(--bad)">¡Crack!</b> Superaste los ${fmt(PMX/1000,1)} kPa que aguanta tu traje.`}
+  if(d<=HM&&was){was=false;$('#cracks').style.display='none';$('#flash').style.boxShadow='';$('#am').innerHTML='Uf, subiste a tiempo.'}
+  $('#grab').disabled=Math.abs(d-TD)>.6||d>HM};
+ sl.oninput=()=>{depT=+sl.value;if(performance.now()-lastB>200){tone(300+Math.random()*300,.06,'sine',.05,0,800);lastB=performance.now()}chk()};
+ $('#grab').onclick=()=>{if(uwL.done)return;uwL.done=true;uwL.carry=true;UWS.grab();SFX.ok();actScore(fl);if(fl>=2)errs.push('Respetar la profundidad máxima según la presión');sl.disabled=true;
+  $('#am').innerHTML=`<b style="color:var(--ok)">¡Cámara rescatada!</b> A ${TD} m el agua hace ${fmt(G*TD,1)} kPa.`;
+  setTimeout(()=>{depT=0;radio(`¡Bien! Subí despacio. ¿Viste el manómetro? La presión del agua crece en proporción a la profundidad: el doble de hondo, el doble de presión.`,4500);
+   setTimeout(()=>{act.style.display='none';ask(Q42,()=>ask(Q43,()=>{w2s=true;stationDone('El bosque sumergido','Bajo el agua la presión crece con la profundidad: P = ρ · g · h.',startSt5)}))},3800)},900)}}
+let w2s=false;
+/* ---------- regreso a la superficie ---------- */
+function surface(){if(!uwOn)return;uwOn=false;scene.add(hero);curScene=scene;if(comp)comp.passes[0].scene=scene;document.body.classList.remove('uw');$('#visor').style.display='none';$('#gauge').style.display='none';$('#cracks').style.display='none';$('#flash').style.boxShadow='';stopAmb();startAmb();if(mPack)mPack.visible=true;setGear(gear)}
+const wtrM=()=>new THREE.MeshStandardMaterial({color:0x2f86a0,transparent:true,opacity:.62,roughness:.1,metalness:.1});
+const glsM=new THREE.MeshStandardMaterial({color:0xdff3ff,transparent:true,opacity:.22,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false});
+
+/* ---------- MUNDO 2 · ESTACIÓN 5: EL DIQUE DE LOS CASTORES ---------- */
+const HT=pick([2.5,3]),PMIN=pick([12000,13000]),VD=[.5,1.2,2.2];
+const DX=ST.dam[0],DZ=ST.dam[1];let DY=9;for(let x=DX-3;x<=DX+3;x++)DY=Math.min(DY,H(x,DZ));DY-=.1;
+const d5=new THREE.Group();d5.position.set(DX,DY,DZ);scene.add(d5);
+{const st=new THREE.MeshStandardMaterial({color:0x6a5238,roughness:1,flatShading:true}),st2=new THREE.MeshStandardMaterial({color:0x4e3c28,roughness:1}),mudM=new THREE.MeshStandardMaterial({color:0x4a3826,roughness:.9});seed=55;
+ const core=new THREE.Mesh(new THREE.BoxGeometry(7,HT+.3,1.4),mudM);core.position.set(0,(HT+.3)/2,-.2);core.castShadow=core.receiveShadow=true;d5.add(core);
+ for(let i=0;i<70;i++){const L=1+rnd()*2.2,s=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,L,6),rnd()<.5?st:st2);s.position.set((rnd()-.5)*6.8,rnd()*(HT+.3),.45+rnd()*.15);s.rotation.set(rnd()*.6,rnd()*3,Math.PI/2+(rnd()-.5)*.9);s.castShadow=true;d5.add(s)}
+ [-1,1].forEach(sd=>{const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,HT+1,9),new THREE.MeshStandardMaterial({color:0x5b6b2a,roughness:1,flatShading:true}));b.position.set(sd*4.2,(HT+1)/2-.3,-4.2);b.castShadow=b.receiveShadow=true;d5.add(b)});
+ const pond=new THREE.Mesh(new THREE.BoxGeometry(6.8,HT,8),new THREE.MeshStandardMaterial({color:0x2f6f7a,transparent:true,opacity:.82,roughness:.08,metalness:.15,envMapIntensity:1.3}));pond.position.set(0,HT/2,-5.1);d5.add(pond);
+ const lb=txtSprite('nivel del agua');lb.scale.set(1.4,.7,1);lb.position.set(-2.3,HT+.45,-1.2);d5.add(lb);
+ VD.forEach(d=>{const y=HT-d;const pp=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.6,10),metal);pp.rotation.x=Math.PI/2;pp.position.set(1.2,y,.75);d5.add(pp);
+  const wh=new THREE.Mesh(new THREE.TorusGeometry(.11,.025,6,16),mat(0xd7263d,.5));wh.position.set(1.2,y,1.07);d5.add(wh);
+  const l2=txtSprite(fmt(d,1)+' m');l2.scale.set(.9,.45,1);l2.position.set(1.95,y+.2,1);d5.add(l2)})}
+const tur=new THREE.Group();tur.position.set(DX+1.2,H(DX+1.2,DZ+3.6),DZ+3.6);scene.add(tur);
+{const b=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.5,20),mat(0xe8edf2,.4,.3));b.rotation.z=Math.PI/2;b.position.y=.55;b.castShadow=true;tur.add(b);const ft=new THREE.Mesh(new THREE.BoxGeometry(.6,.3,.6),mat(0x555,.7));ft.position.y=.15;tur.add(ft);
+ const bl=new THREE.Group();bl.position.set(.3,.55,0);tur.add(bl);for(let i=0;i<4;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(.04,.36,.08),mat(0x1f6feb,.5));v.position.y=.18;const g2=new THREE.Group();g2.rotation.x=i*Math.PI/2;g2.add(v);bl.add(g2)}tur.userData.bl=bl;
+ const lt=new THREE.Mesh(new THREE.SphereGeometry(.08,12,10),new THREE.MeshBasicMaterial({color:0xff3b3b}));lt.position.set(0,1.1,0);tur.add(lt);tur.userData.lt=lt;const l3=txtSprite('bomba de agua');l3.scale.set(1.5,.75,1);l3.position.set(0,1.6,0);tur.add(l3)}
+const JN=220,jg=new THREE.BufferGeometry(),jp=new Float32Array(JN*3).fill(-99);jg.setAttribute('position',new THREE.BufferAttribute(jp,3));
+const jet=new THREE.Points(jg,new THREE.PointsMaterial({size:.16,map:DT,transparent:true,depthWrite:false,color:0x5fb8e0}));jet.frustumCulled=false;scene.add(jet);let jetD=0,jetOn=false,turSp=0;
+function jetTick(t,dt){if(turSp)tur.userData.bl.rotation.x+=dt*turSp;if(!jetOn)return;const y0=HT-jetD,v=Math.sqrt(2*G*jetD),T=Math.sqrt(2*(y0+.3)/G);for(let i=0;i<JN;i++){const sx=((i/JN)+t*.9)%1,tau=sx*T;jp[i*3]=DX+1.2+(Math.random()-.5)*.04;jp[i*3+1]=DY+y0-.5*G*tau*tau;jp[i*3+2]=DZ+1.05+v*tau}jg.attributes.position.needsUpdate=true}
+const Q51={k:'Antes de abrir los caños',t:`Los castores (que no son de acá: los trajeron en 1946 y hoy son una plaga) armaron un dique que retiene <b>${fmt(HT,1)} m</b> de agua. ¿Qué presión hace el agua en la base del dique?`,u:'Pa',a:1000*G*HT,topic:'Presión hidrostática en el fondo',
+ h:'P = ρ · g · h, con h = la profundidad desde la superficie del agua.',sol:[`P = ρ · g · h = 1000 · 9,8 · ${fmt(HT,1)}`,`P = ${fmt(1000*G*HT,0)} Pa (${fmt(G*HT,1)} kPa)`]};
+const Q52={k:'Para el manual',t:`La bomba que lleva agua a la seccional necesita al menos <b>${fmt(PMIN,0)} Pa</b>. ¿A qué profundidad mínima, debajo de la superficie, hay que poner el caño?`,u:'m',a:PMIN/(1000*G),topic:'Despejar la profundidad mínima: h = P / (ρ · g)',
+ h:'Despejá h de P = ρ · g · h.',sol:[`h = P / (ρ · g) = ${fmt(PMIN,0)} ÷ (1000 · 9,8)`,`h = ${fmt(PMIN/(1000*G),2)} m`]};
+const Q53={k:'¿Por qué los diques son más anchos abajo?',t:`¿Cuántas veces mayor es la presión del agua a <b>2 m</b> de profundidad que a <b>0,5 m</b>?`,u:'veces',a:4,topic:'La presión es proporcional a la profundidad',
+ h:'En P = ρ · g · h, ρ y g no cambian: la presión es proporcional a h.',sol:[`P(2 m) / P(0,5 m) = 2 ÷ 0,5`,`= 4 veces`,`Por eso los diques (y las represas) se hacen más gruesos en la base: ahí el agua empuja mucho más.`]};
+function startSt5(){phase='st';goTo(DX-2.4,DZ+2.6,DX,DZ,new THREE.Vector3(DX+5.2,DY+4.6,DZ+9.4),new THREE.Vector3(DX+.3,DY+1.2,DZ+.4),'Mundo 2 · Estación 5 · El dique de los castores');
+ setTimeout(()=>{radio(`De vuelta en tierra. Este dique de castores corta el arroyo, pero podemos aprovecharlo: la bomba de agua de la seccional necesita al menos ${fmt(PMIN/1000,0)} kPa.`,4500);setTimeout(()=>ask(Q51,st5Play),3800)},900)}
+function st5Play(){let fl=0,done=false,tried=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Conectá la bomba</div><div style="font-size:15px">Necesita <b>${fmt(PMIN,0)} Pa</b>. Elegí qué caño abrir (profundidad debajo de la superficie).</div><div class="opts">${VD.map((d,i)=>`<button class="o2" data-i="${i}"><b>Caño ${i+1}</b><small>a ${fmt(d,1)} m</small></button>`).join('')}</div><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i,d=VD[i],P=1000*G*d,ok=P>=PMIN;act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));
+  jetD=d;jetOn=true;turSp=ok?12:2;noise(1.2,'bandpass',1400+d*300,.18,0,.8);tur.userData.lt.material.color.set(ok?0x3ddc97:0xff3b3b);
+  if(ok){done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Elegir la profundidad según la presión necesaria');$('#am').innerHTML=`<b style="color:var(--ok)">¡Funciona!</b> A ${fmt(d,1)} m: ${fmt(P,0)} Pa ≥ ${fmt(PMIN,0)} Pa. Mirá el chorro: más profundidad, más presión, sale más lejos.`;
+   setTimeout(()=>{radio('¡Agua para la seccional! ¿Viste que el chorro de abajo sale con más fuerza? Es el peso del agua de arriba.',4000);setTimeout(()=>{act.style.display='none';ask(Q52,()=>ask(Q53,()=>{jetOn=false;turSp=0;jp.fill(-99);jg.attributes.position.needsUpdate=true;stationDone('El dique de los castores','La presión depende de la profundidad: por eso el agua sale con más fuerza abajo.',startSt6)}))},3200)},800)}
+  else{SFX.bad();if(!tried.has(i)){tried.add(i);fl++}$('#am').innerHTML=`<b style="color:var(--bad)">No alcanza.</b> A ${fmt(d,1)} m hay ${fmt(P,0)} Pa: menos de ${fmt(PMIN,0)} Pa. La bomba apenas gira.`}})}
+
+/* ---------- MUNDO 2 · ESTACIÓN 6: EL TUBO EN U CON MIEL ---------- */
+const U6=pick([{r:1400,h:14,d:10},{r:1500,h:18,d:12},{r:1350,h:27,d:20}]);
+const UX=ST.utube[0],UZ=ST.utube[1],UY=H(UX,UZ),TT=UY+.95,CM=.028,L0=12,AX=.32;
+const u6=new THREE.Group();scene.add(u6);
+{const tb=new THREE.Mesh(new THREE.BoxGeometry(2.2,.08,1.1),mat(0x8a5a2b,.7));tb.position.set(UX,TT-.04,UZ);tb.castShadow=tb.receiveShadow=true;u6.add(tb);
+ [[-1,-.45],[1,-.45],[-1,.45],[1,.45]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.92,.08),mat(0x6b4423,.8));l.position.set(UX+x,UY+.46,UZ+z);l.castShadow=true;u6.add(l)});
+ const st=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.3),mat(0x333,.6));st.position.set(UX,TT+.03,UZ);u6.add(st);
+ const jar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.2,18),new THREE.MeshStandardMaterial({color:0xe0a21e,roughness:.15,transparent:true,opacity:.9}));jar.position.set(UX+.75,TT+.1,UZ+.2);u6.add(jar);const lid=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.04,18),mat(0xd7263d,.5));lid.position.set(UX+.75,TT+.22,UZ+.2);u6.add(lid);
+ const c=document.createElement('canvas');c.width=256;c.height=1024;const g=c.getContext('2d');g.fillStyle='#f3efe2';g.fillRect(0,0,256,1024);g.fillStyle='#222';g.font='bold 34px sans-serif';
+ for(let k=0;k<=35;k++){const y=1024-8-k*(1000/35);g.fillRect(0,y,k%5?50:90,k%5?3:5);g.fillRect(256-(k%5?50:90),y,k%5?50:90,k%5?3:5);if(k%5===0)g.fillText(k,105,y+12)}
+ const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const ru=new THREE.Mesh(new THREE.PlaneGeometry(.36,35*CM*1.0286),new THREE.MeshStandardMaterial({map:tx,roughness:.7}));ru.position.set(UX,TT+.12+35*CM*1.0286/2-.008,UZ-.09);u6.add(ru)}
+const BY6=TT+.12;
+{[-AX,AX].forEach(x=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,36*CM,16,1,true),glsM);a.position.set(UX+x,BY6+18*CM,UZ);u6.add(a)});
+ const bt=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,AX*2,16,1,true),glsM);bt.rotation.z=Math.PI/2;bt.position.set(UX,BY6,UZ);u6.add(bt)}
+const hnM=new THREE.MeshStandardMaterial({color:0xe39b12,transparent:true,opacity:.92,roughness:.12,emissive:0x5a3000,emissiveIntensity:.25});
+const lh=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,1,14),hnM),lw=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,1,14),new THREE.MeshStandardMaterial({color:0x1f78c8,transparent:true,opacity:.85,roughness:.1})),rh=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,1,14),hnM),bh=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,AX*2,14),hnM);
+bh.rotation.z=Math.PI/2;bh.position.set(UX,BY6,UZ);u6.add(lh,lw,rh,bh);
+function uSet(hw){const x=1000*hw/(2*U6.r),li=L0-x,lt=li+hw,rt=L0+x;const col=(m,x0,a,b)=>{const h=Math.max(.001,(b-a)*CM);m.scale.y=h;m.position.set(UX+x0,BY6+a*CM+h/2,UZ);m.visible=b-a>.01};
+ col(lh,-AX,0,li);col(lw,-AX,li,lt);col(rh,AX,0,rt);return{li,lt,rt,dh:rt-li}}
+uSet(0);
+const Q61={k:'Conocer la miel',t:`En un tubo en U con miel, echás agua en un brazo. <b>${fmt(U6.r/50,0)} cm de agua</b> equilibran <b>20 cm de miel</b> (medidos desde la separación entre los dos líquidos). ¿Cuál es la densidad de la miel?`,u:'kg/m³',a:U6.r,topic:'Tubo en U: ρ₁ · h₁ = ρ₂ · h₂',
+ h:'A la altura de la separación, las presiones de los dos lados son iguales: ρ_miel · g · h_miel = ρ_agua · g · h_agua.',sol:[`ρ_miel · 20 = 1000 · ${fmt(U6.r/50,0)}`,`ρ_miel = 1000 · ${fmt(U6.r/50,0)} ÷ 20 = ${U6.r} kg/m³`,`Las alturas pueden quedar en cm: se simplifican.`]};
+const Q62={k:'Presión de la miel',t:`¿Qué presión hace una columna de <b>30 cm</b> de miel (${U6.r} kg/m³) en el fondo de un frasco?`,u:'Pa',a:U6.r*G*.3,topic:'Presión de una columna de líquido (pasar cm a m)',
+ h:'P = ρ · g · h, con h en metros (100 cm = 1 m).',sol:[`h = 30 cm = 0,3 m`,`P = ${U6.r} · 9,8 · 0,3 = ${fmt(U6.r*G*.3,1)} Pa`,`Es más que con 30 cm de agua (${fmt(1000*G*.3,0)} Pa): a igual altura, el líquido más denso hace más presión.`]};
+function startSt6(){phase='st';uSet(0);goTo(UX+1.6,UZ+1.3,UX,UZ,new THREE.Vector3(UX+.4,TT+.85,UZ+2.15),new THREE.Vector3(UX,TT+.2,UZ),'Mundo 2 · Estación 6 · El tubo en U con miel');
+ setTimeout(()=>{radio(`Unos apicultores de la zona nos regalaron miel de flores de ulmo. En el laboratorio de la seccional vamos a medir su densidad con un tubo en U: miel abajo, agua arriba.`,4500);setTimeout(()=>ask(Q61,st6Play),3800)},900)}
+function st6Play(){let fl=0,done=false,lastB=0;
+ act.style.display='block';act.innerHTML=`<div class="kick">Calibrá el tubo en U</div><div style="font-size:15px">Echá agua en el brazo izquierdo hasta que la miel del brazo derecho quede <b>${U6.d} cm más alta</b> que la del izquierdo. Usá la regla.</div><input type="range" id="osl" min="0" max="30" step="1" value="0" aria-label="Centímetros de agua" style="padding:0;border:0;background:none;accent-color:#4cc3ff;height:44px;margin-top:6px"><div style="font-size:15px">Agua echada: <b id="ov2">0</b> cm</div><button class="btn" id="ok6" style="width:100%;margin-top:8px">Listo, revisar</button><div class="msg" id="am">Pista: el desnivel de la miel NO es igual al agua que echás. Pensá en ρ_agua · h_agua = ρ_miel · h_miel.</div>`;
+ const sl=$('#osl');sl.oninput=()=>{if(done)return;uSet(+sl.value);$('#ov2').textContent=sl.value;if(performance.now()-lastB>140){tone(500+Math.random()*200,.05,'sine',.05,0,300);lastB=performance.now()}};
+ $('#ok6').onclick=()=>{if(done)return;const r=uSet(+sl.value);if(Math.abs(+sl.value-U6.h)<.5){done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Relacionar alturas y densidades en el tubo en U');
+   $('#am').innerHTML=`<b style="color:var(--ok)">¡Calibrado!</b> Con ${U6.h} cm de agua, la miel quedó ${fmt(r.dh,1)} cm más alta del otro lado.`;
+   setTimeout(()=>{radio('¡Perfecto! La miel es más densa que el agua: con menos altura hace la misma presión. Por eso quedó abajo.',4000);setTimeout(()=>{act.style.display='none';ask(Q62,()=>{w2done=true;stationDone('El tubo en U con miel','En los vasos comunicantes, a la misma altura la presión es la misma: ρ₁ · h₁ = ρ₂ · h₂.',startSt7)})},3200)},800)}
+  else{fl++;SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">Todavía no.</b> Con ${sl.value} cm de agua, el desnivel de la miel es ${fmt(r.dh,1)} cm y tiene que ser ${U6.d} cm.`}}}
+
+
+/* ---------- MUNDO 3 · ESTACIÓN 7: EL ÁRBOL CAÍDO ---------- */
+let w3done=false;
+function mkJeep(){const j=new THREE.Group(),gr=mat(0x2f8a5c,.45,.3),dk=mat(0x1e2a24,.6),gl=new THREE.MeshStandardMaterial({color:0x9fd3f0,roughness:.05,metalness:.6}),tire=mat(0x161616,.9),rim=mat(0xb8c0c8,.3,.8);
+ const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;j.add(o);return o};
+ add(new THREE.BoxGeometry(3.6,.8,1.7),gr,0,.95,0);add(new THREE.BoxGeometry(2,.75,1.6),gr,-.45,1.72,0);add(new THREE.BoxGeometry(.05,.58,1.42),gl,.56,1.74,0);
+ [-.81,.81].forEach(z=>add(new THREE.BoxGeometry(1.7,.48,.02),gl,-.45,1.76,z));add(new THREE.BoxGeometry(.22,.26,1.8),dk,1.86,.68,0);add(new THREE.BoxGeometry(.22,.26,1.8),dk,-1.86,.68,0);
+ add(new THREE.BoxGeometry(1.9,.06,1.5),dk,-.45,2.14,0);[-.6,.6].forEach(z=>{const l=add(new THREE.CylinderGeometry(.11,.11,.06,14),new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffe08a,emissiveIntensity:.6}),1.82,1.08,z);l.rotation.z=Math.PI/2});
+ const sp=add(new THREE.CylinderGeometry(.4,.4,.28,20),tire,-1.98,1.25,0);sp.rotation.z=Math.PI/2;
+ const wh=[];[[1.2,.85],[1.2,-.85],[-1.2,.85],[-1.2,-.85]].forEach(([x,z],i)=>{const t=add(new THREE.CylinderGeometry(.42,.42,.32,22),tire,x,.42,z);t.rotation.x=Math.PI/2;const r=add(new THREE.CylinderGeometry(.22,.22,.34,16),rim,x,.42,z);r.rotation.x=Math.PI/2;wh.push([t,r])});
+ wh[0][0].scale.set(1,1,1);wh[0][0].scale.x=1;wh[0][0].geometry=new THREE.CylinderGeometry(.42,.42,.32,22);wh[0][0].scale.set(1.08,1,.8);wh[0][0].position.y=.36;wh[0][1].position.y=.36;
+ return j}
+const RDX=ST.road[0],RDZ=ST.road[1];
+{const rd=new THREE.Mesh(new THREE.PlaneGeometry(44,4.6,44,4),new THREE.MeshStandardMaterial({color:0x7a6248,roughness:1,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));rd.rotation.x=-Math.PI/2;const p=rd.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+RDX-4,z=-p.getY(i)+RDZ;p.setZ(i,H(x,z)+.03)}rd.geometry.computeVertexNormals();rd.position.set(RDX-4,0,RDZ);rd.receiveShadow=true;scene.add(rd)}
+const TRY=H(RDX,RDZ);
+const pick7=mkJeep();pick7.traverse(o=>{if(o.isMesh&&o.material.color&&o.material.color.getHex()===0x2f8a5c)o.material=mat(0x5f6b2f,.45,.3)});pick7.position.set(RDX-6.5,H(RDX-6.5,RDZ),RDZ);scene.add(pick7);
+const trunk7=new THREE.Group();scene.add(trunk7);
+{const t=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,11,14),new THREE.MeshStandardMaterial({color:0x5a4634,roughness:.95,flatShading:true}));t.rotation.x=Math.PI/2;t.castShadow=t.receiveShadow=true;trunk7.add(t);
+ const cr=new THREE.Mesh(crownG,new THREE.MeshStandardMaterial({color:0x2f5a35,roughness:.9,flatShading:true}));cr.scale.set(2.6,1.6,2.4);cr.position.set(.6,.6,6.4);cr.castShadow=true;trunk7.add(cr);
+ const rt=new THREE.Mesh(new THREE.CircleGeometry(.6,16),new THREE.MeshStandardMaterial({color:0xc9a06a,roughness:.8}));rt.position.z=-5.5;rt.rotation.y=Math.PI;trunk7.add(rt)}
+const jack=new THREE.Group();jack.position.set(RDX-.25,TRY,RDZ+1.4);jack.rotation.y=Math.PI/2;scene.add(jack);
+const jkM=mat(0xc0392b,.4,.4),oilM=new THREE.MeshStandardMaterial({color:0xd99a1e,transparent:true,opacity:.75,roughness:.2});
+{const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.14,.55),jkM);b.position.set(.25,.07,0);b.castShadow=true;jack.add(b)}
+const jSmall=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.4,12),glsM);jSmall.position.set(.62,.34,0);jack.add(jSmall);
+const jSmallOil=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,1,12),oilM);jack.add(jSmallOil);
+const jLever=new THREE.Group();jLever.position.set(.62,.58,0);jack.add(jLever);{const h=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.1,8),mat(0x333,.5,.6));h.rotation.z=Math.PI/2;h.position.x=.55;jLever.add(h);const g=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.22,10),mat(0x111,.9));g.rotation.z=Math.PI/2;g.position.x=1.05;jLever.add(g)}
+const jBigG=new THREE.Group();jack.add(jBigG);let jA2=200,jLift=0;
+function jackUpd(){jBigG.clear();const r=.05*Math.sqrt(jA2/100)*.9,top=.48+jLift*3/100;const sh=new THREE.Mesh(new THREE.CylinderGeometry(r+.02,r+.02,.36,20),glsM);sh.position.set(0,.32,0);jBigG.add(sh);
+ const ram=new THREE.Mesh(new THREE.CylinderGeometry(r,r,top-.14,20),mat(0x9aa3ad,.3,.85));ram.position.y=.14+(top-.14)/2;ram.castShadow=true;jBigG.add(ram);const pl=new THREE.Mesh(new THREE.CylinderGeometry(r+.05,r+.05,.04,20),mat(0x333,.5,.5));pl.position.y=top;jBigG.add(pl);
+ const oil=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.3,20),oilM);oil.position.y=.29;jBigG.add(oil);jSmallOil.scale.y=.3;jSmallOil.position.set(.62,.3,0);trunk7.position.set(RDX,TRY+.95+jLift*3/100,RDZ+.6);trunk7.rotation.set(-.06,.12,0)}
+jackUpd();
+const TMS=pick([800,1000,1200]),TF2=TMS*G,TA2S=[100,200,300,400];
+const Q71={k:'Antes de bombear',t:`Un coihue cayó sobre el camino. La parte del tronco que carga el gato tiene <b>${fmt(TMS,0)} kg</b>. El gato hidráulico tiene un émbolo chico de <b>5 cm²</b> y uno grande de <b>200 cm²</b>. ¿Qué fuerza tenés que hacer en el émbolo chico?`,u:'N',a:TF2*5/200,topic:'Prensa hidráulica: F₁ / A₁ = F₂ / A₂',
+ h:'Principio de Pascal: F₁ / A₁ = F₂ / A₂. F₂ es el peso (m · g). Las dos áreas están en cm²: no hace falta pasarlas a m².',sol:[`F₂ = m · g = ${fmt(TMS,0)} · 9,8 = ${fmt(TF2,0)} N`,`F₁ = F₂ · A₁ / A₂ = ${fmt(TF2,0)} · 5 / 200`,`F₁ = ${fmt(TF2*5/200,1)} N`]};
+const Q72={k:'Multiplicador de fuerza',t:`Con un émbolo grande de <b>400 cm²</b> y el chico de 5 cm², ¿cuántas veces se multiplica la fuerza que hacés?`,u:'veces',a:80,topic:'La prensa multiplica la fuerza en la razón A₂ / A₁',
+ h:'Como F₁ / A₁ = F₂ / A₂, entonces F₂ / F₁ = A₂ / A₁.',sol:[`F₂ / F₁ = A₂ / A₁`,`= 400 ÷ 5 = 80 veces`]};
+function startSt7(){phase='st';jLift=0;jA2=200;jackUpd();goTo(RDX-1.7,RDZ+2.6,RDX,RDZ+1.4,new THREE.Vector3(RDX+3.6,TRY+1.5,RDZ+3.4),new THREE.Vector3(RDX-.3,TRY+.55,RDZ+1.3),'Mundo 3 · Estación 7 · El árbol caído');
+ setTimeout(()=>{radio(`Día 3. Anoche el viento tiró un coihue sobre el camino y la camioneta no pasa. Hay que levantarlo con el gato para pasarle la cadena por abajo. Con el brazo hacés como máximo 250 N.`,4800);setTimeout(()=>ask(Q71,st7Play),4000)},900)}
+function st7Play(){let fl=0,busy=false,done=false,tried=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Levantá el tronco</div><div style="font-size:15px">El gato carga <b>${fmt(TF2,0)} N</b>. Émbolo chico: 5 cm². Podés empujar hasta <b>250 N</b>. Elegí el émbolo grande.</div><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${TA2S.map(a=>`<button class="o2${a===200?' on':''}" data-a="${a}"><b>${a}</b><small>cm²</small></button>`).join('')}</div><button class="btn" id="pump" style="width:100%">Bombear con 250 N</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();jA2=+b.dataset.a;jLift=0;jackUpd();act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));$('#am').textContent=''});
+ $('#pump').onclick=()=>{if(busy||done)return;busy=true;const need=TF2*5/jA2,ok=need<=250;let n=0;
+  const stroke=()=>{let t0=performance.now();const f=now=>{const q=Math.min(1,(now-t0)/380);jLever.rotation.z=-Math.sin(q*Math.PI)*.45;if(ok){jLift=Math.min(8,jLift+.045);jackUpd()}if(q<1)requestAnimationFrame(f);else{n++;if(n<4)stroke();else end()}};requestAnimationFrame(f);ok?(SFX.hiss(.35),tone(70,.3,'sawtooth',.03,0,60)):SFX.strain()};
+  const end=()=>{busy=false;if(ok){done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Elegir el émbolo grande según la fuerza disponible');$('#am').innerHTML=`<b style="color:var(--ok)">¡Sube!</b> Con ${jA2} cm² alcanza con ${fmt(need,0)} N.`;
+    setTimeout(()=>{radio('¡Bien! Con el émbolo grande, tus 250 N levantan casi una tonelada. Ya pasamos la cadena.',4000);setTimeout(()=>{act.style.display='none';ask(Q72,()=>stationDone('El árbol caído','La prensa multiplica la fuerza en la razón A₂ / A₁.',startSt8))},3000)},700)}
+   else{if(!tried.has(jA2)){tried.add(jA2);fl++}SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">No sube.</b> Con ${jA2} cm² necesitarías ${fmt(need,0)} N y solo tenés 250 N.`}};stroke()}}
+
+/* ---------- MUNDO 3 · ESTACIÓN 8: EL PARTIDOR DE LEÑA ---------- */
+const F18=pick([200,250]),FS=pick([10000,12000]),D8S=[4,6,8,10];
+const SPX=ST.split[0],SPZ=ST.split[1],SPY=H(SPX,SPZ);
+const sp8=new THREE.Group();sp8.position.set(SPX,SPY,SPZ);scene.add(sp8);
+{const yel=mat(0xe8b11a,.45,.4),dk=mat(0x2b2d30,.6,.6);const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;sp8.add(o);return o};
+ add(new THREE.BoxGeometry(2.8,.12,.22),yel,0,.75,0);[-1.2,1.2].forEach(x=>add(new THREE.BoxGeometry(.12,.75,.5),dk,x,.37,0));
+ const wd=add(new THREE.ConeGeometry(.16,.4,4),new THREE.MeshStandardMaterial({color:0xc8ced6,metalness:.9,roughness:.25}),1.15,1.02,0);wd.rotation.set(0,Math.PI/4,Math.PI/2);wd.scale.set(1,1,.35);
+ add(new THREE.BoxGeometry(.08,.5,.36),yel,1.32,1.0,0);add(new THREE.BoxGeometry(.06,.18,.2),yel,-.95,1.1,.32);
+ const pumpB=add(new THREE.CylinderGeometry(.05,.05,.35,12),dk,-1.05,1.0,.4);}
+const cyl8=new THREE.Group();sp8.add(cyl8);const pusher=new THREE.Mesh(new THREE.BoxGeometry(.06,.42,.38),mat(0xe8b11a,.45,.4));pusher.castShadow=true;sp8.add(pusher);
+const rod8=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,12),mat(0xd0d6dd,.25,.9));rod8.rotation.z=Math.PI/2;sp8.add(rod8);
+const lever8=new THREE.Group();lever8.position.set(-1.05,1.18,.4);sp8.add(lever8);{const h=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.8,8),mat(0x333,.5,.6));h.position.y=.4;h.rotation.z=-.3;lever8.add(h)}
+const halves8=[0,1].map(k=>{const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.55,16,1,false,0,Math.PI),[barkL,endM,endM]);m.rotation.set(0,k?-Math.PI/2:Math.PI/2,Math.PI/2);g.add(m);sp8.add(g);m.castShadow=true;return g});
+let d8=6,push8=0;
+function sp8Upd(){cyl8.clear();const r=.03+d8*.012;const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.8,18),mat(0x2b2d30,.5,.6));c.rotation.z=Math.PI/2;c.position.set(-.85,1.02,0);c.castShadow=true;cyl8.add(c);
+ const px=-.4+push8*1.0;pusher.position.set(px,1.02,0);rod8.scale.y=px+.45;rod8.position.set((px-.45)/2,1.02,0);
+ halves8.forEach((g,k)=>{g.position.set(px+.32,1.06,0)})}
+sp8Upd();
+const Q81={k:'Área del émbolo',t:`El partidor de leña tiene un émbolo grande de <b>8 cm de diámetro</b>. ¿Cuál es su área en cm²? (Área del círculo: A = π · r²)`,u:'cm²',a:Math.PI*16,topic:'Área de un émbolo circular: A = π · r²',
+ h:'El radio es la mitad del diámetro: r = 4 cm. Después A = π · r² (con π ≈ 3,14).',sol:[`r = 8 ÷ 2 = 4 cm`,`A = π · 4² = 3,14 · 16`,`A ≈ ${fmt(Math.PI*16,2)} cm²`]};
+const Q82={k:'Multiplicador con diámetros',t:`El émbolo chico del partidor mide <b>1 cm de diámetro</b>. Con el grande de <b>8 cm</b>, ¿cuántas veces se multiplica la fuerza?`,u:'veces',a:64,topic:'Con diámetros: F₂ / F₁ = (d₂ / d₁)²',
+ h:'F₂ / F₁ = A₂ / A₁, y las áreas dependen del cuadrado del diámetro: A₂ / A₁ = (d₂ / d₁)².',sol:[`A₂ / A₁ = (π · 4²) / (π · 0,5²) = (8 / 1)²`,`= 64 veces`,`¡Ojo! El diámetro es 8 veces mayor, pero la fuerza se multiplica por 64.`]};
+function startSt8(){phase='st';d8=6;push8=0;sp8Upd();goTo(SPX-1.7,SPZ-1.3,SPX,SPZ,new THREE.Vector3(SPX+.3,SPY+2.3,SPZ+3.4),new THREE.Vector3(SPX+.2,SPY+.95,SPZ),'Mundo 3 · Estación 8 · El partidor de leña');
+ setTimeout(()=>{radio(`Ese coihue se va a convertir en leña para todo el invierno. El partidor hidráulico necesita empujar con al menos ${fmt(FS,0)} N para abrir los troncos. Ojo: los émbolos se miden por el diámetro.`,4800);setTimeout(()=>ask(Q81,st8Play),4000)},900)}
+function st8Play(){let fl=0,busy=false,done=false,tried=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Partí el tronco</div><div style="font-size:15px">En la bomba (émbolo de <b>1 cm de diámetro</b>) hacés <b>${F18} N</b>. Hacen falta <b>${fmt(FS,0)} N</b>. Elegí el diámetro del émbolo grande.</div><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${D8S.map(d=>`<button class="o2${d===6?' on':''}" data-d="${d}"><b>${d} cm</b><small>diámetro</small></button>`).join('')}</div><button class="btn" id="go8" style="width:100%">Bombear</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();d8=+b.dataset.d;push8=0;sp8Upd();act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));$('#am').textContent=''});
+ $('#go8').onclick=()=>{if(busy||done)return;busy=true;push8=0;sp8Upd();const F2=F18*d8*d8,ok=F2>=FS;let n=0;
+  const stroke=()=>{let t0=performance.now();const f=now=>{const q=Math.min(1,(now-t0)/330);lever8.rotation.z=-Math.sin(q*Math.PI)*.6;push8=Math.min(ok?.75:.4,push8+.012);sp8Upd();if(q<1)requestAnimationFrame(f);else{n++;tone(150,.06,'triangle',.08);if(n<6)stroke();else end()}};requestAnimationFrame(f);n>3&&!ok?SFX.strain():SFX.hiss(.25)};
+  const end=()=>{if(ok){SFX.split();doKick(SPX+.9,SPY+1,SPZ,10,0xd8b07a);let t2=performance.now();const fly=n2=>{const q=Math.min(1,(n2-t2)/600);halves8.forEach((g,k)=>{const s=k?1:-1;g.position.z=s*q*.45;g.position.y=1.06-q*.5;g.rotation.x=s*q*1.2});if(q<1)requestAnimationFrame(fly)};requestAnimationFrame(fly);
+    done=true;busy=false;SFX.ok();actScore(fl);if(fl>=2)errs.push('Calcular la fuerza con el cuadrado de los diámetros');$('#am').innerHTML=`<b style="color:var(--ok)">¡Se abrió!</b> ${d8} cm de diámetro: ${F18} N × ${d8*d8} = ${fmt(F2,0)} N.`;
+    setTimeout(()=>{radio(`¡Leña para todo el invierno! Duplicar el diámetro cuadruplica el área, y con ella la fuerza.`,4000);setTimeout(()=>{act.style.display='none';ask(Q82,()=>stationDone('El partidor de leña','Con émbolos circulares, la fuerza se multiplica por (d₂ / d₁)².',startSt9))},3000)},900)}
+   else{busy=false;if(!tried.has(d8)){tried.add(d8);fl++}SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">Se trabó.</b> Con ${d8} cm empujás ${F18} × ${d8*d8} = ${fmt(F2,0)} N: menos de ${fmt(FS,0)} N.`;setTimeout(()=>{push8=0;sp8Upd()},1200)}};stroke()}}
+halves8.forEach(g=>g.rotation.set(0,0,0));
+
+/* ---------- MUNDO 3 · ESTACIÓN 9: LA GRÚA DEL ASERRADERO ---------- */
+const A29=pick([40,48]),D29=8*12/A29,LO9=60,HI9=70,NEED9=Math.ceil(LO9/D29);
+const CRX=ST.crane[0],CRZ=ST.crane[1],CRY=H(CRX,CRZ);
+const crane=new THREE.Group();crane.position.set(CRX,CRY,CRZ);scene.add(crane);
+{const yel=mat(0xe8b11a,.45,.4),dk=mat(0x2b2d30,.6,.6);const add=(g,m,x,y,z,p=crane)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+ add(new THREE.BoxGeometry(1.2,.3,1.2),dk,0,.15,0);add(new THREE.BoxGeometry(.3,3.2,.3),yel,0,1.9,0);add(new THREE.BoxGeometry(3.8,.24,.24),yel,1.7,3.45,0);
+ const cy=add(new THREE.CylinderGeometry(.07,.07,1.6,12),dk,.6,2.7,0);cy.rotation.z=-.9;
+ const tr=new THREE.Group();tr.position.set(3.4,0,-.2);crane.add(tr);add(new THREE.BoxGeometry(2.4,.12,1.6),mat(0x6b4423,.8),0,.65,0,tr);[-1,1].forEach(s=>{add(new THREE.BoxGeometry(2.4,.6,.06),mat(0x8a5a2b,.8),0,1.0,s*.78,tr);add(new THREE.CylinderGeometry(.32,.32,.2,16),mat(0x161616,.9),0,.32,s*.9,tr).rotation.x=Math.PI/2});
+ for(let i=0;i<3;i++){const l=add(new THREE.CylinderGeometry(.2,.2,2.2,12),new THREE.MeshStandardMaterial({color:0x8a6040,roughness:.9}),0,.92+i*.0,(i-1)*.42,tr);l.rotation.z=Math.PI/2}
+ const lb=txtSprite('baranda 60 cm');lb.scale.set(1.4,.7,1);lb.position.set(3.4,1.9,.9);crane.add(lb)}
+const hookLog=new THREE.Group();crane.add(hookLog);
+{const l=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,2.2,12),new THREE.MeshStandardMaterial({color:0x8a6040,roughness:.9}));l.rotation.x=Math.PI/2;l.castShadow=true;hookLog.add(l);[-.6,.6].forEach(z=>{const c=new THREE.Mesh(new THREE.TorusGeometry(.24,.02,6,16),mat(0x444,.5,.7));c.position.z=z;hookLog.add(c)})}
+const cab9=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1,6),mat(0x222,.5,.6));crane.add(cab9);
+const lever9=new THREE.Group();lever9.position.set(-.35,1.1,.3);crane.add(lever9);{const h=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.7,8),mat(0x333,.5,.6));h.position.y=.35;lever9.add(h)}
+let lift9=0;function crUpd(){const y=.25+lift9/100;hookLog.position.set(1.9,y,0);cab9.scale.y=3.45-y-.24;cab9.position.set(1.9,(3.45+y+.24)/2,0)}crUpd();
+const Q91={k:'Antes de bombear',t:`La grúa del aserradero tiene un émbolo chico de <b>8 cm²</b> y uno grande de <b>${A29} cm²</b>. En cada bombeo, el émbolo chico baja <b>12 cm</b>. ¿Cuántos centímetros sube el tronco por cada bombeo?`,u:'cm',a:D29,topic:'Conservación del volumen: A₁ · d₁ = A₂ · d₂',
+ h:'El aceite que sale del cilindro chico entra en el grande: A₁ · d₁ = A₂ · d₂.',sol:[`A₁ · d₁ = A₂ · d₂`,`d₂ = 8 cm² · 12 cm ÷ ${A29} cm²`,`d₂ = ${fmt(D29,2)} cm por bombeo`]};
+const Q92={k:'Ganás fuerza, perdés recorrido',t:`Si bombeaste <b>${NEED9} veces</b> (12 cm cada vez), ¿cuántos <b>metros</b> recorrió en total el émbolo chico?`,u:'m',a:NEED9*.12,topic:'Recorrido total del émbolo chico',
+ h:'Multiplicá la cantidad de bombeos por los 12 cm de cada uno y pasá a metros.',sol:[`${NEED9} × 12 cm = ${NEED9*12} cm`,`= ${fmt(NEED9*.12,2)} m para subir el tronco ${fmt(NEED9*D29,0)} cm`,`La prensa no regala energía: multiplica la fuerza pero divide el recorrido.`]};
+function startSt9(){phase='st';lift9=0;crUpd();goTo(CRX-1.2,CRZ+1.8,CRX+2,CRZ,new THREE.Vector3(CRX+2.4,CRY+2.4,CRZ+6.6),new THREE.Vector3(CRX+2.2,CRY+1.1,CRZ),'Mundo 3 · Estación 9 · La grúa del aserradero');
+ setTimeout(()=>{radio(`Hay que subir troncos al acoplado. El tronco tiene que pasar la baranda de 60 cm, pero si subís más de 70 cm la grúa llega al tope y se traba. Hacé la cuenta antes de bombear.`,4800);setTimeout(()=>ask(Q91,st9Play),4000)},900)}
+function st9Play(){let fl=0,done=false,busy=false;
+ act.style.display='block';act.innerHTML=`<div class="kick">Bombeá lo justo</div><div style="font-size:15px">El tronco tiene que subir <b>entre ${LO9} y ${HI9} cm</b>. Elegí cuántas veces bombear.</div><input type="range" id="nsl" min="1" max="50" step="1" value="10" aria-label="Cantidad de bombeos" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="font-size:15px">Bombeos: <b id="nv">10</b> · Altura: <b id="hv">0</b> cm</div><button class="btn" id="go9" style="width:100%;margin-top:8px">Bombear</button><div class="msg" id="am"></div>`;
+ const sl=$('#nsl');sl.oninput=()=>$('#nv').textContent=sl.value;
+ $('#go9').onclick=()=>{if(busy||done)return;busy=true;lift9=0;crUpd();const N=+sl.value;let n=0;
+  const stroke=()=>{let t0=performance.now();const f=now=>{const q=Math.min(1,(now-t0)/150);lever9.rotation.z=-Math.sin(q*Math.PI)*.5;if(q<1)requestAnimationFrame(f);else{n++;lift9=Math.min(78,n*D29);crUpd();$('#hv').textContent=fmt(lift9,1);tone(150,.06,'triangle',.08);if(n<N&&lift9<78)stroke();else end()}};requestAnimationFrame(f)};
+  const end=()=>{busy=false;const h=lift9;if(h>=LO9&&h<=HI9){done=true;SFX.hiss(.6);SFX.ok();actScore(fl);if(fl>=2)errs.push('Calcular la cantidad de bombeos con A₁ · d₁ = A₂ · d₂');$('#am').innerHTML=`<b style="color:var(--ok)">¡Justo!</b> ${N} bombeos: el tronco subió ${fmt(h,1)} cm y pasó la baranda.`;
+    let t2=performance.now();const sw=n2=>{const q=Math.min(1,(n2-t2)/1400);hookLog.position.x=1.9+q*1.5;cab9.position.x=hookLog.position.x;if(q<1)requestAnimationFrame(sw)};requestAnimationFrame(sw);
+    setTimeout(()=>{radio('¡Tronco cargado! ¿Viste cuánto bajó el émbolo chico para que el tronco suba tan poco?',3800);setTimeout(()=>{act.style.display='none';ask(Q92,()=>{w3done=true;stationDone('La grúa del aserradero','Lo que baja el émbolo chico, el grande lo sube dividido por A₂ / A₁.',startSt10)})},3000)},900)}
+   else{fl++;SFX.bad();if(h>HI9)SFX.strain();$('#am').innerHTML=h<LO9?`<b style="color:var(--bad)">Falta.</b> Con ${N} bombeos subió ${fmt(h,1)} cm: choca con la baranda.`:`<b style="color:var(--bad)">¡Tope!</b> Con ${N} bombeos subió ${fmt(h,1)} cm: te pasaste.`;setTimeout(()=>{lift9=0;crUpd();$('#hv').textContent='0'},1400)}};stroke()}}
+
+/* ---------- MUNDO 4 · ARQUÍMEDES ---------- */
+let w4done=false;
+// --- Estación 10: la balsa de troncos ---
+const VL=.08,RHOW=600,MB=pick([180,220,260]),NMIN=Math.ceil(MB/((1000-RHOW)*VL));
+const RFZ0=-90.2,RFZ1=-99;
+const raft=new THREE.Group();scene.add(raft);const logM=new THREE.MeshStandardMaterial({color:0x8a5a2b,roughness:.85});
+const rLogs=new THREE.Group();raft.add(rLogs);const rLoad=new THREE.Group();raft.add(rLoad);
+{const lm=new THREE.MeshStandardMaterial({color:0x8a6040,roughness:.9});for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.8,8),lm);l.rotation.z=Math.PI/2;l.position.set(.3,.3+Math.floor(i/3)*.2,-.4+(i%3)*.22);l.castShadow=true;rLoad.add(l)}const bp=mkPack();bp.scale.setScalar(.9);bp.position.set(-.4,.45,0);rLoad.add(bp)}
+let nL=4,rz=RFZ0,rSink=0;
+function raftUpd(){rLogs.clear();const w=nL*.26;for(let i=0;i<nL;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.8,12),logM);l.rotation.x=Math.PI/2;l.position.x=-w/2+.13+i*.26;l.castShadow=true;rLogs.add(l)}
+ [-.7,.7].forEach(z=>{const r=new THREE.Mesh(new THREE.BoxGeometry(w+.1,.05,.08),mat(0x3a2a1a,.9));r.position.set(0,.13,z);rLogs.add(r)});
+ const tot=MB+RHOW*VL*nL,cap=1000*VL*nL,f=Math.min(1.3,tot/cap);raft.position.set(0,WL+.12-.24*f-rSink,rz);rLoad.position.y=.05}
+raftUpd();
+{const dk=new THREE.Group();dk.position.set(1.8,WL,-89.2);scene.add(dk);for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,1.6,8),mat(0x5b3a22,.8));p.position.set(i%2?.6:-.6,.1,-Math.floor(i/2)*1.2);dk.add(p)}const d=new THREE.Mesh(new THREE.BoxGeometry(1.5,.08,3.4),new THREE.MeshStandardMaterial({map:plankTex,roughness:.8}));d.position.set(0,.8,-1.2);d.castShadow=d.receiveShadow=true;dk.add(d)}
+const Q101={k:'Antes de armar la balsa',t:`Cada tronco de lenga tiene un volumen de <b>${fmt(VL,2)} m³</b>. ¿Cuál es el empuje máximo que recibe del agua (totalmente sumergido)?`,u:'N',a:1000*G*VL,topic:'Principio de Arquímedes: E = ρ · g · V',
+ h:'Arquímedes: E = ρ_agua · g · V_sumergido.',sol:[`E = ρ · g · V`,`E = 1000 · 9,8 · ${fmt(VL,2)} = ${fmt(1000*G*VL,0)} N`]};
+const Q102={k:'¿Cuántos troncos?',t:`La madera de lenga tiene <b>600 kg/m³</b>. Tenés que llevar <b>${MB} kg</b> (vos, la mochila y la leña). ¿Cuántos troncos de ${fmt(VL,2)} m³ necesitás como mínimo?`,u:'troncos',a:NMIN,topic:'Flotación: el empuje máximo tiene que superar el peso total',
+ h:'Cada tronco sumergido desaloja 1000 · V kg de agua, pero pesa 600 · V kg: le sobran (1000 − 600) · V kg para la carga. Dividí y redondeá para arriba.',sol:[`Cada tronco puede llevar (1000 − 600) · ${fmt(VL,2)} = ${fmt(400*VL,0)} kg`,`${MB} ÷ ${fmt(400*VL,0)} = ${fmt(MB/(400*VL),2)}`,`Hay que redondear para arriba: ${NMIN} troncos`]};
+function startSt10(){phase='st';nL=4;rz=RFZ0;rSink=0;raftUpd();goTo(2.4,-88.6,0,RFZ0,new THREE.Vector3(5.6,WL+2.8,RFZ0+4.4),new THREE.Vector3(0,WL+.2,RFZ0-.6),'Mundo 4 · Estación 10 · La balsa de troncos');
+ setTimeout(()=>{radio(`Último día. La cámara del bosque sumergido mostró un nido de huillín, la nutria de río, en la isla. Para llegar hay que armar una balsa con troncos de lenga. Si te quedás corto, se hunde.`,4800);setTimeout(()=>ask(Q101,()=>ask(Q102,st10Play)),4000)},900)}
+function st10Play(){let fl=0,busy=false,done=false,tried=new Set();
+ act.style.display='block';act.innerHTML=`<div class="kick">Armá la balsa</div><div style="font-size:15px">Carga: <b>${MB} kg</b>. Troncos de ${fmt(VL,2)} m³ y 600 kg/m³. Elegí cuántos troncos usar.</div><input type="range" id="lsl" min="2" max="12" step="1" value="4" aria-label="Cantidad de troncos" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="font-size:15px">Troncos: <b id="lv">4</b></div><button class="btn" id="sail" style="width:100%;margin-top:8px">Zarpar</button><div class="msg" id="am"></div>`;
+ const sl=$('#lsl');sl.oninput=()=>{if(busy||done)return;nL=+sl.value;$('#lv').textContent=nL;raftUpd();tone(160,.1,'triangle',.12)};
+ $('#sail').onclick=()=>{if(busy||done)return;busy=true;const cap=(1000-RHOW)*VL*nL,ok=cap>MB;hero.position.set(0,raft.position.y+.2,rz+.3);hero.rotation.y=Math.PI;let t0=performance.now();
+  if(!ok){SFX.splash();doSplash({x:0,z:rz},0xcfe8f0,WL);const sk=n=>{const q=Math.min(1,(n-t0)/1100);rSink=.75*q;raftUpd();hero.position.y=raft.position.y+.2;if(q<1)return requestAnimationFrame(sk);
+    if(!tried.has(nL)){tried.add(nL);fl++}$('#am').innerHTML=`<b style="color:var(--bad)">¡Se hundió!</b> ${nL} troncos aguantan ${fmt(cap,0)} kg de carga y llevás ${MB} kg.`;setTimeout(()=>{rSink=0;raftUpd();hero.position.set(2.4,H(2.4,-88.6),-88.6);busy=false},1200)};requestAnimationFrame(sk);return}
+  done=true;const sl2=n=>{const q=Math.min(1,(n-t0)/3600);rz=RFZ0+(RFZ1-RFZ0)*q;raftUpd();hero.position.set(0,raft.position.y+.2,rz+.3);stCam.pos.set(5.6,WL+2.8,rz+4.4);stCam.look.set(0,WL+.2,rz-.6);if(Math.random()<.08)tone(200+Math.random()*200,.1,'sine',.05,0,500);if(q<1)return requestAnimationFrame(sl2);
+   SFX.ok();actScore(fl);if(fl>=2)errs.push('Calcular cuántos troncos hacen falta para flotar');$('#am').innerHTML=`<b style="color:var(--ok)">¡Flota!</b> ${nL} troncos aguantan ${fmt(cap,0)} kg y llevás ${MB} kg.`;
+   setTimeout(()=>{radio('¡Navegando! La balsa se hunde justo lo necesario para desalojar agua de igual peso que ella y la carga.',4200);setTimeout(()=>{act.style.display='none';stationDone('La balsa de troncos','Un cuerpo flota mientras el empuje máximo supere su peso: E = ρ · g · V.',startSt11)},3200)},600)};requestAnimationFrame(sl2)}}
+
+// --- Estación 11: ¿qué madera es? ---
+const WOODS=[{n:'Ciprés',r:480},{n:'Lenga',r:560},{n:'Coihue',r:650}],WD=pick(WOODS),HS=WD.r/100;
+const WX=ST.wood[0],WZ=ST.wood[1],WY=H(WX,WZ),WT=WY+.95;
+{const tb=new THREE.Mesh(new THREE.BoxGeometry(1.6,.08,.9),mat(0x8a5a2b,.7));tb.position.set(WX,WT-.04,WZ);tb.castShadow=tb.receiveShadow=true;scene.add(tb);
+ [[-.7,-.38],[.7,-.38],[-.7,.38],[.7,.38]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.07,.92,.07),mat(0x6b4423,.8));l.position.set(WX+x,WY+.46,WZ+z);scene.add(l)});
+ const tk=new THREE.Mesh(new THREE.BoxGeometry(.5,.36,.36),glsM);tk.position.set(WX,WT+.18,WZ);scene.add(tk);
+ const w=new THREE.Mesh(new THREE.BoxGeometry(.48,.26,.34),wtrM());w.position.set(WX,WT+.13,WZ);scene.add(w);
+}
+const blkTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#d6b27a';g.fillRect(0,0,256,256);for(let i=0;i<30;i++){g.strokeStyle=`rgba(120,80,40,${.2+Math.random()*.3})`;g.lineWidth=1+Math.random()*2;g.beginPath();g.moveTo(0,i*9);g.bezierCurveTo(80,i*9+6,170,i*9-6,256,i*9+3);g.stroke()}
+ g.fillStyle='#1a1a1a';g.font='bold 22px sans-serif';for(let k=0;k<=10;k++){const y=256-k*25.6;g.fillRect(0,y-1.5,k%5?40:70,k%5?2:4);if(k%5===0&&k)g.fillText(k+' cm',76,y+4)}g.font='bold 22px sans-serif';const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+const blk=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.1),new THREE.MeshStandardMaterial({map:blkTex,roughness:.8}));blk.castShadow=true;scene.add(blk);
+let bkY=0;function blkUpd(f){blk.position.set(WX,WT+.26+.05-HS/100+(1-f)*.35,WZ+.02);blk.rotation.y=.35}
+blkUpd(0);
+const Q111={k:'Lectura de flotación',t:`El bloque de madera mide <b>10 cm</b> de alto y flota con <b>${fmt(HS,1)} cm</b> sumergidos. ¿Cuál es la densidad de la madera?`,u:'kg/m³',a:WD.r,topic:'Flotación: la fracción sumergida es ρ_cuerpo / ρ_agua',
+ h:'Si flota, Peso = Empuje: ρ_madera · V · g = ρ_agua · V_sumergido · g. Entonces ρ_madera = 1000 · (h_sumergida / h_total).',sol:[`ρ_madera · 10 = 1000 · ${fmt(HS,1)}`,`ρ_madera = 1000 · ${fmt(HS,1)} ÷ 10`,`ρ_madera = ${WD.r} kg/m³`]};
+const Q112={k:'El empuje',t:`El bloque es un cubo de 10 cm de lado (<b>0,001 m³</b>). ¿Cuánto vale el empuje que recibe mientras flota?`,u:'N',a:WD.r*.001*G,topic:'Un cuerpo que flota recibe un empuje igual a su peso',
+ h:'Si flota en equilibrio, el empuje es igual al peso: E = m · g = ρ_madera · V · g.',sol:[`E = Peso = ρ · V · g`,`E = ${WD.r} · 0,001 · 9,8 = ${fmt(WD.r*.001*G,3)} N`,`(O también: E = 1000 · 9,8 · V_sumergido.)`]};
+function startSt11(){phase='st';blkUpd(0);goTo(WX+1.2,WZ+1.3,WX,WZ,new THREE.Vector3(WX+.3,WT+.62,WZ+.9),new THREE.Vector3(WX,WT+.32,WZ),'Mundo 4 · Estación 11 · ¿Qué madera es?');
+ setTimeout(()=>{radio(`De vuelta en la seccional encontré un bloque de madera sin etiqueta. ¿Ciprés, lenga o coihue? Cada una tiene distinta densidad: el agua nos lo va a decir.`,4500);setTimeout(st11Play,3800)},900)}
+function st11Play(){let fl=0;
+ act.style.display='block';act.innerHTML=`<div class="kick">Poné el bloque en el agua</div><div style="font-size:15px">Soltalo y mirá en la regla del costado cuántos centímetros quedan bajo el agua.</div><button class="btn" id="drop" style="width:100%;margin-top:8px">Soltar el bloque</button><div class="msg" id="am"></div>`;
+ $('#drop').onclick=()=>{$('#drop').disabled=true;let t0=performance.now();tone(500,.08,'sine',.08);const f=n=>{const q=(n-t0)/1000;const fall=Math.min(1,q*2.2);let y=fall<1?fall*fall:1+Math.exp(-(q-.45)*3)*Math.sin((q-.45)*14)*.08;blkUpd(y);if(fall>=1&&q-.45<.05)SFX.splash();if(q<2.2)return requestAnimationFrame(f);blkUpd(1);
+   $('#am').innerHTML=`Flota con <b>${fmt(HS,1)} cm</b> sumergidos de 10 cm. Miralo en la regla del bloque.`;setTimeout(()=>{act.style.display='none';ask(Q111,()=>ask(Q112,()=>{act.style.display='block';act.innerHTML=`<div class="kick">El veredicto</div><div style="font-size:15px">Según tu medición (${fmt(WD.r,0)} kg/m³), la madera es…</div><div class="opts">${WOODS.map(w=>`<button class="o2" data-n="${w.n}"><b>${w.n}</b><small>${w.r} kg/m³</small></button>`).join('')}</div><div class="msg" id="am"></div>`;
+   let dn=false;act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(dn)return;if(b.dataset.n===WD.n){dn=true;SFX.ok();actScore(fl);$('#am').innerHTML=`<b style="color:var(--ok)">¡Es ${WD.n.toLowerCase()}!</b> Cuanto más densa la madera, más se hunde al flotar.`;
+    setTimeout(()=>{act.style.display='none';stationDone('¿Qué madera es?','Al flotar, la fracción sumergida es igual a ρ_cuerpo / ρ_agua.',startSt12)},2800)}
+    else{fl++;SFX.bad();errs.push('Comparar densidades para identificar un material');$('#am').innerHTML='<b style="color:var(--bad)">Revisá.</b> Compará tu densidad con las de la tabla.'}})}))},2800)};requestAnimationFrame(f)}}
+
+// --- Estación 12: el motor hundido ---
+const MMOT=pick([40,50,60]),VMOT=MMOT/5000,MD=pick([8,10]),VB=[30,40,50,60],NEEDL=MMOT*.8;
+function buildMotor(){const m=new THREE.Group();const add=(g,c,x,y,z,r=.5,mt=.3)=>{const o=new THREE.Mesh(g,mat(c,r,mt));o.position.set(x,y,z);o.castShadow=true;m.add(o);return o};
+ add(new THREE.BoxGeometry(.45,.5,.35),0x1b1f24,0,.55,0);add(new THREE.BoxGeometry(.5,.12,.4),0xd7263d,0,.85,0);add(new THREE.CylinderGeometry(.06,.07,.7,10),0x2b2d30,0,0,0);add(new THREE.BoxGeometry(.16,.12,.3),0x2b2d30,0,-.35,.06);
+ const pr=add(new THREE.BoxGeometry(.04,.32,.06),0xb8c0c8,0,-.35,.25,.3,.8);m.rotation.z=.25;m.position.set(-.6,-MD-.05+.35,-2.4);uw.add(m);
+ const bag=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshStandardMaterial({color:0xffc21a,roughness:.45}));bag.scale.set(.05,.05,.05);bag.castShadow=true;uw.add(bag);
+ const str=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1,6),mat(0x222,.5));uw.add(str);uwL.motor=m;uwL.bag=bag;uwL.str=str;uwL.mY=-MD+.3;uwL.bagV=0;uwL.mot=true;m.visible=bag.visible=str.visible=false}
+function motTick(dt,t){const m=uwL.motor,b=uwL.bag;if(!m.visible)return;const r=Math.max(.05,Math.cbrt(3*uwL.bagV/1000/(4*Math.PI)));b.scale.set(r,r*1.15,r);m.position.y=uwL.mY;b.position.set(m.position.x+.02,m.position.y+1.1+r,m.position.z);uwL.str.scale.y=.25+r*.2;uwL.str.position.set(m.position.x,m.position.y+.95,m.position.z)}
+const Q121={k:'Antes de inflar',t:`El motor fuera de borda de la seccional (<b>${MMOT} kg</b>) se cayó al lago. Su volumen es <b>${fmt(VMOT,3)} m³</b>. ¿Qué empuje recibe del agua?`,u:'N',a:1000*G*VMOT,topic:'Empuje sobre un cuerpo sumergido: E = ρ · g · V',
+ h:'E = ρ_agua · g · V.',sol:[`E = 1000 · 9,8 · ${fmt(VMOT,3)}`,`E = ${fmt(1000*G*VMOT,1)} N`,`Su peso es ${fmt(MMOT*G,0)} N: el empuje no alcanza, por eso se hunde.`]};
+const Q122={k:'La bolsa de aire',t:`¿Cuántos <b>litros</b> de aire tiene que tener como mínimo la bolsa para que el motor empiece a subir? (El aire pesa casi nada; 1 m³ = 1000 L.)`,u:'L',a:NEEDL,topic:'Volumen de flotador para levantar un objeto sumergido',
+ h:'Peso aparente del motor = peso − empuje. La bolsa tiene que desalojar esa misma cantidad de agua: V_bolsa = (m − 1000 · V) / 1000.',sol:[`Peso aparente = (${MMOT} − 1000 · ${fmt(VMOT,3)}) · 9,8 = ${fmt((MMOT-1000*VMOT)*G,0)} N`,`Agua a desalojar: ${fmt(MMOT-1000*VMOT,0)} kg = ${fmt((MMOT-1000*VMOT)/1000,3)} m³`,`V_bolsa = ${fmt(NEEDL,0)} L (y un poquito más para que suba)`]};
+function startSt12(){enterUW('Mundo 4 · Estación 12 · El motor hundido',()=>{uwL.cap.visible=false;uwL.done=true;uwL.motor.visible=uwL.bag.visible=uwL.str.visible=true;uwL.mY=-MD+.3;uwL.bagV=0;depT=MD-1.6;dep=0;
+  uwL.fix={pos:new THREE.Vector3(2.6,-MD+1.6,3.2),look:new THREE.Vector3(-.4,-MD+.9,-2.2)};
+  setTimeout(()=>{radio(`Última misión: el motor de la lancha se cayó a ${MD} m. Lo vamos a subir con una bolsa de aire: se ata al motor y se infla con el tubo de buceo. Elegí bien el tamaño.`,4600);setTimeout(()=>ask(Q121,()=>ask(Q122,st12Play)),3800)},900)})}
+function st12Play(){let fl=0,busy=false,done=false,tried=new Set(),v=40;
+ act.style.display='block';act.innerHTML=`<div class="kick">Inflá la bolsa</div><div style="font-size:15px">Motor: <b>${MMOT} kg</b> y <b>${fmt(VMOT,3)} m³</b>. Elegí cuántos litros de aire poner en la bolsa.</div><div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${VB.map(x=>`<button class="o2${x===40?' on':''}" data-v="${x}"><b>${x}</b><small>litros</small></button>`).join('')}</div><button class="btn" id="inf" style="width:100%">Inflar</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();v=+b.dataset.v;act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));$('#am').textContent=''});
+ $('#inf').onclick=()=>{if(busy||done)return;busy=true;uwL.bagV=0;uwL.mY=-MD+.3;const lift=(v+1000*VMOT-MMOT)*G,ok=lift>.5;let t0=performance.now();SFX.hiss(1.6);
+  const inf=n=>{const q=Math.min(1,(n-t0)/1600);uwL.bagV=v*q;if(Math.random()<.4)uwBub(uwL.motor.position.x,uwL.motor.position.y+1.2,uwL.motor.position.z,2);if(q<1)return requestAnimationFrame(inf);
+   if(ok){done=true;let t1=performance.now();const up=n2=>{const s=(n2-t1)/1000;uwL.mY=-MD+.3+Math.min(MD-.2,.45*s*s);uwL.fix.look.y=uwL.mY+.7;uwL.fix.pos.y=Math.min(-1,uwL.mY+.8);depT=Math.max(0,-uwL.mY-1.4);if(uwL.mY<-.5)return requestAnimationFrame(up);
+     SFX.win();actScore(fl);if(fl>=2)errs.push('Volumen del flotador según el peso aparente');$('#am').innerHTML=`<b style="color:var(--ok)">¡Sube!</b> Con ${v} L la bolsa empuja ${fmt(v*G,0)} N y el motor pesa ${fmt((MMOT-1000*VMOT)*G,0)} N dentro del agua.`;
+     setTimeout(()=>{radio('¡Motor rescatado! El mismo principio que hace flotar la balsa sube el motor: la bolsa desaloja agua más pesada que ella.',4200);setTimeout(()=>{act.style.display='none';uwL.motor.visible=uwL.bag.visible=uwL.str.visible=false;w4done=true;stationDone('El motor hundido','Para subir algo del fondo, el empuje total tiene que superar su peso: E = ρ · g · V.',finalRep)},3400)},700)};requestAnimationFrame(up)}
+   else{if(!tried.has(v)){tried.add(v);fl++}SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">No se mueve.</b> Con ${v} L la bolsa empuja ${fmt(v*G,0)} N y el motor pesa ${fmt((MMOT-1000*VMOT)*G,0)} N dentro del agua${v===NEEDL?': quedó justo en equilibrio, hace falta un poco más':''}.`;setTimeout(()=>{uwL.bagV=0;busy=false},1400)}};requestAnimationFrame(inf)}}
+
+
+/* ---------- INFORME FINAL ---------- */
+function finalRep(){const tot=stRes.reduce((a,r)=>a+r.n,0);SFX.win();
+ show(`<div class="kick">Informe de autoevaluación</div><h1 style="font-size:34px;margin:6px 0">${w4done?'¡Expedición completa, ':'¡Bien hecho, '}${esc(nick)}!</h1><p style="font-family:Rajdhani;font-size:26px;margin:0">${pts} / ${maxPts} pts · ${tot}/${stRes.length*3} ★</p>
+ ${stRes.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #2c4377;padding:10px 0;margin-top:6px"><span><b>${r.name}</b><br><small style="color:var(--mute)">${r.p} / ${r.m} pts</small></span><span style="color:var(--gold);font-size:22px;white-space:nowrap">${'★'.repeat(r.n)}<span style="color:#2c4377">${'★'.repeat(3-r.n)}</span></span></div>`).join('')}
+ ${compras?`<p style="color:var(--gold)">⏱ Compraste tiempo ${compras} ${compras===1?'vez':'veces'} (−${ptsGastados} pts).</p>`:''}<h3 style="font-size:20px;margin-top:14px">Qué repasar</h3>${errs.length?`<ul>${errs.map(e=>'<li>'+e+'</li>').join('')}</ul>`:'<p>Nada: resolviste todo. ¡Excelente!</p>'}
+ <p>🍄 Hongos dorados: <b>${nCrys}/8</b> · 📷 Fotos del huemul: <b>${nFotos}</b> · 🔥 Mejor racha: <b>${bestR}</b></p><p style="color:var(--mute)">Mundo 1: <b>P = F / A</b>. Para no hundirse, más área; para cortar, menos área. Mundo 2: <b>P = ρ · g · h</b>. La presión crece con la profundidad y, a igual altura, es mayor en el líquido más denso. Mundo 3: <b>F₁ / A₁ = F₂ / A₂</b>. La presión se transmite a todo el líquido: ganás fuerza, perdés recorrido. Mundo 4: <b>E = ρ · g · V</b>. Todo cuerpo sumergido recibe un empuje igual al peso del agua que desaloja.</p>
+ <div class="row"><button class="btn" id="ag">Jugar de nuevo (datos nuevos)</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ Ir a la montaña helada</a></div>`);
+ $('#ag').onclick=()=>location.reload()}
+
+/* ---------- OBJETIVOS PARALELOS: hongos dorados, huemul y racha ---------- */
+let racha=0,bestR=0,nCrys=0,nFotos=0,huemulShot=false;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+const crys=[],crM=new THREE.MeshStandardMaterial({color:0xffc04a,emissive:0xff9a1a,emissiveIntensity:.9,roughness:.35,metalness:.2}),stemM=new THREE.MeshStandardMaterial({color:0xf3ead2,roughness:.7});
+[[-6,16],[9,8],[-12,-4],[3,-22],[-5,-36],[10,-44],[-14,-46],[13,-54]].forEach(([x,z])=>{if(inBog(x,z))tussock(x,z);const y=inBog(x,z)?MUDY+.22:H(x,z),g=new THREE.Group(),c=new THREE.Group();
+ const cp=new THREE.Mesh(new THREE.SphereGeometry(.24,14,10,0,6.3,0,1.5),crM);cp.scale.y=.75;cp.position.y=.32;const sm=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.32,8),stemM);sm.position.y=.16;c.add(cp,sm);cp.castShadow=true;
+ const gl=new THREE.PointLight(0xffb040,.6,3);gl.position.y=.6;c.add(gl);c.position.y=.1;g.add(c);g.position.set(x,y,z);scene.add(g);crys.push({g,c,got:false})});
+function crysTick(dt,t){for(const k of crys){if(k.got)continue;k.c.rotation.y+=dt*1;k.c.position.y=.1+Math.sin(t*2+k.g.position.x)*.05;
+ if(Math.hypot(hero.position.x-k.g.position.x,hero.position.z-k.g.position.z)<1.3){k.got=true;k.g.visible=false;nCrys++;pts+=15;showPts();$('#crp').textContent='🍄 '+nCrys+'/8';[1319,1760,2093].forEach((f,i)=>tone(f,.25,'sine',.08,i*.07));toast('🍄 +15');if(nCrys===8)setTimeout(()=>toast('¡Todos los hongos! 🍄'),1700)}}}
+// el huemul
+const huemul=new THREE.Group();scene.add(huemul);
+{const br=mat(0x5e4128,.85),dk=mat(0x2a1c10,.8),lt=mat(0xa88a62,.85);const add=(g,m,x,y,z,p=huemul)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+ const bd=add(new THREE.SphereGeometry(.45,14,10),br,0,1.05,0);bd.scale.set(.85,.85,1.6);add(new THREE.SphereGeometry(.3,10,8),lt,0,.9,-.55).scale.set(.9,.7,.8);
+ const nk=add(new THREE.CylinderGeometry(.14,.2,.7,10),br,0,1.45,.62);nk.rotation.x=-.55;const hd=new THREE.Group();hd.position.set(0,1.78,.85);huemul.add(hd);add(new THREE.SphereGeometry(.17,10,8),br,0,0,0,hd).scale.set(.9,.9,1.4);add(new THREE.SphereGeometry(.07,8,6),dk,0,-.05,.24,hd);
+ [-1,1].forEach(s=>{const e=add(new THREE.ConeGeometry(.07,.22,6),br,s*.13,.14,-.02,hd);e.rotation.z=-s*.9;const a=add(new THREE.CylinderGeometry(.015,.02,.35,5),lt,s*.07,.3,0,hd);a.rotation.z=-s*.35;const a2=add(new THREE.CylinderGeometry(.012,.015,.18,5),lt,s*.14,.4,.06,hd);a2.rotation.set(.6,0,-s*.2)});
+ huemul.userData.legs=[[-.18,.55],[.18,.55],[-.18,-.5],[.18,-.5]].map(([x,z])=>{const g=new THREE.Group();g.position.set(x,.95,z);huemul.add(g);const l=new THREE.Mesh(new THREE.CylinderGeometry(.05,.04,.95,6),br);l.position.y=-.47;l.castShadow=true;g.add(l);return g});
+ const tl=add(new THREE.ConeGeometry(.07,.2,6),dk,0,1.2,-.78);tl.rotation.x=-2.2;
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=1;huemul.add(hit);huemul.userData.hit=hit}
+let cA=0;const rayc=new THREE.Raycaster(),_m=new THREE.Vector2();
+const _hd=new THREE.Vector3(),_hp=new THREE.Vector3();
+function huemulTick(dt,t){const st=stCam&&!uwOn,ctr=st?stCam.look:hero.position;cA+=dt*(st?.12:.08);_hd.subVectors(ctr,cam.position);_hd.y=0;if(_hd.lengthSq()<1e-4)_hd.set(0,0,-1);_hd.normalize();const D=st?11:15,L=st?6:9,s=Math.sin(cA);
+ _hp.set(ctr.x+_hd.x*D-_hd.z*L*s,0,ctr.z+_hd.z*D+_hd.x*L*s);const px=huemul.position.x,pz=huemul.position.z;huemul.position.set(_hp.x,H(_hp.x,_hp.z),_hp.z);
+ const vx=_hp.x-px,vz=_hp.z-pz;if(vx*vx+vz*vz>1e-6)huemul.rotation.y=Math.atan2(vx,vz);huemul.userData.legs.forEach((g,i)=>g.rotation.x=Math.sin(t*5+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*.35)}
+function tryPhoto(e){if(curScene!==scene||huemulShot)return;const r=cv.getBoundingClientRect();_m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rayc.setFromCamera(_m,cam);
+ if(rayc.intersectObject(huemul.userData.hit).length){huemulShot=true;nFotos++;pts+=25;showPts();noise(.08,'highpass',3000,.4);tone(1800,.05,'square',.05,.06);$('#fade').style.transition='none';$('#fade').style.background='#fff';$('#fade').style.opacity=.85;
+  setTimeout(()=>{$('#fade').style.transition='';$('#fade').style.opacity=0;setTimeout(()=>$('#fade').style.background='',700)},80);toast('📷 ¡Foto del huemul! +25')}}
+
+/* ---------- BUCLE ---------- */
+const shC=new THREE.Vector3(0,0,46);let cineT=0,stepAcc=0,lastT=performance.now(),walk=0,bubT=0;
+const camPos=new THREE.Vector3(0,40,120),look=new THREE.Vector3();
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
+let comp=null,bloom=null;
+if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass){try{const pr=R.getPixelRatio(),w2=R.capabilities.isWebGL2,opt={type:w2&&R.extensions.has('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType};
+ const rt=w2&&THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(innerWidth*pr,innerHeight*pr,opt):new THREE.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,opt);
+ comp=new THREE.EffectComposer(R,rt);comp.addPass(new THREE.RenderPass(scene,cam));bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.35,.55,.93);comp.addPass(bloom);
+ comp.addPass(new THREE.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec3 c=max(texture2D(tDiffuse,vUv).rgb,0.);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.12);c=mix(c*vec3(.94,1.,1.09),c*vec3(1.07,1.,.92),smoothstep(.25,.85,l));c=(c-.5)*1.07+.5;float d=distance(vUv,vec2(.5));c*=1.-.38*smoothstep(.38,.9,d);gl_FragColor=vec4(c,1.);}'}));
+ R.shadowMap.autoUpdate=false}catch(e){comp=null}}
+function resize2(){if(comp){comp.setSize(innerWidth,innerHeight);bloom.resolution.set(innerWidth/2,innerHeight/2)}}
+addEventListener('resize',()=>{resize();resize2()});resize();
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
+ let mv=0;if(phase==='play'){const ixx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),izz=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
+  const mag=Math.min(1,Math.hypot(ixx,izz));if(mag>.12){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let mx=fx*-izz+rx*ixx,mz=fz*-izz+rz*ixx;const l=Math.hypot(mx,mz);mx/=l;mz/=l;
+   const sp=GEAR[gear].sp*mag*(sinkD>.25?.55:1);const nx=Math.max(-17.5,Math.min(17.5,hero.position.x+mx*sp*dt)),nz=Math.max(-62,Math.min(30,hero.position.z+mz*sp*dt));const was=shore();
+   hero.position.x=nx;hero.position.z=nz;mv=sp;const tr=Math.atan2(mx,mz);let d=tr-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,dt*10);
+   if(was!==shore())drawGear();stepAcc+=sp*dt;if(stepAcc>(gear?1.1:.8)){stepAcc=0;const onB=inBog(nx,nz);onB?SFX.mud():SFX.leaf();if(onB){addPrint(nx,nz,hero.rotation.y);doKick(nx,MUDY-sinkD,nz,5,0x4a3420)}else doKick(nx,hero.position.y,nz,4,0x8a5a2a)}}
+  const onB=inBog(hero.position.x,hero.position.z);
+  if(onB){const r=P()/PL;let tgt=.05;
+   if(r>1){stab-=dt*(20+9*Math.min(6,r));tgt=.15+.75*(1-Math.max(0,stab)/100);creakT-=dt;if(creakT<=0){SFX.mud();bubble();creakT=.45}
+    if(!warned){warned=true;radio('¡Te estás hundiendo! ¡El barro no aguanta tanta presión! ¡Volvé a tierra firme!',4000)}
+    $('#flash').style.boxShadow=`inset 0 0 120px 30px rgba(90,60,30,${.5*(1-stab/100)})`;if(stab<=0)stuck()}
+   else{stab=Math.min(100,stab+dt*10);tgt=r>.8?.12:.05;if(r>.8){creakT-=dt;if(creakT<=0&&mv){bubble();creakT=1.4+Math.random()}if(!raqWarn){raqWarn=true;radio('Se hunde un poquito… pero aguanta. Paso firme.',3500)}}}
+   sinkD+=(tgt-sinkD)*Math.min(1,dt*2);hero.position.y=MUDY-sinkD;ring.position.set(hero.position.x,MUDY+.015,hero.position.z);ring.material.opacity=Math.min(.75,sinkD*1.6)}
+  else{stab=Math.min(100,stab+dt*25);sinkD=Math.max(0,sinkD-dt);hero.position.y=H(hero.position.x,hero.position.z);ring.material.opacity=0;if(stab>99)$('#flash').style.boxShadow=''}
+  crysTick(dt,t);if(hero.position.z<-56&&!onB)win()}
+ if(phase==='fall'){stuckT+=dt;hero.position.y=MUDY-sinkD-Math.min(.6,stuckT*.5);if(stuckT>.4&&stuckT-dt<=.4)SFX.gurgle();if(stuckT>1.8&&stuckT-dt<=1.8)respawn()}
+ for(const k of bubs)if(k.t>0){k.t-=dt*1.6;k.b.scale.setScalar(1+(1-k.t)*1.5);k.b.position.y=MUDY+.03;if(k.t<=0)k.b.visible=false}
+ walk+=mv*dt*2.6;const sw=mv?Math.sin(walk)*.55:0;legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.8;armR.rotation.x=sw*.8;body.position.y=mv?Math.abs(Math.cos(walk))*.05:Math.sin(t*2)*.01;torso.scale.set(1+Math.sin(t*2)*.012,1,1+Math.sin(t*2)*.012);head.rotation.y=mv?0:Math.sin(t*.4)*.35;body.rotation.y=mv?Math.sin(walk)*.06:0;
+ for(let i=0;i<KN;i++){const v=kv[i];if(v[3]>0){v[3]-=dt;v[1]-=6*dt;kp[i*3]+=v[0]*dt;kp[i*3+1]+=v[1]*dt;kp[i*3+2]+=v[2]*dt;if(v[3]<=0)kp[i*3+1]=-50}}kg.attributes.position.needsUpdate=true;
+ if(model){mixer.update(dt);if(phase==='fall')anim3('Idle');else if(mv>2.95)anim3('Run',mv/4.2);else if(mv>.1)anim3('Walk',Math.max(.6,mv/1.75));else anim3('Idle');
+  const ry=hero.rotation.y,bx=-Math.sin(ry),bz=-Math.cos(ry);
+  if(spine&&mPack){spine.getWorldPosition(_v);mPack.position.set(_v.x+bx*.3,_v.y-.1,_v.z+bz*.3);mPack.rotation.y=ry}
+  feet.forEach((f,k)=>{f.getWorldPosition(_v);const y=Math.max(hero.position.y+.02,_v.y-.08);mEq[1][k].position.set(_v.x,y,_v.z);mEq[1][k].rotation.y=ry;mEq[2][k].position.set(_v.x,y,_v.z);mEq[2][k].rotation.y=ry})}
+ const s=Math.max(0,stab),sb=$('#stb');sb.style.width=s+'%';const col=s>70?'var(--ok)':s>35?'var(--gold)':'var(--bad)';sb.style.background=col;const stt=$('#stt');stt.style.color=col;
+ stt.textContent=!inBog(hero.position.x,hero.position.z)?'tierra firme':s>70?(P()/PL>.8?'se hunde un poco':'firme'):s>35?'te hundís':'crítico';
+ if(uwOn)uwTick(dt,t);jetTick(t,dt);if(!uwOn)huemulTick(dt,t);
+ const hp=hero.position;let tgt;if(phase==='intro'){const a=t*.05;tgt=new THREE.Vector3(Math.sin(a)*48,20,LZ+Math.cos(a)*48);look.set(0,2,LZ)}
+ else if(stCam){tgt=stCam.pos;look.lerp(stCam.look,Math.min(1,dt*5))}
+ else{const dist=8.5;tgt=new THREE.Vector3(hp.x+Math.sin(yaw)*dist*Math.cos(pitch),hp.y+1.6+dist*Math.sin(pitch),hp.z+Math.cos(yaw)*dist*Math.cos(pitch));look.lerp(new THREE.Vector3(hp.x,hp.y+1.5,hp.z),phase==='cine'?.04:Math.min(1,dt*8));
+  if(phase==='cine'){cineT+=dt;if(cineT>3.5)phase='wait'}}
+ camPos.lerp(tgt,stCam?Math.min(1,dt*4):phase==='intro'?.02:phase==='cine'?.035:Math.min(1,dt*6));cam.position.copy(camPos);cam.lookAt(look);
+ if(Math.hypot(hp.x-shC.x,hp.z-shC.z)>8)shC.set(Math.round(hp.x),0,Math.round(hp.z));sun.position.set(shC.x-30,34,shC.z-50);sun.target.position.copy(shC);
+ // hojas
+ const lp=lfg.attributes.position.array;for(let i=0;i<LN;i++){lp[i*3+1]-=lfv[i]*dt*.8;lp[i*3]+=Math.sin(t*1.3+i)*dt*.9+dt*.4;lp[i*3+2]+=Math.cos(t*.9+i*1.7)*dt*.5;if(lp[i*3+1]<-.5){lp[i*3+1]=16;lp[i*3]=(Math.random()-.5)*60;lp[i*3+2]=(Math.random()-.5)*60}}
+ lfg.attributes.position.needsUpdate=true;leaves.position.set(hp.x,uwOn?-999:H(hp.x,hp.z),hp.z);
+ if(splash.visible){for(let i=0;i<SPN;i++){const v=spv[i];v[1]-=9.8*dt;spp[i*3]+=v[0]*dt;spp[i*3+1]=Math.max(-2,spp[i*3+1]+v[1]*dt);spp[i*3+2]+=v[2]*dt}spg.attributes.position.needsUpdate=true}
+ smoke.forEach(k=>{k.life+=dt*.12;if(k.life>1)k.life-=1;const L=k.life;k.sp.material.opacity=Math.sin(L*Math.PI)*.35;k.sp.material.map=DT;const sc=.6+L*2.4;k.sp.scale.set(sc,sc,1);k.sp.position.set(CBX+2.4+L*1.5,CBY+5.6+L*5,CBZ-.8+L*.6)});
+ rays.forEach((r,i)=>r.material.opacity=.05+.03*Math.sin(t*.4+i));
+ const fa=flag.geometry.attributes.position;for(let i=0;i<fa.count;i++){const x=flagBase[i*3];fa.setZ(i,Math.sin(x*3+t*5)*.1*(x+.8))}fa.needsUpdate=true;
+ if(comp){R.shadowMap.needsUpdate=true;comp.render()}else R.render(curScene,cam);requestAnimationFrame(tick)}
+setGear(0);showPts();$('#load').style.display='none';intro();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

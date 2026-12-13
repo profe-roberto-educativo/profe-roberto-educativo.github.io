@@ -976,7 +976,7 @@ function tryPhoto(e){if(curScene!==scene||huemulShot)return;const r=cv.getBoundi
 
 /* ---------- BUCLE ---------- */
 const shC=new THREE.Vector3(0,0,46);let cineT=0,stepAcc=0,lastT=performance.now(),walk=0,bubT=0;
-const camPos=new THREE.Vector3(0,40,120),look=new THREE.Vector3();
+const camPos=new THREE.Vector3(0,5,LZ+28),look=new THREE.Vector3(0,1.6,LZ-6);
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
 let comp=null,bloom=null;
 if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass){try{const pr=R.getPixelRatio(),w2=R.capabilities.isWebGL2,opt={type:w2&&R.extensions.has('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType};

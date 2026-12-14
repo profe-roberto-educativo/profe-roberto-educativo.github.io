@@ -194,7 +194,8 @@ function grassTex(){const[c,g]=cnv(256,256);seed=17;for(let i=0;i<70;i++){const 
 const CONES=[[62,-70,26,16],[90,-20,30,20],[70,40,22,13],[115,-95,40,26],[-70,-110,20,11]];
 function H(x,z){let h=.25*Math.sin(x*.07)*Math.cos(z*.05)+.15*Math.sin(x*.21+z*.13)+.08*Math.sin(x*.6)*Math.sin(z*.5);
  const w=Math.max(0,Math.abs(x)-28);h+=Math.pow(w,1.25)*.22;for(const[cx,cz,r,ht]of CONES){const d=Math.hypot(x-cx,z-cz)/r;if(d<1)h+=ht*(1-d*d)*(d>.25?1:(.75+d))}
- if(Math.abs(x)<4.2&&z<44&&z>-62)h*=.25;return h}
+ if(Math.abs(x)<4.2&&z<44&&z>-62)h*=.25;
+ const cz=ss(-68,-80,z)*(1-ss(7,19,Math.abs(x)));h=h*(1-cz)-10.5*cz;return h}
 const RD=(x,z)=>Math.abs(x)<3.2&&z<46&&z>-62;
 function steppeTex(){const[c,g]=cnv(1024,1024);g.fillStyle='#a8875a';g.fillRect(0,0,1024,1024);seed=5;
  for(let i=0;i<700;i++){g.fillStyle=`rgba(${120+rnd()*60|0},${95+rnd()*45|0},${60+rnd()*35|0},${.25+rnd()*.35})`;g.beginPath();g.ellipse(rnd()*1024,rnd()*1024,15+rnd()*60,10+rnd()*40,rnd()*3,0,7);g.fill()}
@@ -509,7 +510,7 @@ function autoeval(n,then){const Q=AUTO[n]();let k=0,good=0,wrongs=[];phase='auto
 /* ---------- FLUJO DEL JUEGO ---------- */
 const lvlName=n=>['','Mundo 1 · No renovables','Mundo 2 · Renovables','Mundo 3 · Radiaciones','Mundo 4 · Nuclear'][n];
 function startGame(){ac();startAmb();SFX.click();hide();phase='cine';cineT=0;const h=location.hash;
- const jump={'#estacion1':startSt1,'#estacion2':startSt2,'#estacion3':startSt3,'#mundo1':()=>ficha(1,()=>autoeval(1,walk1)),'#paseo':walk1};if(jump[h]){setTimeout(jump[h],300);return}
+ const jump={'#estacion1':startSt1,'#estacion2':startSt2,'#estacion3':startSt3,'#mundo1':()=>ficha(1,()=>autoeval(1,walk1)),'#paseo':walk1,'#mundo2':startWorld2,'#estacion4':startSt4,'#estacion5':startSt5,'#estacion6':startSt6};if(jump[h]){setTimeout(jump[h],300);return}
  setTimeout(()=>radio(`Cooperativa Eléctrica de Villa Payén a ${nick}: te habla Julián, el ingeniero. Se cortó el gasoducto y el pueblo se quedó sin luz. Te necesitamos. Primero, lo que tenés que saber.`,4800),600);
  setTimeout(()=>ficha(1,()=>autoeval(1,walk1)),5200)}
 let goal=null;
@@ -600,7 +601,139 @@ function st3Play(){let fl=0,done=false;const on=new Set();
    setTimeout(()=>{radio('¡Villa Payén tiene luz otra vez! Pero todo depende del gas, y el gas se termina. Mañana vamos a buscar energía que no se acabe.',4500);setTimeout(()=>{act.style.display='none';ask(Q32,()=>ask(Q33,()=>stationDone('La cuenta de la luz','La potencia de los artefactos se suma; la energía consumida es potencia por tiempo.',endWorld1)))},3600)},900)}};
  act.style.display='block';draw()}
 let genOn=false;
-function endWorld1(){phase='end';SFX.win();show(`<div class="kick">Mundo 1 completo</div><h2 style="font-size:30px;margin:6px 0">¡Villa Payén tiene luz!</h2><p>Terminaste las energías no renovables con <b>${pts} puntos</b>.</p><p style="color:var(--mute)">Los mundos 2 (renovables), 3 (radiaciones) y 4 (nuclear) y la actividad final "La matriz del valle" están en construcción.</p><div class="row"><button class="btn" id="fr">Ver mi informe</button></div>`);$('#fr').onclick=finalRep}
+function endWorld1(){phase='end';SFX.win();show(`<div class="kick">Mundo 1 completo</div><h2 style="font-size:30px;margin:6px 0">¡Villa Payén tiene luz!</h2><p>Terminaste las energías no renovables con <b>${pts} puntos</b>.</p><p>Pero el gas se termina. Mañana: energía que no se acaba.</p><div class="row"><button class="btn" id="w2">Seguir: Mundo 2 · Renovables</button><button class="btn ghost" id="fr">Ver mi informe</button></div>`);$('#fr').onclick=finalRep;$('#w2').onclick=()=>{SFX.click();startWorld2()}}
+
+
+/* =================== MUNDO 2 · ENERGÍAS RENOVABLES =================== */
+// ---------- paisaje: dique y embalse en el cañón ----------
+const DZ=-92,WLR=2.6;
+{const conc=new THREE.MeshStandardMaterial({map:plasterTex('#bdb8ae'),roughness:.85});const sh=new THREE.Shape();sh.moveTo(-2.2,-11);sh.lineTo(2.6,-11);sh.lineTo(.9,3.6);sh.lineTo(-.9,3.6);sh.lineTo(-2.2,-11);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:40,bevelEnabled:false});g.translate(0,0,-20);g.rotateY(Math.PI/2);const dam=new THREE.Mesh(g,conc);dam.position.set(0,0,DZ);dam.castShadow=dam.receiveShadow=true;scene.add(dam);
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(40,.5,.15),new THREE.MeshStandardMaterial({color:0x8a8f96,metalness:.6,roughness:.4}));rail.position.set(0,3.85,DZ+.85);scene.add(rail);
+ const lake=new THREE.Mesh(new THREE.PlaneGeometry(320,190),new THREE.MeshStandardMaterial({color:0x2f6f8a,roughness:.08,metalness:.25,envMapIntensity:1.4,transparent:true,opacity:.92}));lake.rotation.x=-Math.PI/2;lake.position.set(0,WLR,DZ-96);scene.add(lake);
+ const riv=new THREE.Mesh(new THREE.PlaneGeometry(13,24),new THREE.MeshStandardMaterial({color:0x3a7f8f,roughness:.1,metalness:.2,transparent:true,opacity:.85}));riv.rotation.x=-Math.PI/2;riv.position.set(0,-9.75,DZ+13);scene.add(riv);
+ const hs=new THREE.Group();hs.position.set(6.5,-10.5,DZ+6.5);scene.add(hs);const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;hs.add(o);return o};
+ add(new THREE.BoxGeometry(6,4,5),new THREE.MeshStandardMaterial({map:plasterTex('#d6d0c4'),roughness:.9}),0,2,0);add(new THREE.BoxGeometry(6.3,.3,5.3),new THREE.MeshStandardMaterial({color:0x5a646e,metalness:.5,roughness:.5}),0,4.15,0);
+ const[c,gx]=cnv(512,128);gx.fillStyle='#1d3557';gx.fillRect(0,0,512,128);gx.fillStyle='#fff';gx.font='bold 46px Rajdhani,sans-serif';gx.textAlign='center';gx.fillText('CENTRAL HIDROELÉCTRICA',256,80);add(new THREE.PlaneGeometry(5,1.25),new THREE.MeshStandardMaterial({map:texOf(c),roughness:.6}),0,3.2,2.52);
+ hs.userData.win=add(new THREE.BoxGeometry(3,.8,.06),winOff,0,1.8,2.53);window.hydroHouse=hs;
+ [-4,0,4].forEach(x=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.2,16),new THREE.MeshStandardMaterial({color:0x5a646e,metalness:.6,roughness:.4}));p.rotation.x=Math.PI/2;p.position.set(x,-8,DZ+2.6);scene.add(p)})}
+const HJN=360,hjg=new THREE.BufferGeometry(),hjp=new Float32Array(HJN*3).fill(-99);hjg.setAttribute('position',new THREE.BufferAttribute(hjp,3));
+const hjet=new THREE.Points(hjg,new THREE.PointsMaterial({size:1.1,map:DT,transparent:true,depthWrite:false,color:0xffffff,opacity:.95}));hjet.frustumCulled=false;scene.add(hjet);let hjQ=0;
+function hydroTick(t){if(hjQ<=0){if(hjp[1]!==-99){hjp.fill(-99);hjg.attributes.position.needsUpdate=true}return}const n=Math.min(HJN,Math.round(HJN*Math.min(1,hjQ/12)));const v=4+hjQ*.4;
+ for(let i=0;i<HJN;i++){if(i>=n){hjp[i*3+1]=-99;continue}const k=i%3,x0=[-4,0,4][k],s=((i/HJN)*7.3+t*.8)%1,tau=s*1.1;hjp[i*3]=x0+(Math.random()-.5)*.4*(1+s*3);hjp[i*3+1]=-8-4.9*tau*tau+Math.random()*.2;hjp[i*3+2]=DZ+3.2+v*tau}hjg.attributes.position.needsUpdate=true}
+// ---------- parque solar (al oeste de la entrada) ----------
+const SPX=-17,SPZ=24,SPY=H(SPX,SPZ);const solar=new THREE.Group();solar.position.set(SPX,SPY,SPZ);scene.add(solar);
+const panTex=(()=>{const[c,g]=cnv(128,192);g.fillStyle='#0e2a52';g.fillRect(0,0,128,192);g.strokeStyle='#5f86b8';g.lineWidth=2;for(let x=0;x<=128;x+=21.3){g.beginPath();g.moveTo(x,0);g.lineTo(x,192);g.stroke()}for(let y=0;y<=192;y+=21.3){g.beginPath();g.moveTo(0,y);g.lineTo(128,y);g.stroke()}g.strokeStyle='#c9ced6';g.lineWidth=6;g.strokeRect(0,0,128,192);return texOf(c)})();
+const panM=new THREE.MeshStandardMaterial({map:panTex,roughness:.25,metalness:.5,envMapIntensity:1.5}),legM=new THREE.MeshStandardMaterial({color:0x9aa3ad,metalness:.7,roughness:.4});
+const panels=[];for(let i=0;i<50;i++){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.BoxGeometry(1,.05,1.6),panM);p.rotation.x=-.55;p.position.y=1.1;p.castShadow=true;g.add(p);const l=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.1,6),legM);l.position.y=.55;g.add(l);g.position.set((i%5)*1.35-2.7,0,-Math.floor(i/5)*2.1+9);g.visible=false;solar.add(g);panels.push(g)}
+{const sc=new THREE.Group();sc.position.set(SPX+6,H(SPX+6,SPZ+2),SPZ+2);scene.add(sc);const b=new THREE.Mesh(new THREE.BoxGeometry(7,3,5),new THREE.MeshStandardMaterial({map:plasterTex('#e9e1cc'),roughness:.9}));b.position.y=1.5;b.castShadow=b.receiveShadow=true;sc.add(b);
+ const r=new THREE.Mesh(new THREE.BoxGeometry(7.4,.15,5.4),new THREE.MeshStandardMaterial({color:0x3f5f7a,metalness:.4,roughness:.5}));r.position.y=3.05;sc.add(r);const[c,g]=cnv(512,128);g.fillStyle='#2a6f3a';g.fillRect(0,0,512,128);g.fillStyle='#fff';g.font='bold 44px Rajdhani,sans-serif';g.textAlign='center';g.fillText('ESCUELA N.º 4-127',256,78);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshStandardMaterial({map:texOf(c),roughness:.6}));sg.position.set(-3.52,2.2,0);sg.rotation.y=-Math.PI/2;sc.add(sg);sc.userData.win=[];[-1.2,1.2].forEach(z=>{const w=new THREE.Mesh(new THREE.BoxGeometry(.06,.8,1.2),winOff);w.position.set(-3.52,1.5,z);sc.add(w);sc.userData.win.push(w)});window.school=sc}
+// ---------- aerogenerador ----------
+const WSPOTS=[{n:'El valle',d:'junto al pueblo',v:4,x:-21,z:-24},{n:'La loma',d:'al este',v:6,x:24,z:28},{n:'El cerro',d:'arriba, sin reparo',v:8,x:44,z:-6}];
+const turb=new THREE.Group();scene.add(turb);const rotor=new THREE.Group();let turbD=30,turbSp=0;
+function buildTurb(D){turb.clear();rotor.clear();const s=D/30,wm=new THREE.MeshStandardMaterial({color:0xf2f4f6,roughness:.35,metalness:.2});const th=26*s;
+ const tw=new THREE.Mesh(new THREE.CylinderGeometry(.5*s,1*s,th,16),wm);tw.position.y=th/2;tw.castShadow=true;turb.add(tw);const nc=new THREE.Mesh(new THREE.BoxGeometry(1.4*s,1.4*s,3.6*s),wm);nc.position.set(0,th+.4*s,-.4*s);nc.castShadow=true;turb.add(nc);
+ rotor.position.set(0,th+.4*s,1.6*s);turb.add(rotor);const hub=new THREE.Mesh(new THREE.SphereGeometry(.8*s,16,12),wm);hub.scale.z=1.4;rotor.add(hub);
+ for(let k=0;k<3;k++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.9*s,D/2,.18*s),wm);bl.geometry.translate(0,D/4,0);bl.rotation.z=k*Math.PI*2/3;bl.castShadow=true;rotor.add(bl)}}
+function placeTurb(i){const p=WSPOTS[i];turb.position.set(p.x,H(p.x,p.z)-.2,p.z);turb.rotation.y=-.35;if(stCam&&phase==='st'&&turb.visible){const y=H(p.x,p.z),sx=-Math.sign(p.x);stCam.pos.set(p.x+sx*26,Math.max(y,H(p.x+sx*26,p.z+50))+18,p.z+50);stCam.look.set(p.x,y+17,p.z)}}
+buildTurb(30);placeTurb(0);turb.visible=false;
+[[-21,-24],[24,28],[44,-6]].forEach(([x,z],i)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,.12,24),new THREE.MeshStandardMaterial({color:0xffd166,emissive:0x664400,emissiveIntensity:.4,transparent:true,opacity:.7}));m.position.set(x,H(x,z)+.08,z);m.visible=false;scene.add(m);WSPOTS[i].mk=m});
+
+// ---------- ficha y autoevaluación del Mundo 2 ----------
+FICHAS[2]={t:'Energías renovables',k:'Mundo 2 · Explicación breve',
+ diag:`<svg viewBox="0 0 520 140" style="width:100%;max-width:520px;display:block;margin:8px auto" aria-label="Agua, sol y viento"><g font-family="Rajdhani,sans-serif" font-size="15" fill="#e8eefc" text-anchor="middle">
+ <path d="M20 40h70v60H20z" fill="#2f6f8a"/><path d="M90 30l18 0 -6 74h-12z" fill="#bdb8ae"/><path d="M110 98q20 -4 40 6" stroke="#8fd0ff" stroke-width="4" fill="none"/><text x="85" y="128">Agua: salto (m·g·h)</text>
+ <circle cx="215" cy="38" r="16" fill="#ffd166"/><g stroke="#ffd166" stroke-width="3">${[0,1,2,3,4,5,6,7].map(k=>`<line x1="${215+Math.cos(k*.785)*21}" y1="${38+Math.sin(k*.785)*21}" x2="${215+Math.cos(k*.785)*28}" y2="${38+Math.sin(k*.785)*28}"/>`).join('')}</g><path d="M180 104l18-34h64l-18 34z" fill="#0e2a52" stroke="#5f86b8" stroke-width="2"/><text x="225" y="128">Sol: paneles al norte</text>
+ <path d="M385 104l4-58h4l4 58z" fill="#f2f4f6"/><g transform="translate(391 44)" fill="#f2f4f6"><path d="M0 0l-4-38h8z"/><path d="M0 0l-4-38h8z" transform="rotate(120)"/><path d="M0 0l-4-38h8z" transform="rotate(240)"/><circle r="5" fill="#cfd6dd"/></g><text x="391" y="128">Viento: potencia ∝ v³</text></g></svg>`,
+ ideas:['Son fuentes que <b>se renuevan solas</b>: el sol, el viento, el agua de los ríos, la biomasa y el calor de la Tierra.','<b>Hidroeléctrica:</b> el agua de un embalse cae desde una altura (el salto) y mueve turbinas. La energía potencial (<b>E = m · g · h</b>) se convierte en eléctrica. En el sur de Mendoza, sobre el río Atuel, están los diques de <b>Los Nihuiles</b>.','<b>Solar:</b> los paneles convierten la luz en electricidad, con un rendimiento de alrededor del 20 %. En el hemisferio sur conviene orientarlos <b>hacia el norte</b>. <b>P = irradiancia · área · rendimiento</b>.','<b>Eólica:</b> el viento mueve las aspas. La potencia crece con el <b>cubo de la velocidad</b>: con el doble de viento, 8 veces más potencia.','<b>Ventajas:</b> no se agotan y casi no emiten CO₂. <b>Desventajas:</b> dependen del clima y de la hora (de noche no hay sol, a veces no hay viento), por eso hay que guardar energía. Además, las represas inundan valles.'],
+ voz:'Energías renovables. Son las fuentes que se renuevan solas: el sol, el viento, el agua de los ríos, la biomasa y el calor de la Tierra. En una central hidroeléctrica, el agua de un embalse cae desde una altura, que se llama salto, y hace girar turbinas. La energía potencial del agua, que es masa por gravedad por altura, se convierte en energía eléctrica. Acá, en el sur de Mendoza, sobre el río Atuel, están los diques de Los Nihuiles. La energía solar usa paneles que convierten la luz en electricidad, con un rendimiento de alrededor del veinte por ciento. Como vivimos en el hemisferio sur, conviene orientarlos hacia el norte. La energía eólica aprovecha el viento. Su potencia crece con el cubo de la velocidad: si el viento sopla el doble de fuerte, la potencia se multiplica por ocho. Las renovables no se agotan y casi no emiten dióxido de carbono. Pero dependen del clima y de la hora: de noche no hay sol y a veces no hay viento. Por eso hay que guardar energía, por ejemplo en baterías o en los mismos embalses.'};
+AUTO[2]=()=>{const mc=shuf([
+  {t:'¿Cuál de estas fuentes es renovable?',o:['La energía solar','El gas natural','El carbón','El petróleo'],e:'El sol nos va a seguir llegando todos los días: no se agota a escala humana.'},
+  {t:'¿Cuál es la principal desventaja de la energía solar y la eólica?',o:['Dependen del clima y de la hora','Emiten mucho CO₂','Se agotan rápido','No funcionan en Argentina'],e:'De noche no hay sol y a veces no hay viento: por eso hay que almacenar energía o combinar fuentes.'},
+  {t:'En Mendoza, ¿hacia dónde conviene orientar los paneles solares?',o:['Hacia el norte','Hacia el sur','Hacia el este','Siempre acostados, mirando al cielo'],e:'En el hemisferio sur, el sol del mediodía está hacia el norte.'},
+  {t:'En una hidroeléctrica, ¿qué energía tiene el agua del embalse antes de caer?',o:['Energía potencial gravitatoria','Energía química','Energía nuclear','Energía eléctrica'],e:'El agua está en altura: tiene energía potencial (m · g · h), que al caer se transforma en cinética y después en eléctrica.'},
+  {t:'Si el viento sopla al doble de velocidad, la potencia de un molino…',o:['se multiplica por 8','se duplica','se multiplica por 4','no cambia'],e:'La potencia es proporcional a v³: 2³ = 8.'}]).slice(0,3);
+ const m=pick([500,1000,2000]),h=pick([20,40,50]),A=pick([1.5,1.6,2]),ef=pick([15,18,20]);
+ const calc=[{t:`¿Qué energía potencial tienen <b>${fmt(m,0)} kg</b> de agua que están a <b>${h} m</b> de altura? (g = 9,8 m/s²)`,u:'J',a:m*G*h,e:`E = m · g · h = ${fmt(m,0)} · 9,8 · ${h} = ${fmt(m*G*h,0)} J.`},
+  {t:`Un panel de <b>${fmt(A,1)} m²</b> recibe <b>1000 W/m²</b> de sol y tiene un rendimiento del <b>${ef} %</b>. ¿Qué potencia entrega?`,u:'W',a:1000*A*ef/100,e:`P = 1000 · ${fmt(A,1)} · ${fmt(ef/100,2)} = ${fmt(1000*A*ef/100,0)} W.`}];
+ return [...mc.map(q=>({...q,mc:true,ok:q.o[0],o:shuf(q.o)})),...calc]};
+function startWorld2(){hide();$('.lvl').textContent=lvlName(2);stCam=null;document.body.classList.remove('stm');phase='intro2';hero.position.set(0,H(0,-50),-50);hero.rotation.y=Math.PI;
+ radio(`Día 2. El gas se va a terminar algún día. Hoy vamos a buscar energía que no se acabe: el agua del Atuel, el sol y el viento de Malargüe.`,4500);setTimeout(()=>ficha(2,()=>autoeval(2,walk2)),4600)}
+function walk2(){phase='play';stCam=null;document.body.classList.remove('stm');goal={x:0,z:-55,f:startSt4};beacon.visible=true;radio('¡Aprobado! Caminá hasta el mirador del dique, al final de la calle (seguí la luz verde).',4200)}
+
+/* ---------- ESTACIÓN 4: EL DIQUE ---------- */
+const HS4=pick([30,40,50]),EF4=.85,P4=pick([2,2.5,3]),QN4=P4*1e6/(1000*G*HS4*EF4),QX4=Math.ceil(QN4)+1.5;
+const Q41={k:'Antes de abrir las compuertas',t:`El salto del dique es de <b>${HS4} m</b> y las turbinas tienen un rendimiento del <b>85 %</b>. ¿Qué potencia, en kW, da un caudal de <b>1 m³/s</b>? (1 m³ de agua = 1000 kg; P = ρ · g · Q · h · rendimiento)`,u:'kW',a:1000*G*HS4*EF4/1000,topic:'Potencia hidroeléctrica: P = ρ · g · Q · h · rendimiento',
+ h:'Cada segundo caen 1000 kg desde h metros: P = 1000 · 9,8 · 1 · h · 0,85, en W. Pasalo a kW (÷ 1000).',sol:[`P = 1000 · 9,8 · 1 · ${HS4} · 0,85`,`P = ${fmt(1000*G*HS4*EF4,0)} W = ${fmt(G*HS4*EF4,1)} kW`]};
+const Q42={k:'Cuando baja el embalse',t:`En una sequía, el embalse baja y el salto queda en <b>${HS4/2} m</b> (la mitad). Con el mismo caudal, ¿qué fracción de la potencia se obtiene? (Respondé en %)`,u:'%',a:50,topic:'La potencia hidroeléctrica es proporcional al salto',
+ h:'En P = ρ · g · Q · h · rendimiento, si h se reduce a la mitad y lo demás no cambia…',sol:['P es proporcional a h','Con la mitad del salto, la mitad de la potencia: 50 %','Por eso las sequías también son un problema para la electricidad.']};
+function startSt4(){phase='st';beacon.visible=false;goal=null;hjQ=0;goTo(9,-63,0,DZ,new THREE.Vector3(17,15,-50),new THREE.Vector3(0,-6,DZ+3),lvlName(2)+' · Estación 4 · El dique');
+ setTimeout(()=>{radio(`Este es el dique. El pueblo necesita ${fmt(P4,1)} MW. Pero ojo: si largás demasiada agua, el río aguas abajo se desborda. Como máximo, ${fmt(QX4,1)} m³/s.`,4800);setTimeout(()=>ask(Q41,st4Play),4000)},900)}
+function st4Play(){let fl=0,done=false,lastB=0;
+ act.style.display='block';act.innerHTML=`<div class="kick">Abrí las compuertas</div><div style="font-size:15px">Salto: <b>${HS4} m</b> · Rendimiento: <b>85 %</b> · Demanda: <b>${fmt(P4,1)} MW</b> · Máximo para el río: <b>${fmt(QX4,1)} m³/s</b>.</div><input type="range" id="hsl" min="0" max="20" step="0.5" value="3" aria-label="Caudal" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="font-size:15px">Caudal: <b id="hv">3</b> m³/s → <b id="hp">${fmt(3*1000*G*HS4*EF4/1e6,2)}</b> MW</div><button class="btn" id="go4" style="width:100%;margin-top:8px">Conectar al pueblo</button><div class="msg" id="am"></div>`;
+ const sl=$('#hsl');const upd=()=>{const q=+sl.value;$('#hv').textContent=fmt(q,1);$('#hp').textContent=fmt(q*1000*G*HS4*EF4/1e6,2);hjQ=q;if(performance.now()-lastB>150){noise(.25,'lowpass',500+q*60,.05+q*.01,0,.5);lastB=performance.now()}};sl.oninput=()=>{if(!done)upd()};upd();
+ $('#go4').onclick=()=>{if(done)return;const q=+sl.value,pw=q*1000*G*HS4*EF4/1e6;
+  if(q>QX4){fl++;SFX.bad();noise(1,'lowpass',400,.4);$('#am').innerHTML=`<b style="color:var(--bad)">¡El río se desborda!</b> ${fmt(q,1)} m³/s es más de lo que aguanta el cauce (${fmt(QX4,1)} m³/s).`;return}
+  if(pw<P4-1e-6){fl++;SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">No alcanza.</b> ${fmt(q,1)} m³/s dan ${fmt(pw,2)} MW y hacen falta ${fmt(P4,1)} MW.`;return}
+  done=true;SFX.hum();SFX.ok();actScore(fl);if(fl>=2)errs.push('Calcular el caudal con P = ρ · g · Q · h · rendimiento');hydroHouse.userData.win.material=winOn;
+  $('#am').innerHTML=`<b style="color:var(--ok)">¡Funciona!</b> ${fmt(q,1)} m³/s → ${fmt(pw,2)} MW, sin quemar nada ni largar humo.`;
+  setTimeout(()=>{radio(`¡Energía limpia! El agua que cae del embalse vuelve al río y sigue su camino. Lo único que gastamos fue altura.`,4200);setTimeout(()=>{act.style.display='none';ask(Q42,()=>{hjQ=0;stationDone('El dique','La energía potencial del agua (m · g · h) se transforma en electricidad.',startSt5)})},3400)},800)}}
+
+/* ---------- ESTACIÓN 5: EL PARQUE SOLAR ---------- */
+const PA5=pick([1.6,2]),EF5=pick([.18,.2]),PP5=1000*PA5*EF5,DEM5=pick([8,10,12]),NM5=Math.ceil(DEM5*1000/PP5),NB5=NM5+4,ORI=[{n:'Al norte',f:1,r:0},{n:'Al este',f:.75,r:-Math.PI/2},{n:'Al sur',f:.45,r:Math.PI}];
+const Q51={k:'Antes de instalar',t:`Cada panel mide <b>${fmt(PA5,1)} m²</b> y tiene un rendimiento del <b>${fmt(EF5*100,0)} %</b>. Al mediodía llegan <b>1000 W/m²</b>. ¿Qué potencia da un panel?`,u:'W',a:PP5,topic:'Potencia de un panel: irradiancia · área · rendimiento',
+ h:'Multiplicá la irradiancia por el área y por el rendimiento (en decimal).',sol:[`P = 1000 · ${fmt(PA5,1)} · ${fmt(EF5,2)}`,`P = ${fmt(PP5,0)} W por panel`]};
+const Q52={k:'¿Y de noche?',t:`De noche los paneles no dan nada. El centro de salud necesita <b>2 kW</b> durante <b>12 horas</b>. ¿Cuántos kWh tiene que tener guardados la batería?`,u:'kWh',a:24,topic:'Almacenamiento: E = P · t',
+ h:'E = P · t, con P en kW y t en horas.',sol:['E = 2 kW · 12 h','E = 24 kWh','Por eso las renovables necesitan almacenamiento: baterías, embalses, etc.']};
+function startSt5(){phase='st';panels.forEach(p=>p.visible=false);solar.rotation.y=0;goTo(SPX+5,SPZ+14,SPX,SPZ,new THREE.Vector3(SPX+14,SPY+9,SPZ+22),new THREE.Vector3(SPX,SPY+.5,SPZ+3),lvlName(2)+' · Estación 5 · El parque solar');
+ setTimeout(()=>{radio(`La escuela del pueblo quiere su propio parque solar. Al mediodía necesita ${DEM5} kW. La cooperativa puede comprar como máximo ${NB5} paneles.`,4600);setTimeout(()=>ask(Q51,st5Play),3800)},900)}
+let sunAnim=null;
+function st5Play(){let fl=0,done=false,busy=false,ori=0,n=Math.max(4,NM5-8);
+ const draw=()=>{panels.forEach((p,i)=>p.visible=i<n);solar.rotation.y=ORI[ori].r};
+ act.style.display='block';act.innerHTML=`<div class="kick">Armá el parque solar</div><div style="font-size:15px">Cada panel: <b>${fmt(PP5,0)} W</b> mirando al norte. Demanda al mediodía: <b>${DEM5} kW</b>. Máximo <b>${NB5}</b> paneles.</div>
+  <div class="opts">${ORI.map((o,i)=>`<button class="o2${i===0?' on':''}" data-i="${i}"><b>${o.n}</b><small>orientación</small></button>`).join('')}</div>
+  <input type="range" id="nsl5" min="1" max="50" step="1" value="${n}" aria-label="Cantidad de paneles" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="font-size:15px">Paneles: <b id="nv5">${n}</b></div>
+  <canvas id="ch5" width="600" height="180" style="width:100%;height:auto;margin-top:6px;border-radius:8px;background:#0b1630"></canvas><button class="btn" id="go5" style="width:100%;margin-top:8px">Simular un día</button><div class="msg" id="am"></div>`;
+ act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();ori=+b.dataset.i;act.querySelectorAll('.o2').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ $('#nsl5').oninput=()=>{if(busy||done)return;n=+$('#nsl5').value;$('#nv5').textContent=n;draw();tone(300+n*10,.05,'sine',.04)};draw();
+ const cx=$('#ch5').getContext('2d');const chart=(hrs,cloud)=>{cx.clearRect(0,0,600,180);cx.strokeStyle='#2c4377';cx.lineWidth=1;for(let h=6;h<=20;h+=2){const x=20+(h-6)/14*560;cx.beginPath();cx.moveTo(x,10);cx.lineTo(x,160);cx.stroke();cx.fillStyle='#8aa0c8';cx.font='14px sans-serif';cx.fillText(h+' h',x-12,176)}
+  const mx=Math.max(DEM5*1.4,50*PP5/1000*.3),Y=v=>160-v/mx*140;cx.strokeStyle='#ffd166';cx.setLineDash([6,5]);cx.beginPath();cx.moveTo(20,Y(DEM5));cx.lineTo(580,Y(DEM5));cx.stroke();cx.setLineDash([]);cx.fillStyle='#ffd166';cx.fillText('demanda',24,Y(DEM5)-6);
+  cx.strokeStyle='#3ddc97';cx.lineWidth=3;cx.beginPath();hrs.forEach(([h,v],i)=>{const x=20+(h-6)/14*560;i?cx.lineTo(x,Y(v)):cx.moveTo(x,Y(v))});cx.stroke()};chart([]);
+ $('#go5').onclick=()=>{if(busy||done)return;if(n>NB5){fl++;SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">No hay presupuesto.</b> La cooperativa paga como máximo ${NB5} paneles.`;return}busy=true;
+  const pk=n*PP5*ORI[ori].f/1000;let t0=performance.now();const hrs=[];const sd0=sunDir.clone();
+  const f=now=>{const q=Math.min(1,(now-t0)/5200),h=6+q*14,el=Math.max(0,Math.sin((h-6)/14*Math.PI));const cloud=h>14&&h<15.5?.35:1;const pw=pk*el*cloud;hrs.push([h,pw]);chart(hrs);
+   sunDir.set(-Math.cos((h-6)/14*Math.PI)*.9,.08+el*.75,-.6).normalize();skyMat.uniforms.sd.value.copy(sunDir);sun.intensity=.3+1.6*el*cloud;
+   $('#am').innerHTML=`<b>${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor(h%1*60)).padStart(2,'0')} h</b> · Paneles: <b>${fmt(pw,1)} kW</b>${cloud<1?' · ☁️ ¡una nube!':''}`;
+   if(q<1)return requestAnimationFrame(f);sunDir.copy(sd0);skyMat.uniforms.sd.value.copy(sd0);sun.intensity=1.9;busy=false;
+   if(pk<DEM5-1e-6){fl++;SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">No alcanza.</b> Al mediodía tus ${n} paneles ${ORI[ori].n.toLowerCase()} dan ${fmt(pk,1)} kW y la escuela necesita ${DEM5} kW.${ori?' Ojo con la orientación.':''}`;return}
+   done=true;SFX.ok();actScore(fl);if(fl>=2)errs.push('Calcular cuántos paneles hacen falta y orientarlos al norte');school.userData.win.forEach(w=>w.material=winOn);
+   $('#am').innerHTML=`<b style="color:var(--ok)">¡La escuela tiene luz!</b> Al mediodía: ${fmt(pk,1)} kW. Pero mirá el gráfico: a la mañana temprano, con la nube y de noche no alcanza.`;
+   setTimeout(()=>{radio('¡Bien! ¿Viste el gráfico? El sol no está siempre. Para la noche hace falta guardar energía.',4200);setTimeout(()=>{act.style.display='none';ask(Q52,()=>stationDone('El parque solar','Los paneles dependen de la hora y del clima: hace falta almacenar energía.',startSt6))},3400)},800)};requestAnimationFrame(f)}}
+
+/* ---------- ESTACIÓN 6: EL MOLINO DE VIENTO ---------- */
+const DEM6=pick([60,80]),DS6=[20,30,40];const PW6=(D,v)=>.24*Math.PI*(D/2)**2*v**3/1000;
+const Q61={k:'Antes de elegir el lugar',t:`Si el viento pasa de <b>4 m/s</b> a <b>8 m/s</b>, ¿cuántas veces aumenta la potencia del molino?`,u:'veces',a:8,topic:'La potencia eólica es proporcional a v³',
+ h:'La potencia es proporcional al cubo de la velocidad. ¿Cuántas veces aumentó la velocidad? Elevá ese número al cubo.',sol:['La velocidad se duplicó: 8 ÷ 4 = 2','La potencia se multiplica por 2³ = 8']};
+const Q62={k:'Calculá la potencia',t:`Con aspas de <b>30 m de diámetro</b> y viento de <b>8 m/s</b>, ¿qué potencia da el molino en kW? Usá <b>P = 0,24 · A · v³</b> (en W), con A = π · r².`,u:'kW',a:PW6(30,8),topic:'Potencia eólica: P = 0,24 · A · v³',
+ h:'Primero el área barrida por las aspas: r = 15 m, A = π · 15². Después P = 0,24 · A · 8³, y pasá a kW.',sol:[`A = π · 15² = ${fmt(Math.PI*225,1)} m²`,`P = 0,24 · ${fmt(Math.PI*225,1)} · 512 = ${fmt(PW6(30,8)*1000,0)} W`,`P ≈ ${fmt(PW6(30,8),1)} kW`]};
+function startSt6(){phase='st';turb.visible=true;WSPOTS.forEach(w=>w.mk.visible=true);goTo(-14,-20,-21,-24,new THREE.Vector3(5,Math.max(H(-21,-24),H(5,26))+18,26),new THREE.Vector3(-21,H(-21,-24)+17,-24),lvlName(2)+' · Estación 6 · El molino de viento');
+ setTimeout(()=>{radio(`Último proyecto: un molino de viento para el bombeo de agua del pueblo, que necesita ${DEM6} kW. Hay tres lugares posibles, con vientos muy distintos.`,4600);setTimeout(()=>ask(Q61,st6Play),3800)},900)}
+function st6Play(){let fl=0,busy=false,done=false,si=0,D=30;const tried=new Set();placeTurb(si);buildTurb(D);
+ const ui=()=>{act.innerHTML=`<div class="kick">Ubicá el molino</div><div style="font-size:15px">El bombeo necesita <b>${DEM6} kW</b>. Potencia: <b>P = 0,24 · A · v³</b>.</div>
+  <div class="opts">${WSPOTS.map((w,i)=>`<button class="o2 s6${i===si?' on':''}" data-i="${i}"><b>${w.n}</b><small>viento ${w.v} m/s</small></button>`).join('')}</div>
+  <div class="opts">${DS6.map(d=>`<button class="o2 d6${d===D?' on':''}" data-d="${d}"><b>${d} m</b><small>diámetro</small></button>`).join('')}</div>
+  <button class="btn" id="go6" style="width:100%;margin-top:6px">Poner en marcha</button><div class="msg" id="am"></div>`;
+  act.querySelectorAll('.s6').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();si=+b.dataset.i;placeTurb(si);ui()});
+  act.querySelectorAll('.d6').forEach(b=>b.onclick=()=>{if(busy||done)return;SFX.click();D=+b.dataset.d;buildTurb(D);placeTurb(si);ui()});
+  $('#go6').onclick=()=>{if(busy||done)return;busy=true;const v=WSPOTS[si].v,pw=PW6(D,v);turbSp=v*.35;noise(1.5,'bandpass',300,.15,0,1);
+   setTimeout(()=>{busy=false;if(pw<DEM6){const k=si+'-'+D;if(!tried.has(k)){tried.add(k);fl++}SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">No alcanza.</b> En ${WSPOTS[si].n.toLowerCase()} (${v} m/s) con ${D} m da ${fmt(pw,1)} kW y hacen falta ${DEM6} kW.`;return}
+    done=true;SFX.ok();actScore(fl);if(fl>=3)errs.push('Relacionar la potencia eólica con v³ y el área de las aspas');
+    $('#am').innerHTML=`<b style="color:var(--ok)">¡Gira y alcanza!</b> ${WSPOTS[si].n}: ${v} m/s, ${D} m → ${fmt(pw,1)} kW.`;
+    setTimeout(()=>{radio('¡Excelente! Un poco más de viento cambia muchísimo: por eso los molinos se ponen en lugares altos y despejados.',4200);setTimeout(()=>{act.style.display='none';ask(Q62,()=>{WSPOTS.forEach(w=>w.mk.visible=false);stationDone('El molino de viento','La potencia eólica crece con el cubo de la velocidad del viento.',endWorld2)})},3400)},800)},1800)}};
+ act.style.display='block';ui()}
+function endWorld2(){phase='end';SFX.win();show(`<div class="kick">Mundo 2 completo</div><h2 style="font-size:30px;margin:6px 0">¡Energía que no se acaba!</h2><p>Agua, sol y viento. Llevás <b>${pts} puntos</b>.</p><p style="color:var(--mute)">Los mundos 3 (radiaciones) y 4 (nuclear) y "La matriz del valle" están en construcción.</p><div class="row"><button class="btn" id="fr">Ver mi informe</button></div>`);$('#fr').onclick=finalRep}
+function turbTick(dt){if(turb.visible)rotor.rotation.z+=dt*(turbSp||.4)}
 
 
 /* ---------- INFORME FINAL ---------- */
@@ -608,7 +741,7 @@ function finalRep(){const tot=stRes.reduce((a,r)=>a+r.n,0);SFX.win();
  show(`<div class="kick">Informe de autoevaluación</div><h1 style="font-size:34px;margin:6px 0">¡Bien hecho, ${esc(nick)}!</h1><p style="font-family:Rajdhani;font-size:26px;margin:0">${pts} / ${maxPts} pts · ${tot}/${stRes.length*3} ★</p>
  ${stRes.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #2c4377;padding:10px 0;margin-top:6px"><span><b>${r.name}</b><br><small style="color:var(--mute)">${r.p} / ${r.m} pts</small></span><span style="color:var(--gold);font-size:22px;white-space:nowrap">${'★'.repeat(r.n)}<span style="color:#2c4377">${'★'.repeat(3-r.n)}</span></span></div>`).join('')}
  ${compras?`<p style="color:var(--gold)">⏱ Compraste tiempo ${compras} ${compras===1?'vez':'veces'} (−${ptsGastados} pts).</p>`:''}<h3 style="font-size:20px;margin-top:14px">Qué repasar</h3>${errs.length?`<ul>${errs.map(e=>'<li>'+e+'</li>').join('')}</ul>`:'<p>Nada: resolviste todo. ¡Excelente!</p>'}
- <p>💡 Lamparitas: <b>${nCrys}/8</b> · 📷 Fotos del guanaco: <b>${nFotos}</b> · 🔥 Mejor racha: <b>${bestR}</b></p><p style="color:var(--mute)">No renovables: se agotan y liberan CO₂. Una central térmica pierde gran parte de la energía como calor (rendimiento). La energía eléctrica se mide en kWh: <b>E = P · t</b>.</p>
+ <p>💡 Lamparitas: <b>${nCrys}/8</b> · 📷 Fotos del guanaco: <b>${nFotos}</b> · 🔥 Mejor racha: <b>${bestR}</b></p><p style="color:var(--mute)">No renovables: se agotan y liberan CO₂; una central térmica pierde gran parte de la energía como calor. La energía eléctrica se mide en kWh: <b>E = P · t</b>. Renovables: no se agotan, pero dependen del clima y de la hora. Hidroeléctrica: <b>P = ρ · g · Q · h · rendimiento</b>. Solar: <b>P = irradiancia · área · rendimiento</b>. Eólica: la potencia crece con <b>v³</b>.</p>
  <div class="row"><button class="btn" id="ag">Jugar de nuevo (datos nuevos)</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ Montaña</a><a class="btn ghost" href="bosque.html" style="text-decoration:none;display:inline-flex;align-items:center">🌲 Bosque</a></div>`);
  $('#ag').onclick=()=>location.reload()}
 
@@ -666,13 +799,13 @@ function tick(now){const rdt=(now-lastT)/1000,dt=Math.min(.05,rdt);lastT=now;if(
  for(let i=0;i<KN;i++){const v=kv[i];if(v[3]>0){v[3]-=dt;v[1]-=6*dt;kp[i*3]+=v[0]*dt;kp[i*3+1]+=v[1]*dt;kp[i*3+2]+=v[2]*dt;if(v[3]<=0)kp[i*3+1]=-50}}kg.attributes.position.needsUpdate=true;
  if(model){mixer.update(dt);if(mv>2.95)anim3('Run',mv/4.2);else if(mv>.1)anim3('Walk',Math.max(.6,mv/1.75));else anim3('Idle');const ry=hero.rotation.y,bx=-Math.sin(ry),bz=-Math.cos(ry);if(spine&&mPack){spine.getWorldPosition(_v);mPack.position.set(_v.x+bx*.3,_v.y-.1,_v.z+bz*.3);mPack.rotation.y=ry}}
  const lit=Math.round(townLight*100),sb=$('#stb');sb.style.width=lit+'%';sb.style.background=lit>66?'var(--ok)':lit>0?'var(--gold)':'var(--bad)';$('#stt').textContent=lit?lit+' %':'sin luz';$('#stt').style.color=lit>66?'var(--ok)':lit>0?'var(--gold)':'var(--bad)';
- guaTick(dt,t);jacks.forEach((j,i)=>{const a=Math.sin(t*1.3+i*1.7)*.28;j.beam.rotation.z=a;j.cw.rotation.z=-a*1.5});if(flyW)flyW.rotation.x+=dt*flySp*(phase==='st'||townLight>.5?1:0);
+ guaTick(dt,t);hydroTick(t);turbTick(dt);jacks.forEach((j,i)=>{const a=Math.sin(t*1.3+i*1.7)*.28;j.beam.rotation.z=a;j.cw.rotation.z=-a*1.5});if(flyW)flyW.rotation.x+=dt*flySp*(phase==='st'||townLight>.5?1:0);
  smoke.forEach(k=>{k.life+=dt*.1;if(k.life>1)k.life-=1;const L=k.life;k.sp.material.opacity=Math.sin(L*Math.PI)*.5*smokeAmt;k.sp.material.map=DT;const sc=1.2+L*5*(.5+smokeAmt);k.sp.scale.set(sc,sc,1);k.sp.position.set(chimTop.x+L*4,chimTop.y+L*9,chimTop.z+L*1.5)});
  if(genOn)gen3.position.y=H(gen3.position.x,gen3.position.z)+Math.sin(t*40)*.01;
- const hp=hero.position;let tgt;if(phase==='intro'||phase==='ficha'||phase==='auto'){const a=t*.035;tgt=new THREE.Vector3(Math.sin(a)*30,9,-8+Math.cos(a)*34);look.lerp(new THREE.Vector3(0,3,-10),.05)}
+ const hp=hero.position;let tgt;if(phase==='intro'||phase==='intro2'||phase==='ficha'||phase==='auto'){const a=t*.035;tgt=new THREE.Vector3(Math.sin(a)*30,9,-8+Math.cos(a)*34);look.lerp(new THREE.Vector3(0,3,-10),.05)}
  else if(stCam){tgt=stCam.pos;look.lerp(stCam.look,Math.min(1,dt*5))}
  else{const dist=8.5;tgt=new THREE.Vector3(hp.x+Math.sin(yaw)*dist*Math.cos(pitch),hp.y+1.6+dist*Math.sin(pitch),hp.z+Math.cos(yaw)*dist*Math.cos(pitch));look.lerp(new THREE.Vector3(hp.x,hp.y+1.5,hp.z),phase==='cine'?.04:Math.min(1,dt*8));if(phase==='cine'){cineT+=dt;if(cineT>3.5)phase='wait'}}
- camPos.lerp(tgt,stCam?Math.min(1,dt*4):(phase==='intro'||phase==='ficha'||phase==='auto')?.02:phase==='cine'?.035:Math.min(1,dt*6));cam.position.copy(camPos);cam.lookAt(look);
+ camPos.lerp(tgt,stCam?Math.min(1,dt*4):(phase==='intro'||phase==='intro2'||phase==='ficha'||phase==='auto')?.02:phase==='cine'?.035:Math.min(1,dt*6));cam.position.copy(camPos);cam.lookAt(look);
  if(Math.hypot(hp.x-shC.x,hp.z-shC.z)>8)shC.set(Math.round(hp.x),0,Math.round(hp.z));sun.position.set(shC.x-25,50,shC.z-60);sun.target.position.copy(shC);
  const lp=lfg.attributes.position.array;for(let i=0;i<LN;i++){lp[i*3+1]-=lfv[i]*dt*.15;lp[i*3]+=dt*.9+Math.sin(t+i)*dt*.3;if(lp[i*3+1]<-.5){lp[i*3+1]=10;lp[i*3]=(Math.random()-.5)*60;lp[i*3+2]=(Math.random()-.5)*60}if(lp[i*3]>30)lp[i*3]-=60}lfg.attributes.position.needsUpdate=true;leaves.position.set(hp.x,H(hp.x,hp.z),hp.z);
  if(comp){R.shadowMap.needsUpdate=true;comp.render()}else R.render(scene,cam);requestAnimationFrame(tick)}

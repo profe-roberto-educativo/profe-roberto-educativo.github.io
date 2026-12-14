@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Expedición física 3D: Misión Energía</title>
+<meta name="claude:search" content="Juego educativo de física en 3D para el celular: Misión Energía. Un pueblo del sur de Mendoza sin luz; cada tema con explicación breve leída en voz alta, autoevaluación de 5 preguntas (aprobar 3) y estaciones de juego sobre energías no renovables y renovables, radiaciones ionizantes y no ionizantes y energía nuclear.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de aventura de supervivencia, tenso y épico, para adolescentes
+   IDEA: la tableta de campo de una expedición andina sobre un mundo 3D en vivo
+   PICTURE: el lago helado en 3D a pantalla completa, con el explorador en tercera persona
+   COLOUR and TYPE: noche andina #0f1b33 en paneles, naranja expedición #ff6b1a, celeste radio #4cc3ff; Rajdhani + Nunito
+   LAYOUT: lienzo 3D completo; HUD arriba, equipo debajo, radio y joystick abajo */
+:root{color-scheme:dark;--ink:#eef4fb;--mute:#a9bcdc;--acc:#ff6b1a;--sky:#4cc3ff;--ok:#3ddc97;--bad:#ff5d6c;--gold:#ffd166;--pan:rgba(13,24,45,.82)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f1b33;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
+h1,h2,h3,.hd{font-family:Rajdhani,Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5px;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--acc);color:#1a0d02;border:0;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:800;font-family:Rajdhani;font-size:19px;text-transform:uppercase;box-shadow:0 4px 0 #b84509}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b84509}.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid #3b5590}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#gear{display:none!important}</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;pointer-events:none;z-index:3}.hud>*{pointer-events:auto}
+.pan{background:var(--pan);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #2f4b78;border-radius:12px}
+#tl{left:12px;top:12px;max-width:50%}
+#tl h1{font-size:clamp(20px,5vw,30px);text-shadow:0 2px 8px #0008}#tl h1 span{color:var(--acc);display:block}
+.lvl{display:inline-block;margin-top:6px;padding:4px 10px;font-family:Rajdhani;font-weight:700;text-transform:uppercase;color:#9fdcff;font-size:15px}
+#tr{right:12px;top:12px;width:min(46%,240px);padding:8px 10px}#tr .lab{font-size:13px}
+.lab{font-family:Rajdhani;font-weight:700;text-transform:uppercase;font-size:14px;letter-spacing:.4px}
+.bar{height:10px;border-radius:9px;background:#0b1428;overflow:hidden;margin:5px 0 6px;border:1px solid #2f4b78}.bar i{display:block;height:100%;width:100%;transition:width .15s,background .3s}
+#gear{left:12px;right:12px;top:auto;display:flex;gap:8px;justify-content:center}
+.g{flex:1;max-width:150px;display:flex;align-items:center;gap:6px;padding:6px 8px;min-height:52px;border-radius:12px;background:var(--pan);border:2px solid #2f4b78;text-align:left}
+.g svg{width:34px;height:34px;flex:none}.g b{font-family:Rajdhani;text-transform:uppercase;font-size:15px;display:block;line-height:1}.g small{color:var(--mute);font-size:12px;white-space:nowrap}
+.g.on{border-color:var(--acc);background:rgba(60,30,10,.85)}.g:disabled{opacity:.5}
+#radio{left:12px;right:12px;bottom:150px;display:none;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px;border-color:var(--sky);max-width:560px;margin:0 auto}
+#radio svg{width:52px;height:52px;border-radius:8px;border:2px solid var(--sky)}#radio .hd{color:#9fdcff;font-size:15px}#radio p{margin:2px 0 0;font-size:15px}
+#joy{left:22px;bottom:22px;width:116px;height:116px;border-radius:50%;background:rgba(13,24,45,.45);border:2px solid rgba(159,220,255,.5);touch-action:none}
+#knob{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:rgba(255,107,26,.9);box-shadow:0 0 18px rgba(255,107,26,.6)}
+#br{right:16px;bottom:28px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.ib{width:52px;height:52px;border-radius:14px;background:var(--pan);border:1px solid #2f4b78;font-size:20px}
+#pts{font-family:Rajdhani;font-weight:700;font-size:18px;padding:6px 12px}
+.ov{position:fixed;inset:0;z-index:6;display:none;place-items:center;padding:16px;background:rgba(5,10,22,.55)}
+.card{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:rgba(17,30,56,.96);border:1px solid #2f4b78;border-radius:16px;padding:20px}
+.card::before,.card::after{content:"";position:absolute;width:48px;height:20px;border:3px solid var(--acc);pointer-events:none}.card::before{left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:16px 0 0 0}.card::after{right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 16px 0}
+.kick{color:var(--gold);font-family:Rajdhani;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+input{font:inherit;font-size:18px;background:#0b1428;color:var(--ink);border:2px solid #3b5590;border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.qrow .btn{grid-column:1/-1}.unit{font-weight:800;font-size:18px;white-space:nowrap}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px}.fb.good{background:rgba(61,220,151,.14);border:1px solid var(--ok)}.fb.warn{background:rgba(255,209,102,.1);border:1px solid var(--gold)}.fb.bad{background:rgba(255,93,108,.12);border:1px solid var(--bad)}
+.sol{margin:8px 0 0;padding-left:20px}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stars{font-size:40px;letter-spacing:6px;color:var(--gold)}.stars .off{color:#2c4377}
+#fade{position:fixed;inset:0;background:#06101f;opacity:0;pointer-events:none;z-index:5;transition:opacity .6s}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 120px 30px rgba(255,60,60,0);transition:box-shadow .3s}
+#act{left:12px;right:12px;bottom:14px;display:none;padding:14px;max-width:560px;margin:0 auto}
+#act .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.o2{background:rgba(11,20,40,.9);border:2px solid #2f4b78;border-radius:12px;padding:8px;min-height:52px;text-align:left}.o2 b{font-family:Rajdhani;text-transform:uppercase;display:block;font-size:15px;line-height:1.1}.o2 small{color:var(--mute);font-size:12px}.o2.on{border-color:var(--acc);background:rgba(60,30,10,.9)}
+#act .msg{margin-top:8px;font-size:15px}body.stm #radio{top:134px;bottom:auto}body.stm #br{top:12px;bottom:auto;flex-direction:row}body.stm #tl h1{display:none}body.stm #tl{top:64px;max-width:70%}body.stm #joy,body.stm #gear,body.stm #tr{display:none!important}
+#visor{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;background:radial-gradient(ellipse 80% 62% at 50% 42%,transparent 58%,rgba(2,12,22,.9) 100%)}
+#gauge{right:12px;top:168px;display:none;padding:8px 12px;width:min(52%,230px)}#gauge .big{font-family:Rajdhani;font-weight:700;font-size:26px;line-height:1}
+body.uw #radio{top:auto;bottom:232px}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:8;font-family:Rajdhani;font-weight:700;font-size:30px;color:var(--gold);text-shadow:0 2px 10px #000a;pointer-events:none;opacity:0;transition:opacity .3s,transform .6s}
+#toast.on{opacity:1;transform:translate(-50%,-90%)}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:#0f1b33;font-family:Rajdhani;font-size:22px;text-transform:uppercase}
+@media (min-width:900px){#radio{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:30px}#gear{left:auto;right:12px;flex-direction:column;width:200px;top:150px!important}.g{max-width:none}}
+</style>
+<div id="load">Cargando la expedición…</div>
+<canvas id="c" aria-label="Escena 3D del pueblo de Villa Payén"></canvas>
+<div id="visor"><svg id="cracks" viewBox="0 0 400 800" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;display:none"><g stroke="rgba(235,245,255,.85)" stroke-width="2" fill="none"><path d="M210 330 l-40 -70 -10 -60 M210 330 l60 -40 50 -10 M210 330 l20 80 -15 70 M210 330 l-70 30 -60 -5 M170 260 l-30 10 M270 290 l10 -35"/><path d="M215 335 l-38 -68 M215 335 l55 -38" stroke="rgba(0,20,40,.5)"/></g></svg></div><div class="hud pan" id="gauge"></div><div id="flash"></div><div id="fade"></div><div id="toast"></div>
+<div class="hud" id="tl"><h1>Expedición física<span>Misión Energía</span></h1><div class="lvl pan">Mundo 1 · No renovables</div></div>
+<div class="hud pan" id="tr"><div class="lab">Luz en el pueblo: <span id="stt" style="color:var(--ok)">estable</span></div><div class="bar"><i id="stb" style="background:var(--ok)"></i></div><div class="lab" style="color:var(--mute)">Villa Payén · Malargüe</div></div>
+<div class="hud" id="gear" style="top:172px"></div>
+<div class="hud pan" id="radio"></div>
+<div class="hud pan" id="act"></div>
+<div class="hud" id="joy" aria-label="Joystick para caminar"><div id="knob"></div></div>
+<div class="hud" id="br"><span class="pan" id="pts">0 pts</span><span class="pan" id="crp" style="font-family:Rajdhani;font-weight:700;font-size:18px;padding:6px 10px">💡 0/8</span><button class="ib" id="book" aria-label="Bitácora de fórmulas">📒</button><button class="ib" id="mute" aria-label="Sonido">🔊</button></div>
+<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+<div class="ov" id="bkov" style="z-index:7"><div class="card" id="bkc"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+<script>
+{
+const $=s=>document.querySelector(s),G=9.8;
+const fmt=(n,d=2)=>Number(n).toLocaleString('es-AR',{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+if(!window.THREE){$('#load').textContent='No se pudo cargar el motor 3D. Revisá la conexión.';throw 0}
+let nick='';try{nick=localStorage.getItem('bp3d-nick')||''}catch(e){}
+
+/* ---------- DATOS GENERALES ---------- */
+const GEAR=[{n:'Botas',a:500,sp:3.6}];
+let gear=0,pts=0,maxPts=0,fails=0,errs=[],phase='intro',stab=100,sinkD=0;const MUDY=0;function mudPrint(){}
+const ENERGY_STN=['La reserva de gas','La central térmica','La cuenta de la luz','El dique','El parque solar','El molino de viento','El espectro','El blindaje','Tiempo, distancia y blindaje','El reactor','Los residuos','Uranio contra carbón'];
+const AUTO_STN=['Autoevaluación · No renovables','Autoevaluación · Renovables','Autoevaluación · Radiaciones','Autoevaluación · Nuclear'];
+
+/* ---------- SONIDO ---------- */
+let AC=null,muted=false,NB=null,amb=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.15,type='sine',v=.2,w=0,sl=0){const a=ac();if(!a||muted)return;const t=a.currentTime+w,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function nb(a){if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
+function noise(d=.2,ft='lowpass',fq=800,v=.3,w=0,q=1,fq2=0){const a=ac();if(!a||muted)return;const t=a.currentTime+w,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nb(a);f.type=ft;f.frequency.setValueAtTime(fq,t);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,t+d);f.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d+.05)}
+const SFX={
+ ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.16,i*.08))},
+ bad(){tone(200,.25,'sawtooth',.08,0,120)},click(){tone(880,.05,'square',.035)},
+ step(){noise(.09,'bandpass',1500+Math.random()*700,.16,0,.9,700)},
+ win(){[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.11))},
+ radio(){noise(.12,'bandpass',2000,.12,0,3);tone(1200,.06,'square',.03,.12)},
+ hiss(d=1.2){noise(d,'bandpass',2800,.16,0,2,1100);tone(70,d,'sawtooth',.05,0,120)},strain(){tone(85,.9,'sawtooth',.1,0,65);noise(.9,'lowpass',300,.25)},
+ hum(){tone(100,.6,'sawtooth',.05,0,100);tone(150,.6,'sine',.04)},
+ spark(){noise(.15,'highpass',4000,.5);tone(1500,.08,'square',.04,0,300)},
+ truck(){tone(70,1.2,'sawtooth',.07,0,110);noise(1.2,'lowpass',400,.2)},
+ lightOn(){tone(1400,.05,'square',.04);tone(2100,.12,'sine',.05,.05)},
+ bird(){const b=2300+Math.random()*700;tone(b,.08,'sine',.03,0,b*.7);tone(b*.9,.1,'sine',.03,.12,b*.6)}
+};
+function startAmb(){const a=ac();if(!a||amb||muted)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+ s.buffer=nb(a);s.loop=true;f.type='bandpass';f.frequency.value=500;f.Q.value=.6;g.gain.value=.06;l.frequency.value=.07;lg.gain.value=300;l.connect(lg).connect(f.frequency);
+ s.connect(f).connect(g).connect(a.destination);s.start();l.start();const iv=setInterval(()=>{if(Math.random()<.3)SFX.bird()},3200);amb={s,l,iv}}
+function stopAmb(){if(amb){try{amb.s.stop();amb.l.stop()}catch(e){}clearInterval(amb.iv);amb=null}}
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊';if(muted){stopAmb();try{speechSynthesis.cancel()}catch(e){}}else startAmb()};
+
+/* ---------- MUNDO 3D: estepa del sur de Mendoza ---------- */
+const cv=$('#c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const mob=Math.min(innerWidth,innerHeight)<700;
+R.setPixelRatio(Math.min(devicePixelRatio,mob?1.6:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;R.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,1200);
+scene.fog=new THREE.Fog(0xd8dde0,90,520);R.toneMappingExposure=.92;
+const sunDir=new THREE.Vector3(-.35,.42,-1).normalize();
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color(0x2e6fb8)},mid:{value:new THREE.Color(0x8dbbe6)},hor:{value:new THREE.Color(0xe9e2cf)},sd:{value:sunDir}},
+ vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top,mid,hor,sd;varying vec3 vP;void main(){float h=vP.y;vec3 c=mix(hor,mid,smoothstep(-.02,.2,h));c=mix(c,top,smoothstep(.2,.65,h));float s=max(dot(vP,normalize(sd)),0.);c+=vec3(1.,.8,.55)*pow(s,6.)*.28;c=pow(c,vec3(2.2));c+=vec3(1.,.9,.7)*(pow(s,900.)*8.+pow(s,60.)*.9);gl_FragColor=linearToOutputTexel(vec4(c,1.));}'});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,16),skyMat);scene.add(sky);
+{const es=new THREE.Scene();es.add(new THREE.Mesh(sky.geometry,skyMat));const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(es,.04).texture}
+const sun=new THREE.DirectionalLight(0xfff0d6,1.9);sun.castShadow=true;sun.shadow.mapSize.set(mob?1024:2048,mob?1024:2048);
+Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:220});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight(0xcfe0f2,0x8a7250,.6));
+const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function snowNormal(){const N=256,h=new Float32Array(N*N);for(let i=0;i<N*N;i++)h[i]=Math.random();for(let k=0;k<3;k++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;h[i]=(h[i]*2+h[y*N+(x+1)%N]+h[((y+1)%N)*N+x])/4}
+ const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,dx=(h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N])*3,dy=(h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x])*3,l=Math.hypot(dx,dy,1);im.data[i*4]=(-dx/l*.5+.5)*255;im.data[i*4+1]=(-dy/l*.5+.5)*255;im.data[i*4+2]=(1/l*.5+.5)*255;im.data[i*4+3]=255}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.repeat.set(70,110);return t}
+const n3=(x,y,z)=>Math.sin(x*1.7+y*2.3)*Math.cos(z*1.9-x*.7)*.5+Math.sin(x*3.1-z*2.7+y*1.3)*.25;
+const ridge=(x,y,z)=>1-Math.abs(n3(x,y,z)*1.6);
+function mountain(x,z,s,h,rot,det=3){const g=new THREE.IcosahedronGeometry(1,det),p=g.attributes.position,col=[];
+ for(let i=0;i<p.count;i++){let vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i);const k=1+.32*ridge(vx*1.6+x,vy*1.6,vz*1.6+z)+.12*n3(vx*5,vy*5,vz*5)+.05*n3(vx*11,vy*11,vz*11);p.setXYZ(i,vx*k,vy*k*(vy>0?1.25:1),vz*k)}
+ g.computeVertexNormals();const nr=g.attributes.normal;
+ for(let i=0;i<p.count;i++){const vy=p.getY(i),ny=nr.getY(i),v=n3(p.getX(i)*7,vy*7,p.getZ(i)*7);const snow=ny>.52-vy*.25+v*.15&&vy>-.35||vy>1.05;
+  if(snow){const b=.93+v*.05;col.push(b*.95,b*.97,b)}else{const b=.28+v*.07+Math.max(0,vy)*.05;col.push(b*1.05,b*.98,b*.95)}}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9}));m.scale.set(s,h,s);m.rotation.y=rot;m.position.set(x,-h*.3,z);m.receiveShadow=true;scene.add(m)}
+function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
+function texOf(c,srgb=true,rep){const t=new THREE.CanvasTexture(c);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+// copa: ramitas + cientos de hojitas, más densas en el centro
+function leafTex(pal,n,sd,lw=1){const[c,g]=cnv(512,512);seed=sd;g.lineCap='round';
+ for(let i=0;i<9;i++){g.strokeStyle=`rgba(${70+rnd()*20|0},${50+rnd()*15|0},${35},.95)`;g.lineWidth=2+rnd()*3;g.beginPath();const a=rnd()*6.28;g.moveTo(256+Math.cos(a)*30,256+Math.sin(a)*30);g.quadraticCurveTo(256+Math.cos(a+.4)*120,256+Math.sin(a+.4)*120,256+Math.cos(a)*225,256+Math.sin(a)*225);g.stroke()}
+ for(let i=0;i<n;i++){const a=rnd()*6.28,r=Math.pow(rnd(),.62)*228,x=256+Math.cos(a)*r,y=256+Math.sin(a)*r;const col=pal[Math.floor(rnd()*pal.length)],sh=.7+rnd()*.45+(1-r/228)*.0-(y>300?.12:0);
+  g.save();g.translate(x,y);g.rotate(rnd()*6.28);const L=(7+rnd()*7)*lw,W=L*.55;g.fillStyle=`rgb(${Math.min(255,col[0]*sh)|0},${Math.min(255,col[1]*sh)|0},${Math.min(255,col[2]*sh)|0})`;
+  g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,-W*1.3,L,0);g.quadraticCurveTo(0,W*1.3,-L,0);g.fill();g.strokeStyle='rgba(30,15,5,.28)';g.lineWidth=.8;g.beginPath();g.moveTo(-L*.9,0);g.lineTo(L*.9,0);g.stroke();g.restore()}
+ const t=texOf(c);return t}
+function mergeG(list){let nv=0,ni=0;list.forEach(g=>{nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});
+ const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let o=0,oi=0;
+ list.forEach(g=>{const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;P.set(p.array,o*3);N.set(n.array,o*3);if(u)U.set(u.array,o*2);if(g.index){for(let k=0;k<g.index.count;k++)I[oi++]=g.index.array[k]+o}else for(let k=0;k<p.count;k++)I[oi++]=k+o;o+=p.count});
+ const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.BufferAttribute(P,3));m.setAttribute('normal',new THREE.BufferAttribute(N,3));m.setAttribute('uv',new THREE.BufferAttribute(U,2));m.setIndex(new THREE.BufferAttribute(I,1));return m}
+// racimo de tarjetas de hojas con normales "esféricas" (iluminación con volumen)
+function cards(clusters,ctr){const out=[];const q=new THREE.Quaternion(),e=new THREE.Euler(),m4=new THREE.Matrix4(),v=new THREE.Vector3();
+ clusters.forEach(([cx,cy,cz,sz,n])=>{for(let k=0;k<n;k++){const g=new THREE.PlaneGeometry(sz*(.8+rnd()*.4),sz*(.8+rnd()*.4));e.set((rnd()-.5)*1.6,rnd()*6.28,(rnd()-.5)*1.2);q.setFromEuler(e);m4.compose(new THREE.Vector3(cx+(rnd()-.5)*sz*.35,cy+(rnd()-.5)*sz*.25,cz+(rnd()-.5)*sz*.35),q,new THREE.Vector3(1,1,1));g.applyMatrix4(m4);
+  const p=g.attributes.position,nr=g.attributes.normal;for(let i=0;i<p.count;i++){v.set(p.getX(i)-ctr[0],(p.getY(i)-ctr[1])*1.3+1.2,p.getZ(i)-ctr[2]).normalize();nr.setXYZ(i,v.x,v.y,v.z)}out.push(g)}});return mergeG(out)}
+const windU={value:0};
+function windMat(m,amp,base){m.onBeforeCompile=sh=>{sh.uniforms.uT=windU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ float ph=0.;
+ #ifdef USE_INSTANCING
+ ph=instanceMatrix[3].x*.31+instanceMatrix[3].z*.17;
+ #endif
+ float hw=max(0.,position.y-${base.toFixed(2)})*${amp.toFixed(3)};transformed.x+=sin(uT*1.4+ph+position.y*.5)*hw;transformed.z+=cos(uT*1.1+ph*1.3)*hw*.7;`)};return m}
+function grassTex(){const[c,g]=cnv(256,256);seed=17;for(let i=0;i<70;i++){const x=20+rnd()*216,h=120+rnd()*130,bend=(rnd()-.5)*70,w=2+rnd()*3.5;const col=rnd()<.55?[150+rnd()*50,140+rnd()*40,60]:[90+rnd()*40,120+rnd()*40,50];
+  const gr=g.createLinearGradient(0,256,0,256-h);gr.addColorStop(0,`rgb(${col[0]*.45|0},${col[1]*.45|0},${col[2]*.45|0})`);gr.addColorStop(1,`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`);g.fillStyle=gr;
+  g.beginPath();g.moveTo(x-w,256);g.quadraticCurveTo(x+bend*.3,256-h*.6,x+bend,256-h);g.quadraticCurveTo(x+bend*.3+w*.4,256-h*.6,x+w,256);g.fill()}return texOf(c)}
+// conos volcánicos de la Payunia
+const CONES=[[62,-70,26,16],[90,-20,30,20],[70,40,22,13],[115,-95,40,26],[-70,-110,20,11]];
+function H(x,z){let h=.25*Math.sin(x*.07)*Math.cos(z*.05)+.15*Math.sin(x*.21+z*.13)+.08*Math.sin(x*.6)*Math.sin(z*.5);
+ const w=Math.max(0,Math.abs(x)-28);h+=Math.pow(w,1.25)*.22;for(const[cx,cz,r,ht]of CONES){const d=Math.hypot(x-cx,z-cz)/r;if(d<1)h+=ht*(1-d*d)*(d>.25?1:(.75+d))}
+ if(Math.abs(x)<4.2&&z<44&&z>-62)h*=.25;return h}
+const RD=(x,z)=>Math.abs(x)<3.2&&z<46&&z>-62;
+function steppeTex(){const[c,g]=cnv(1024,1024);g.fillStyle='#a8875a';g.fillRect(0,0,1024,1024);seed=5;
+ for(let i=0;i<700;i++){g.fillStyle=`rgba(${120+rnd()*60|0},${95+rnd()*45|0},${60+rnd()*35|0},${.25+rnd()*.35})`;g.beginPath();g.ellipse(rnd()*1024,rnd()*1024,15+rnd()*60,10+rnd()*40,rnd()*3,0,7);g.fill()}
+ for(let i=0;i<6000;i++){const v=rnd();g.fillStyle=v<.5?`rgba(70,55,40,${.3+rnd()*.4})`:v<.8?`rgba(210,190,150,${.3+rnd()*.4})`:`rgba(40,35,32,${.4+rnd()*.4})`;const r=1+rnd()*2.6;g.beginPath();g.arc(rnd()*1024,rnd()*1024,r,0,7);g.fill()}
+ return texOf(c,true,[70,70])}
+{const g=new THREE.PlaneGeometry(520,520,200,200);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=H(x,z);p.setY(i,y);const v=n3(x*.05,3,z*.05)+n3(x*.25,4,z*.25)*.4;
+  let c=v>.25?[1.05,.92,.8]:v<-.2?[.9,.92,.78]:[1,.96,.86];let lava=0;for(const[cx,cz,r]of CONES){const d=Math.hypot(x-cx,z-cz)/r;if(d<1.25)lava=Math.max(lava,1-ss(.85,1.25,d))}
+  c=c.map((k,j)=>k*(1-lava*.75)+[.32,.24,.22][j]*lava*.75);if(RD(x,z))c=[.62,.6,.58];col.push(c[0],c[1],c[2])}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const nm=snowNormal();nm.repeat.set(110,110);
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:steppeTex(),vertexColors:true,roughness:.97,normalMap:nm,normalScale:new THREE.Vector2(.5,.5)}));m.receiveShadow=true;scene.add(m)}
+// la calle del pueblo (ripio)
+{const g=new THREE.PlaneGeometry(6.4,108,4,108);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)-8;p.setZ(i,z);p.setY(i,H(x,z)+.03)}g.computeVertexNormals();
+ const[c,gx]=cnv(256,256);gx.fillStyle='#8c8478';gx.fillRect(0,0,256,256);seed=8;for(let i=0;i<2600;i++){const v=60+rnd()*120|0;gx.fillStyle=`rgba(${v},${v*.94|0},${v*.86|0},.7)`;gx.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*3)}
+ const rd=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:texOf(c,true,[2,34]),roughness:1}));rd.receiveShadow=true;scene.add(rd)}
+// cordillera nevada al oeste y lejos
+seed=3;for(let i=0;i<12;i++)mountain(-240-rnd()*60,-260+i*48,46+rnd()*22,90+rnd()*60,rnd()*6,4);
+for(let i=0;i<9;i++)mountain(-120+i*40+rnd()*20,-280-rnd()*40,30+rnd()*20,50+rnd()*40,rnd()*6,4);
+{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');seed=5;for(let i=0;i<26;i++){const x=40+rnd()*176,y=50+rnd()*40,r=18+rnd()*34,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,128)}
+ const tx=new THREE.CanvasTexture(c);for(let i=0;i<9;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,color:i%3?0xffe3c4:0xdfe8f5,transparent:true,opacity:.75,fog:false,depthWrite:false}));sp.scale.set(160+rnd()*120,55+rnd()*30,1);sp.position.set(-320+i*80+rnd()*40,70+rnd()*60,-420-rnd()*120);scene.add(sp)}}
+// conos volcánicos (rojizos y negros)
+CONES.forEach(([cx,cz,r,ht],i)=>{const cr=new THREE.Mesh(new THREE.CircleGeometry(r*.22,24),new THREE.MeshStandardMaterial({color:i%2?0x4a2a22:0x2e2624,roughness:1}));cr.rotation.x=-Math.PI/2;cr.position.set(cx,H(cx,cz)+.05,cz);scene.add(cr)});
+// vegetación de estepa: jarillas y coirones
+const jarT=leafTex([[96,110,52],[120,128,60],[82,96,44],[140,140,70]],1500,61,.7);
+const ST={gas:[-17,-40,8],plant:[17,-44,9],house:[9,-4,5],town:[0,-8,13]};
+const nearSt=(x,z,pad)=>Object.values(ST).some(([a,b,r])=>Math.hypot(x-a,z-b)<r+pad);
+{const d=new THREE.Object3D(),c=new THREE.Color();const jar=cards([[0,.55,0,1.3,7],[.4,.9,.2,1,4],[-.3,.8,-.3,1,4]],[0,.2,0]);
+ const jm=windMat(new THREE.MeshStandardMaterial({map:jarT,alphaTest:.42,side:THREE.DoubleSide,roughness:.85}),.05,0);
+ const NJ=mob?420:800,ji=new THREE.InstancedMesh(jar,jm,NJ);ji.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:jarT,alphaTest:.42});seed=91;let n=0,tr=0;
+ while(n<NJ&&tr++<NJ*8){const x=(rnd()-.5)*220,z=-140+rnd()*200;if(RD(x,z)||Math.abs(x)<5||nearSt(x,z,1)||H(x,z)>4)continue;const s=.6+rnd()*1.1;d.position.set(x,H(x,z)-.05,z);d.rotation.set(0,rnd()*6.3,0);d.scale.set(s,s*(.8+rnd()*.4),s);d.updateMatrix();ji.setMatrixAt(n,d.matrix);const b=.8+rnd()*.35;c.setRGB(b,b,b*.95);ji.setColorAt(n,c);n++}
+ ji.count=n;ji.castShadow=ji.receiveShadow=true;scene.add(ji);
+ const gT=grassTex(),gm=windMat(new THREE.MeshStandardMaterial({map:gT,alphaTest:.5,side:THREE.DoubleSide,roughness:.9,color:0xe8d6a0}),.16,0);
+ const tuft=mergeG([0,1.05,2.1].map(a=>{const g=new THREE.PlaneGeometry(.8,.55);g.translate(0,.27,0);g.rotateY(a);const nr=g.attributes.normal;for(let i=0;i<nr.count;i++)nr.setXYZ(i,0,1,0);return g}));
+ const NG=mob?2200:4400,gi=new THREE.InstancedMesh(tuft,gm,NG);seed=29;n=0;tr=0;
+ while(n<NG&&tr++<NG*6){const x=(rnd()-.5)*90,z=-80+rnd()*130;if(RD(x,z)||nearSt(x,z,-1.5))continue;const s=.6+rnd()*.9;d.position.set(x,H(x,z)-.03,z);d.rotation.set(0,rnd()*6.3,0);d.scale.set(s,s*(.7+rnd()*.6),s);d.updateMatrix();gi.setMatrixAt(n,d.matrix);const b=.85+rnd()*.3;c.setRGB(b,b*.97,b*.85);gi.setColorAt(n,c);n++}
+ gi.count=n;gi.receiveShadow=true;scene.add(gi);
+ const rg=new THREE.DodecahedronGeometry(1,0),rm=new THREE.MeshStandardMaterial({color:0x4a403a,flatShading:true,roughness:1});seed=21;
+ for(let i=0;i<70;i++){const x=(rnd()-.5)*110,z=-90+rnd()*140;if(RD(x,z)||Math.abs(x)<5||nearSt(x,z,1))continue;const s=.3+rnd()*1.1,r=new THREE.Mesh(rg,rm);r.scale.set(s,s*.6,s*1.1);r.rotation.set(rnd(),rnd()*6,rnd());r.position.set(x,H(x,z)+s*.15,z);r.castShadow=r.receiveShadow=true;scene.add(r)}}
+// texturas del pueblo
+function brickTex(){const[c,g]=cnv(256,256);g.fillStyle='#b9673f';g.fillRect(0,0,256,256);for(let y=0;y<16;y++)for(let x=0;x<8;x++){const ox=(y%2)*16;g.fillStyle=`rgb(${160+Math.random()*40|0},${80+Math.random()*25|0},${50+Math.random()*20|0})`;g.fillRect(x*32+ox+1,y*16+1,30,14)}return texOf(c,true,[2,1])}
+function plasterTex(col){const[c,g]=cnv(256,256);g.fillStyle=col;g.fillRect(0,0,256,256);for(let i=0;i<900;i++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()<.5?0:255},.03)`;g.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*6,2+Math.random()*6)}g.fillStyle='rgba(80,60,40,.18)';g.fillRect(0,220,256,36);return texOf(c,true,[1,1])}
+function wood(c0,c1,n,w=256){const[c,g]=cnv(w,w);for(let i=0;i<n;i++){const y=i*w/n;g.fillStyle=i%2?c0:c1;g.fillRect(0,y,w,w/n);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,y+w/n-3,w,3)}const t=texOf(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const plankTex=wood('#9a6b3a','#8d5f31',6);
+const winOff=new THREE.MeshStandardMaterial({color:0x22303a,roughness:.15,metalness:.3}),winOn=new THREE.MeshStandardMaterial({color:0xffe2a0,emissive:0xffb24a,emissiveIntensity:1.4});
+const houses=[];
+function mkHouse(x,z,rot,w,d,mat,roofC){const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=rot;scene.add(g);const add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ add(new THREE.BoxGeometry(w,2.9,d),mat,0,1.45,0);const rf=new THREE.MeshStandardMaterial({color:roofC,roughness:.5,metalness:.45});const r=add(new THREE.BoxGeometry(w+.5,.12,d+.6),rf,0,3.05,0);r.rotation.x=.08;
+ add(new THREE.BoxGeometry(.95,2,.08),new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.7}),w*.18,1,d/2+.02);const wins=[];[-w*.25,w*.38].forEach(px=>{const wn=add(new THREE.BoxGeometry(.9,.8,.06),winOff,px-w*.05,1.65,d/2+.03);wins.push(wn)});
+ houses.push({g,wins,on:false});return g}
+{const mats=[new THREE.MeshStandardMaterial({map:brickTex(),roughness:.9}),new THREE.MeshStandardMaterial({map:plasterTex('#e8dcc4'),roughness:.95}),new THREE.MeshStandardMaterial({map:plasterTex('#d9b48a'),roughness:.95}),new THREE.MeshStandardMaterial({map:plasterTex('#cfd8c8'),roughness:.95})];
+ const roofs=[0x8c2f1f,0x6f7a80,0x3f5f7a,0x9a9a9a];let k=0;for(let z=12;z>=-26;z-=7.6)[-1,1].forEach(s=>{const w=5.2+((k*37)%10)/10*1.6,d=4.4+((k*53)%10)/10;mkHouse(s*(9+((k*17)%10)/10),z,s<0?Math.PI/2:-Math.PI/2,w,d,mats[k%4],roofs[(k*3)%4]);k++})}
+// cartel de entrada
+{const[c,g]=cnv(512,256);g.fillStyle='#1f5a8a';g.fillRect(0,0,512,256);g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(10,10,492,236);g.fillStyle='#fff';g.textAlign='center';g.font='bold 34px Rajdhani,sans-serif';g.fillText('BIENVENIDOS A',256,80);g.font='bold 64px Rajdhani,sans-serif';g.fillText('VILLA PAYÉN',256,150);g.font='26px Rajdhani,sans-serif';g.fillText('Malargüe · Mendoza',256,205);
+ const sg=new THREE.Group();sg.position.set(4.3,H(4.3,38),38);sg.rotation.y=-.25;scene.add(sg);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3,1.5),new THREE.MeshStandardMaterial({map:texOf(c),roughness:.6,side:THREE.DoubleSide}));pl.position.y=2.4;pl.castShadow=true;sg.add(pl);
+ [-1.3,1.3].forEach(x=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3.2,8),new THREE.MeshStandardMaterial({color:0x777,metalness:.6,roughness:.4}));p.position.set(x,1.6,-.05);sg.add(p)})}
+// postes de luz y cables
+const lamps=[];{const pm=new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:.9}),lm=new THREE.MeshStandardMaterial({color:0x444,emissive:0xffc070,emissiveIntensity:0,roughness:.4});const tops=[];
+ for(let z=30;z>=-54;z-=12){const x=4.1;const y=H(x,z);const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,7,8),pm);p.position.set(x,y+3.5,z);p.castShadow=true;scene.add(p);const cb=new THREE.Mesh(new THREE.BoxGeometry(1.6,.1,.1),pm);cb.position.set(x,y+6.6,z);scene.add(cb);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.3,.08,.08),pm);arm.position.set(x-.65,y+5.2,z);scene.add(arm);const lp=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.25),lm.clone());lp.position.set(x-1.25,y+5.1,z);scene.add(lp);const pl=new THREE.PointLight(0xffc070,0,14);pl.position.set(x-1.25,y+4.9,z);scene.add(pl);lamps.push({lp,pl});tops.push(new THREE.Vector3(x-.7,y+6.65,z),new THREE.Vector3(x+.7,y+6.65,z))}
+ const wm=new THREE.LineBasicMaterial({color:0x222222});for(let k=0;k+2<tops.length;k++){const a=tops[k],b=tops[k+2],pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push(new THREE.Vector3().lerpVectors(a,b,t).add(new THREE.Vector3(0,-Math.sin(t*Math.PI)*.45,0)))}scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wm))}}
+let townLight=0;function setTownLight(f,instant){townLight=f;const n=Math.round(houses.length*f);houses.forEach((h,i)=>{const on=i<n;if(on!==h.on){h.on=on;h.wins.forEach(w=>w.material=on?winOn:winOff)}});lamps.forEach((l,i)=>{const on=i<Math.round(lamps.length*f);l.lp.material.emissiveIntensity=on?2:0;l.pl.intensity=on?.9:0})}
+// cigüeñas de petróleo en las lomas
+const jacks=[];function mkJack(x,z,rot){const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=rot;scene.add(g);const yel=new THREE.MeshStandardMaterial({color:0xd9a520,roughness:.5,metalness:.4}),dk=new THREE.MeshStandardMaterial({color:0x2b2d30,roughness:.6,metalness:.5});
+ const add=(geo,m,px,py,pz,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;p.add(o);return o};add(new THREE.BoxGeometry(5,.3,1.2),dk,0,.15,0);[-1,1].forEach(s=>{const l=add(new THREE.BoxGeometry(.15,3.4,.15),dk,0,1.9,s*.45);l.rotation.x=-s*.14});
+ const beam=new THREE.Group();beam.position.set(0,3.6,0);g.add(beam);add(new THREE.BoxGeometry(5.4,.35,.3),yel,.3,0,0,beam);const hd=add(new THREE.BoxGeometry(.5,1.5,.5),yel,-2.6,-.4,0,beam);
+ const cw=new THREE.Group();cw.position.set(2,1.3,0);g.add(cw);add(new THREE.BoxGeometry(1,1.3,.25),dk,0,0,.4,cw);add(new THREE.BoxGeometry(1,1.3,.25),dk,0,0,-.4,cw);add(new THREE.CylinderGeometry(.08,.08,1.4,8),dk,-2.6,.7,0);jacks.push({beam,cw})}
+mkJack(-34,-18,.4);mkJack(-41,8,-.3);mkJack(36,12,2.6);mkJack(-30,-62,1.2);
+// tanques de gas (estación 1)
+const GX=ST.gas[0],GZ=ST.gas[1],GY=H(GX,GZ);
+const gasLvl=[];{const wm=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.35,metalness:.35}),lg=new THREE.MeshStandardMaterial({color:0x8a8f96,metalness:.7,roughness:.4});
+ [[-3.2,0],[3.2,0],[0,-5]].forEach(([dx,dz])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(2.4,28,20),wm);s.position.set(GX+dx,GY+3.2,GZ+dz);s.castShadow=s.receiveShadow=true;scene.add(s);
+  for(let k=0;k<6;k++){const a=k/6*6.28,l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,2.4,8),lg);l.position.set(GX+dx+Math.cos(a)*1.9,GY+1.2,GZ+dz+Math.sin(a)*1.9);l.castShadow=true;scene.add(l)}
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(.3,2.4,.06),new THREE.MeshStandardMaterial({color:0x222}));bar.position.set(GX+dx,GY+3.2,GZ+dz+2.42);scene.add(bar);const fill=new THREE.Mesh(new THREE.BoxGeometry(.22,1,.07),new THREE.MeshStandardMaterial({color:0x3ddc97,emissive:0x1a7a50,emissiveIntensity:.6}));scene.add(fill);gasLvl.push({fill,x:GX+dx,y:GY+2.05,z:GZ+dz+2.44})});
+ const pp=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,26,12),lg);pp.rotation.z=Math.PI/2;pp.position.set(GX+12,GY+.4,GZ+3.5);pp.castShadow=true;scene.add(pp)}
+function setGas(f){gasLvl.forEach(g=>{const h=Math.max(.02,2.2*f);g.fill.scale.y=h;g.fill.position.set(g.x,g.y+h/2,g.z);g.fill.material.color.set(f>.3?0x3ddc97:f>.12?0xffd166:0xd7263d)})}setGas(.55);
+// la central térmica (estación 2)
+const PX=ST.plant[0],PZ=ST.plant[1],PY=H(PX,PZ);const plant=new THREE.Group();plant.position.set(PX,PY,PZ);scene.add(plant);let flyW=null,chimTop=null;
+{const wallM=new THREE.MeshStandardMaterial({map:plasterTex('#c9ccc6'),roughness:.9}),dk=new THREE.MeshStandardMaterial({color:0x5a646e,roughness:.5,metalness:.5}),rd=new THREE.MeshStandardMaterial({color:0xb0342a,roughness:.6});
+ const add=(geo,m,px,py,pz,p=plant)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+ add(new THREE.BoxGeometry(10,6,7),wallM,0,3,-2);add(new THREE.BoxGeometry(10.4,.3,7.4),dk,0,6.1,-2);
+ const ch=add(new THREE.CylinderGeometry(.75,1.1,16,18),wallM,3.4,8,-4.2);[0,1,2].forEach(i=>add(new THREE.CylinderGeometry(.78+i*.05,.78+i*.05,.6,18),rd,3.4,12.5+i*1.4-i*.3,-4.2));chimTop=new THREE.Vector3(PX+3.4,PY+16.2,PZ-4.2);
+ add(new THREE.BoxGeometry(4,.2,3.2),dk,-1.5,.1,3.5);const tb=add(new THREE.CylinderGeometry(.9,1.2,3,24),new THREE.MeshStandardMaterial({color:0x2f6e9a,metalness:.6,roughness:.35}),-2.6,1.3,3.5);tb.rotation.z=Math.PI/2;
+ const gn=add(new THREE.CylinderGeometry(1,1,1.8,24),new THREE.MeshStandardMaterial({color:0x9aa3ad,metalness:.8,roughness:.3}),.3,1.3,3.5);gn.rotation.z=Math.PI/2;
+ flyW=new THREE.Group();flyW.position.set(1.5,1.3,3.5);plant.add(flyW);const fw=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.25,24),dk);fw.rotation.z=Math.PI/2;flyW.add(fw);for(let k=0;k<6;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.18),rd);sp.rotation.x=k*Math.PI/6;flyW.add(sp)}
+ const[c,g]=cnv(512,128);g.fillStyle='#1d3557';g.fillRect(0,0,512,128);g.fillStyle='#fff';g.font='bold 52px Rajdhani,sans-serif';g.textAlign='center';g.fillText('CENTRAL TÉRMICA',256,82);add(new THREE.PlaneGeometry(5,1.25),new THREE.MeshStandardMaterial({map:texOf(c),roughness:.6}),0,4.8,1.52);
+ for(let k=0;k<4;k++){const tw=add(new THREE.CylinderGeometry(.08,.08,8,6),dk,-6-k*.1,4,-2-k*2.5)}}
+const smoke=[];for(let i=0;i<14;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({color:0xcfcfcf,transparent:true,opacity:0,depthWrite:false}));scene.add(sp);smoke.push({sp,life:i/14})}let smokeAmt=.15;
+// la casa de doña Rosa (estación 3)
+const RX3=ST.house[0],RZ3=ST.house[1];const gen3=new THREE.Group();gen3.position.set(RX3-3.5,H(RX3-3.5,RZ3+3.4),RZ3+3.4);scene.add(gen3);
+{const rdm=new THREE.MeshStandardMaterial({color:0xc0392b,roughness:.45,metalness:.35}),dk=new THREE.MeshStandardMaterial({color:0x222,roughness:.6,metalness:.5});const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.75,.7),rdm);b.position.y=.5;b.castShadow=true;gen3.add(b);
+ const fr=new THREE.Mesh(new THREE.BoxGeometry(1.25,.06,.8),dk);fr.position.y=.12;gen3.add(fr);const ex=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.3,8),dk);ex.position.set(.45,.95,.2);gen3.add(ex)}
+// lamparitas para juntar
+const LAMPS8=[[-2,26],[2.4,18],[-2.6,8],[1.8,-1],[-2.2,-12],[2.6,-21],[-12,-30],[11,-33]];
+
+
+/* ---------- EXPLORADOR ---------- */
+const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const hero=new THREE.Group(),body=new THREE.Group();hero.add(body);
+function part(geo,m,x,y,z,par=body){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par.add(o);return o}
+const jacket=mat(0xff4f0a,.55),jacketD=mat(0xc23a06,.6),pants=mat(0x1f2b45,.85),bootM=mat(0x6b3f1d,.7),sole=mat(0x161616,.9),fur=mat(0xeee6d6,1),skin=mat(0xe9b48c,.6),navy=mat(0x1b2a4a,.8),glove=mat(0x222428,.6);
+const prof=[[0,0],[.3,0],[.35,.08],[.37,.25],[.39,.45],[.4,.6],[.36,.72],[.22,.8],[0,.82]].map(q=>new THREE.Vector2(q[0],q[1]));
+const torso=part(new THREE.LatheGeometry(prof,28),jacket,0,.9,0);
+[1.08,1.24,1.4].forEach(y=>{part(new THREE.TorusGeometry(.39,.016,6,30),jacketD,0,y,0).rotation.x=Math.PI/2});
+part(new THREE.BoxGeometry(.025,.66,.02),mat(0x2a2a2a,.4,.7),0,1.3,.395);
+part(new THREE.CylinderGeometry(.36,.36,.08,24),navy,0,.93,0);
+{const g=new THREE.TorusGeometry(.23,.09,10,30),q=g.attributes.position;for(let i=0;i<q.count;i++){const k=1+.2*Math.sin(i*12.99)*Math.sin(i*4.1);q.setXYZ(i,q.getX(i)*k,q.getY(i)*k,q.getZ(i)*k)}g.computeVertexNormals();const h=part(g,fur,0,1.69,-.04);h.rotation.x=Math.PI/2+.3}
+part(new THREE.SphereGeometry(.27,18,12,0,Math.PI*2,0,Math.PI*.55),jacket,0,1.7,-.12).rotation.x=-1.1;
+part(new THREE.CylinderGeometry(.16,.2,.12,18),navy,0,1.65,0);
+const head=new THREE.Group();head.position.set(0,1.86,0);body.add(head);
+part(new THREE.SphereGeometry(.19,22,16),skin,0,0,0,head);
+part(new THREE.SphereGeometry(.2,22,12,0,Math.PI*2,0,Math.PI*.55),navy,0,.03,0,head);
+part(new THREE.TorusGeometry(.19,.035,8,26),mat(0x2c3f66,.8),0,.04,0,head).rotation.x=Math.PI/2;
+part(new THREE.SphereGeometry(.065,10,8),fur,0,.24,0,head);
+part(new THREE.SphereGeometry(.035,8,6),skin,0,-.03,.185,head);
+[-.065,.065].forEach(x=>part(new THREE.SphereGeometry(.018,6,4),mat(0x111),x,-.0,.17,head));
+{const gog=new THREE.Group();gog.position.set(0,.1,.12);gog.rotation.x=-.4;head.add(gog);part(new THREE.BoxGeometry(.3,.09,.06),mat(0x15171c,.5),0,0,0,gog);part(new THREE.BoxGeometry(.27,.07,.02),new THREE.MeshStandardMaterial({color:0xff9a3c,roughness:.05,metalness:.95,envMapIntensity:2.2}),0,0,.035,gog)}
+function mkPack(){const bp=new THREE.Group();const lea=mat(0x7a5230,.85);
+ part(new THREE.BoxGeometry(.52,.66,.26),lea,0,0,0,bp);part(new THREE.CylinderGeometry(.26,.26,.26,16,1,false,0,Math.PI),lea,0,.33,0,bp).rotation.set(Math.PI/2,0,Math.PI/2);
+ part(new THREE.BoxGeometry(.4,.3,.1),mat(0x5e3d20,.85),0,-.12,-.16,bp);part(new THREE.CylinderGeometry(.11,.11,.62,14),mat(0x2f6e9e,.7),0,.5,0,bp).rotation.z=Math.PI/2;
+ part(new THREE.CylinderGeometry(.05,.05,.22,10),mat(0xc0c8d0,.25,.9),.3,-.05,0,bp);
+ part(new THREE.CylinderGeometry(.018,.018,.75,6),mat(0x222,.6),-.16,0,-.17,bp).rotation.z=.15;part(new THREE.BoxGeometry(.26,.035,.035),mat(0x9aa3ad,.3,.9),-.11,.35,-.17,bp);return bp}
+{const bp=mkPack();bp.position.set(0,1.3,-.4);body.add(bp)}
+[-.16,.16].forEach(x=>{part(new THREE.BoxGeometry(.06,.62,.035),mat(0x3a2a1a,.8),x,1.3,.39);part(new THREE.BoxGeometry(.06,.035,.5),mat(0x3a2a1a,.8),x,1.6,-.02)});
+function limb(x,y,len,r,m,ball){const g=new THREE.Group();g.position.set(x,y,0);body.add(g);if(ball)part(new THREE.SphereGeometry(r*1.2,14,10),ball,0,0,0,g);part(new THREE.CylinderGeometry(r,r*.85,len,14),m,0,-len/2,0,g);return g}
+const legL=limb(-.15,.92,.8,.13,pants,pants),legR=limb(.15,.92,.8,.13,pants,pants);
+function mkBoot(leg){const b=new THREE.Group();b.position.set(0,-.82,.05);leg.add(b);part(new THREE.BoxGeometry(.22,.17,.34),bootM,0,0,0,b);part(new THREE.BoxGeometry(.24,.05,.38),sole,0,-.1,.01,b);part(new THREE.CylinderGeometry(.13,.14,.08,14),mat(0x2a2a2a,.8),0,.1,-.04,b);return b}
+const bootL=mkBoot(legL),bootR=mkBoot(legR);
+const armL=limb(-.4,1.55,.62,.095,jacket,jacket),armR=limb(.4,1.55,.62,.095,jacket,jacket);armL.rotation.z=-.12;armR.rotation.z=.12;
+[armL,armR].forEach(a=>{const gl=part(new THREE.SphereGeometry(.1,10,8),glove,0,-.66,.02,a);gl.scale.set(1,1.2,1);part(new THREE.CylinderGeometry(.11,.1,.07,12),fur,0,-.58,0,a)});
+const rubM=new THREE.MeshStandardMaterial({color:0x2b2f33,roughness:.8}),raqM=new THREE.MeshStandardMaterial({map:plankTex,roughness:.75});
+const eq=[[],[],[]];[bootL,bootR].forEach(b=>{const p1=new THREE.Mesh(new THREE.BoxGeometry(.34,.06,.52),rubM);p1.position.set(0,-.12,.02);p1.castShadow=true;b.add(p1);eq[1].push(p1);
+ const r=new THREE.Mesh(new THREE.BoxGeometry(.62,.045,.95),raqM);r.position.set(0,-.13,.04);r.castShadow=true;b.add(r);eq[2].push(r)});
+function setGear(i){gear=i;eq.forEach((a,k)=>a.forEach(o=>o.visible=k===i));mEq.forEach((a,k)=>a.forEach(o=>o.visible=k===i&&!!model));drawGear()}
+// personaje 3D profesional con esqueleto y animaciones (si no carga, queda el anterior)
+let model=null,mixer=null,acts={},curAct=null,spine=null,feet=[],mPack=null;const mEq=[[],[],[]],wrap=new THREE.Group();hero.add(wrap);
+function anim3(n,ts=1){const a=acts[n];if(!a)return;a.timeScale=ts;if(curAct===a)return;a.reset().setEffectiveWeight(1).fadeIn(.3).play();if(curAct)curAct.fadeOut(.3);curAct=a}
+const MODEL_URLS=['/_blob/e4250e6be154a529c0833190f566ca6c','https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Soldier.glb'];
+function loadModel(i,ok){if(!THREE.GLTFLoader||i>=MODEL_URLS.length)return;new THREE.GLTFLoader().load(MODEL_URLS[i],ok,undefined,()=>loadModel(i+1,ok))}
+loadModel(0,g=>{model=g.scene;model.rotation.y=Math.PI;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material)o.material.envMapIntensity=.8}});
+ wrap.add(model);body.visible=false;mixer=new THREE.AnimationMixer(model);g.animations.forEach(c=>acts[c.name]=mixer.clipAction(c));anim3('Idle');
+ const bn=n=>model.getObjectByName('mixamorig'+n)||model.getObjectByName('mixamorig:'+n);spine=bn('Spine2');feet=['LeftFoot','RightFoot'].map(bn).filter(Boolean);
+ mPack=mkPack();scene.add(mPack);
+ feet.forEach(()=>{const p1=new THREE.Mesh(new THREE.BoxGeometry(.32,.06,.5),rubM);p1.castShadow=true;const g1=new THREE.Group();g1.add(p1);p1.position.z=.05;scene.add(g1);mEq[1].push(g1);
+  const r=new THREE.Mesh(new THREE.BoxGeometry(.6,.045,.92),raqM);r.castShadow=true;const g2=new THREE.Group();g2.add(r);r.position.z=.06;scene.add(g2);mEq[2].push(g2)});setGear(gear)});
+const _v=new THREE.Vector3();
+scene.add(hero);
+const START=new THREE.Vector3(0,0,34);hero.position.copy(START);hero.rotation.y=Math.PI;
+
+/* ---------- PARTÍCULAS ---------- */
+function dotTex(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)}
+const DT=dotTex();
+// hojas que caen
+const LN=mob?700:1300,lfg=new THREE.BufferGeometry(),lfp=new Float32Array(LN*3),lfc=new Float32Array(LN*3),lfv=new Float32Array(LN);
+{const PAL=[[.8,.72,.55],[.75,.66,.5],[.85,.78,.62],[.7,.62,.48]];for(let i=0;i<LN;i++){lfp[i*3]=(Math.random()-.5)*60;lfp[i*3+1]=Math.random()*16;lfp[i*3+2]=(Math.random()-.5)*60;lfv[i]=.5+Math.random()*.9;const c=PAL[i%4];lfc.set(c,i*3)}}
+lfg.setAttribute('position',new THREE.BufferAttribute(lfp,3));lfg.setAttribute('color',new THREE.BufferAttribute(lfc,3));
+const leaves=new THREE.Points(lfg,new THREE.PointsMaterial({size:.07,map:DT,transparent:true,depthWrite:false,vertexColors:true,opacity:.6}));leaves.frustumCulled=false;scene.add(leaves);
+// salpicaduras (barro o agua)
+const SPN=160,spg=new THREE.BufferGeometry(),spp=new Float32Array(SPN*3),spv=[];spg.setAttribute('position',new THREE.BufferAttribute(spp,3));
+const splash=new THREE.Points(spg,new THREE.PointsMaterial({size:.22,map:DT,transparent:true,depthWrite:false,color:0x4a3420}));splash.visible=false;splash.frustumCulled=false;scene.add(splash);
+function doSplash(p,col=0x4a3420,y0=MUDY){splash.material.color.set(col);splash.visible=true;spv.length=0;for(let i=0;i<SPN;i++){spp[i*3]=p.x;spp[i*3+1]=y0+.1;spp[i*3+2]=p.z;const a=Math.random()*6.3,s=.6+Math.random()*2.2;spv.push([Math.cos(a)*s,2+Math.random()*4,Math.sin(a)*s])}}
+const KN=90,kg=new THREE.BufferGeometry(),kp=new Float32Array(KN*3).fill(-50),kv=[];for(let i=0;i<KN;i++)kv.push([0,0,0,0]);kg.setAttribute('position',new THREE.BufferAttribute(kp,3));
+const kick=new THREE.Points(kg,new THREE.PointsMaterial({size:.1,map:DT,transparent:true,depthWrite:false,color:0x5a3d22}));kick.frustumCulled=false;scene.add(kick);let kI=0;
+function doKick(x,y,z,n=7,col){if(col!==undefined)kick.material.color.set(col);for(let k=0;k<n;k++){const i=kI++%KN;kp[i*3]=x;kp[i*3+1]=y+.05;kp[i*3+2]=z;kv[i]=[(Math.random()-.5)*1.4,1+Math.random()*1.5,(Math.random()-.5)*1.4,.7]}}
+// huellas en el barro
+let side=1;function addPrint(x,z,rot){side=-side;mudPrint(x+Math.cos(rot)*.16*side,z-Math.sin(rot)*.16*side,gear>0,rot)}
+// burbujas y anillo de barro cuando te hundís
+const ring=new THREE.Mesh(new THREE.RingGeometry(.3,.8,28),new THREE.MeshBasicMaterial({color:0x1e140a,transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
+const bubs=[];for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshStandardMaterial({color:0x3b2a18,roughness:.15,metalness:.1}));b.visible=false;scene.add(b);bubs.push({b,t:0})}
+let bubI=0;function bubble(){const k=bubs[bubI++%bubs.length],a=Math.random()*6.3;k.b.position.set(hero.position.x+Math.cos(a)*.5,MUDY,hero.position.z+Math.sin(a)*.5);k.t=1;k.b.visible=true;SFX.blub()}
+
+/* ---------- CONTROLES ---------- */
+const keys={},joy={x:0,y:0,id:null};let yaw=0,pitch=.2,drag=null;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+const J=$('#joy'),K=$('#knob');
+function jset(e){const r=J.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}joy.x=dx/m;joy.y=dy/m;K.style.transform=`translate(${dx}px,${dy}px)`}
+J.addEventListener('pointerdown',e=>{joy.id=e.pointerId;J.setPointerCapture(e.pointerId);jset(e);ac()});J.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)jset(e)});
+const jend=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;K.style.transform=''}};J.addEventListener('pointerup',jend);J.addEventListener('pointercancel',jend);
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId,sx:e.clientX,sy:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.08,Math.min(.9,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY}});
+cv.addEventListener('pointerup',e=>{if(drag&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<10)tryPhoto(e);drag=null});
+
+/* ---------- HUD ---------- */
+const ICON=[`<svg viewBox="0 0 40 40"><path d="M6 26 q2 -8 12 -9 l8 -5 q6 2 8 8 v6 z" fill="#3a8fd8" stroke="#1d4f80" stroke-width="2"/><path d="M5 30h31" stroke="#f2f2f2" stroke-width="4"/></svg>`,
+ `<svg viewBox="0 0 40 40"><path d="M12 5h11v18l9 4v5H7v-5l5-3z" fill="#3c4a2a" stroke="#1f2716" stroke-width="2"/><rect x="4" y="31" width="32" height="5" rx="2" fill="#2b2f33"/></svg>`,
+ `<svg viewBox="0 0 40 40"><rect x="9" y="3" width="22" height="34" rx="4" fill="#9a6b3a" stroke="#5b3a1a" stroke-width="2"/><path d="M9 12h22M9 20h22M9 28h22" stroke="#5b3a1a" stroke-width="2"/></svg>`];
+const shore=()=>hero.position.z>-5;
+function drawGear(){$('#gear').innerHTML=GEAR.map((g,i)=>`<button class="g${i===gear?' on':''}" data-i="${i}" ${phase!=='play'?'disabled':''}>${ICON[i]}<span><b>${g.n}</b><small>${fmt(g.a,0)} cm²</small></span></button>`).join('');
+ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>{if(!shore()){radio('Solo podés cambiarte el calzado en tierra firme, antes del mallín. ¡Volvé atrás!');return}SFX.click();setGear(+b.dataset.i)})}
+let rT=null;
+function radio(t,ms=7000){const r=$('#radio');r.style.display='grid';r.innerHTML=`${AV}<div><div class="hd">Julián · Cooperativa eléctrica</div><p id="rt"></p></div>`;SFX.radio();let i=0;const el=$('#rt');clearInterval(r._iv);r._iv=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(r._iv)},18);clearTimeout(rT);rT=setTimeout(()=>r.style.display='none',ms+t.length*18);r.onclick=()=>r.style.display='none'}
+const AV=`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1d3557"/><path d="M12 64 q20 -24 40 0z" fill="#e07a1f"/><rect x="27" y="40" width="10" height="8" fill="#c98f63"/><ellipse cx="32" cy="33" rx="11" ry="13" fill="#d9a074"/><circle cx="28" cy="33" r="1.5" fill="#222"/><circle cx="36" cy="33" r="1.5" fill="#222"/><path d="M29 39 q3 2 6 0" stroke="#8a3e2a" fill="none"/><path d="M27 42 q5 4 10 0" stroke="#4a3020" stroke-width="2" fill="none"/><path d="M19 26 q13 -18 26 0z" fill="#ffd166"/><rect x="17" y="25" width="30" height="4" rx="2" fill="#f2b705"/></svg>`;
+const ov=$('#ov'),ovc=$('#ovc');const show=h=>{ovc.innerHTML=h;ov.style.display='grid'},hide=()=>ov.style.display='none';
+const showPts=()=>$('#pts').textContent=fmt(pts,0)+' pts';
+const nearV=(v,a)=>Math.abs(v-a)<=Math.abs(a)*.02;
+function parseNum(s){s=String(s).trim().replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return s===''?NaN:Number(s)}
+function unitHint(v,a){if(!v)return '';const L=Math.log10(Math.abs(v/a)),k=Math.round(L);if(k!==0&&Math.abs(L-k)<.02)return `Tu resultado da ${k>0?fmt(10**k,0)+' veces más grande':fmt(10**-k,0)+' veces más chico'} que el correcto: <b>revisá las unidades</b>. `;if(nearV(v*G,a)||nearV(v/G,a))return 'Parece que falta (o sobra) multiplicar por <b>g = 9,8 m/s²</b>. ';return ''}
+/* ---------- TIEMPO Y CANJE DE PUNTOS ----------
+   Ajustá estos valores a gusto: */
+const T_PREG=180,   // segundos para cada pregunta
+      T_EXTRA=60,   // segundos que se compran
+      P_EXTRA=30,   // puntos que cuesta comprar tiempo
+      BONUS=20;     // bonus por responder bien rápido (primer intento, antes de la mitad del tiempo)
+let compras=0,ptsGastados=0,tmr=null;
+const fmtT=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+const coin=()=>{tone(988,.08,'square',.06);tone(1319,.25,'square',.06,.08)},tic=()=>tone(1500,.04,'square',.04);
+function ask(q,done){let tries=0,over=false;maxPts+=100;let left=T_PREG,tot=T_PREG;const sol=`<ol class="sol">${q.sol.map(x=>'<li>'+x+'</li>').join('')}</ol>`;
+ show(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="kick">${q.k}</div><div class="hd" id="tt" style="font-size:24px;white-space:nowrap">⏱ ${fmtT(left)}</div></div><div class="bar"><i id="tb" style="background:var(--ok)"></i></div>
+ <p style="margin:6px 0 14px;font-size:17px">${q.t}</p><form id="qf" class="qrow"><input id="qa" inputmode="decimal" autocomplete="off" placeholder="Tu respuesta" aria-label="Tu respuesta"><span class="unit">${q.u}</span><button class="btn">Comprobar</button></form>
+ <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px"><button class="btn ghost" id="buy">⏱ +${T_EXTRA} s por ${P_EXTRA} pts</button><button class="btn ghost" id="bk2" aria-label="Ver fórmulas">📒</button></div><div id="fb"></div>`);
+ const stop=()=>{over=true;clearInterval(tmr);$('#buy').style.display='none'};$('#bk2').onclick=()=>$('#book').onclick();
+ const upd=()=>{$('#tt').textContent='⏱ '+fmtT(Math.max(0,left));const r=left/tot,tb=$('#tb');tb.style.width=Math.max(0,r*100)+'%';tb.style.background=r>.5?'var(--ok)':r>.2?'var(--gold)':'var(--bad)';$('#tt').style.color=left<=20?'var(--bad)':'';const b=$('#buy');b.disabled=pts<P_EXTRA;b.title=pts<P_EXTRA?'No te alcanzan los puntos':''};
+ const fin=()=>{stop();$('#qa').disabled=true;$('#qf button').disabled=true;$('#go').onclick=()=>{SFX.click();hide();done()}};
+ clearInterval(tmr);upd();tmr=setInterval(()=>{if(over)return;left--;upd();if(left<=10&&left>0)tic();
+  if(left<=0){SFX.bad();errs.push(q.topic+' (se terminó el tiempo)');$('#fb').innerHTML=`<div class="fb bad"><b>⏱ ¡Se terminó el tiempo!</b> Así se resuelve:${sol}<div>Respuesta: <b>${fmt(q.a,3)} ${q.u}</b></div></div><div class="row"><button class="btn" id="go">Entendido, sigo</button></div>`;fin()}},1000);
+ $('#buy').onclick=()=>{if(over||pts<P_EXTRA)return;pts-=P_EXTRA;ptsGastados+=P_EXTRA;compras++;showPts();left+=T_EXTRA;tot=Math.max(tot,left);coin();upd()};
+ $('#qf').onsubmit=e=>{e.preventDefault();if(over)return;const v=parseNum($('#qa').value),fb=$('#fb');if(isNaN(v)){fb.innerHTML='<div class="fb warn">Escribí un número (podés usar coma).</div>';return}
+  if(nearV(v,q.a)){if(!tries){racha++;bestR=Math.max(bestR,racha)}else racha=0;const rb=!tries&&racha>1?Math.min(50,10*(racha-1)):0;const bon=(!tries&&left>tot/2?BONUS:0)+rb,p=(tries?60:100)+bon;if(rb)setTimeout(()=>toast('🔥 Racha x'+racha+'  +'+rb),300);pts+=p;showPts();SFX.ok();fb.innerHTML=`<div class="fb good"><b>¡Correcto! +${p} pts</b>${bon?` <span style="color:var(--gold)">(incluye +${bon} por rapidez ⚡)</span>`:''}<details><summary>Ver la resolución</summary>${sol}</details></div><div class="row"><button class="btn" id="go">Seguir</button></div>`;fin()}
+  else{tries++;racha=0;SFX.bad();const uh=unitHint(v,q.a);if(tries<2)fb.innerHTML=`<div class="fb warn"><b>Todavía no.</b> ${uh}<br><b>Pista:</b> ${q.h}</div>`;
+   else{errs.push(q.topic);fb.innerHTML=`<div class="fb bad"><b>Veamos cómo se resuelve:</b>${sol}<div>Respuesta: <b>${fmt(q.a,3)} ${q.u}</b></div></div><div class="row"><button class="btn" id="go">Entendido, sigo</button></div>`;fin()}}};
+ setTimeout(()=>$('#qa')&&$('#qa').focus({preventScroll:true}),50)}
+const bk=$('#bkov');
+$('#book').onclick=()=>{SFX.click();bk.style.display='grid';$('#bkc').innerHTML=`<div class="kick">Bitácora de fórmulas</div><h2 style="font-size:28px;margin:6px 0 10px">Presión sobre sólidos</h2><p><b>P = F / A</b>: presión (Pa) = fuerza (N) ÷ área (m²)</p><p><b>F = m · g</b>: el peso, con g = 9,8 m/s²</p><p><b>1 m² = 10.000 cm²</b> y <b>1 m² = 1.000.000 mm²</b></p><p>Misma fuerza + más área = <b>menos presión</b>. Menos área = <b>más presión</b>.</p>${uwOn||w2done?'<h2 style="font-size:24px;margin:14px 0 8px">Presión en líquidos</h2><p><b>P = ρ · g · h</b>: densidad (kg/m³) × g × profundidad (m)</p><p>Agua: <b>ρ = 1000 kg/m³</b>. 1 kPa = 1000 Pa</p><p><b>P total = P atm + ρ · g · h</b></p>':''}${w3done?'<h2 style="font-size:24px;margin:14px 0 8px">Prensa hidráulica</h2><p><b>F₁ / A₁ = F₂ / A₂</b> y <b>A₁ · d₁ = A₂ · d₂</b></p>':''}<h2 style="font-size:24px;margin:14px 0 8px">Arquímedes</h2><p><b>E = ρ_fluido · g · V_sumergido</b></p><p>Flota si E ≥ Peso. Peso aparente = Peso − E</p><p>Densidad: ρ = m / V</p><p style="color:var(--mute)">Ojo: si estás respondiendo, el reloj sigue corriendo.</p><div class="row"><button class="btn" id="cl">Cerrar</button></div>`;$('#cl').onclick=()=>bk.style.display='none'};
+
+
+/* ---------- REGISTRO DE ALUMNOS (Supabase educativa) ---------- */
+const SB_URL='https://knpqzjhuhljdxbconikx.supabase.co',SB_KEY='sb_publishable_Weqd_hFITXD8LLbyR3RUZg_TTwNgIjB';
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+async function rpc(fn,args){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal});const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&d.message)||('HTTP '+r.status));return d}finally{clearTimeout(tm)}}
+let alumno=null,online=false;
+const STN=ENERGY_STN;
+function cola(){try{return JSON.parse(LS('exp-cola')||'[]')}catch(e){return[]}}
+async function flushCola(){if(!alumno)return;let q=cola();while(q.length){try{await rpc('exp_guardar',q[0]);q.shift();LS('exp-cola',JSON.stringify(q))}catch(e){break}}}
+function saveRes(name,p,m,n,e){if(!alumno)return;let est=ENERGY_STN.indexOf(name);est=est>=0?est+25:(AUTO_STN.indexOf(name)>=0?AUTO_STN.indexOf(name)+37:0);if(!est)return;const q=cola();q.push({p_alumno:alumno.id,p_estacion:est,p_nombre:name,p_puntos:p,p_maximo:m,p_estrellas:n,p_errores:e,p_extra:{caidas:fails,compras,cristales:nCrys,fotos:nFotos,racha:bestR}});LS('exp-cola',JSON.stringify(q));flushCola()}
+const isIG=/Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+const HEAD=`<h1 style="font-size:38px;margin:6px 0 4px">Expedición física<br><span style="color:var(--acc)">Misión Energía</span></h1>`;
+const IGW=isIG?`<div class="fb warn" style="margin:8px 0"><b>Abrilo en Chrome.</b> Desde Instagram el juego puede andar mal o no guardar tus resultados. Tocá los tres puntitos de arriba y elegí "Abrir en el navegador".</div>`:'';
+function intro(){show(`<div class="kick">Cargando la expedición…</div>${HEAD}`);
+ const qp=new URLSearchParams(location.search),c=(qp.get('c')||'').trim().toUpperCase();if(c&&c!==LS('exp-curso')){LS('exp-curso',c);if(LS('exp-alumno-curso')!==c)LS('exp-alumno',null)}
+ const code=LS('exp-curso'),aid=LS('exp-alumno');
+ (async()=>{try{
+   if(aid){const r=await rpc('exp_alumno_ok',{p_alumno:aid});online=true;if(r&&r.length){alumno={id:aid,nombre:r[0].nombre,apellido:r[0].apellido,curso:r[0].curso};nick=alumno.nombre;return welcome()}LS('exp-alumno',null)}
+   if(code){const r=await rpc('exp_curso_info',{p_codigo:code});online=true;if(r&&r.length)return regForm(code,r[0]);LS('exp-curso',null);return libre('El código de curso no existe. Pedile a tu profe el link de nuevo.')}
+   libre()}catch(e){libre()}})()}
+function welcome(){flushCola();show(`<div class="kick">${esc(alumno.curso)}</div>${HEAD}<p style="font-size:18px">¡Hola, <b>${esc(alumno.nombre)}</b>! Tus resultados se guardan y le llegan a tu profe.</p>${IGW}<p style="margin:12px 0 0">Elegí tu aventura:</p><div class="row" style="margin-top:8px"><button class="btn" id="go1">⚡ Misión Energía</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ Montaña</a><a class="btn ghost" href="bosque.html" style="text-decoration:none;display:inline-flex;align-items:center">🌲 Bosque</a></div><p style="color:var(--mute);font-size:14px">¿No sos ${esc(alumno.nombre)} ${esc(alumno.apellido)}? <a href="#" id="notme" style="color:var(--sky)">Anotarme con otro nombre</a></p><p style="color:var(--mute);font-size:14px;margin-bottom:0">Caminás con el joystick (o con las flechas). Arrastrá la pantalla para girar la cámara. Usá auriculares.</p>`);
+ $('#go1').onclick=startGame;$('#notme').onclick=e=>{e.preventDefault();LS('exp-alumno',null);alumno=null;intro()}}
+function regForm(code,cur){show(`<div class="kick">Inscripción · ${esc(cur.nombre)}${cur.escuela?' · '+esc(cur.escuela):''}</div>${HEAD}${IGW}<form id="rf"><div style="display:grid;gap:8px"><input id="rn" maxlength="40" placeholder="Nombre" aria-label="Nombre" autocomplete="given-name" required><input id="ra" maxlength="40" placeholder="Apellido" aria-label="Apellido" autocomplete="family-name" required><input id="rc" inputmode="tel" maxlength="20" placeholder="Celular (opcional, ej: 2604123456)" aria-label="Celular" autocomplete="tel"></div>
+ <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;color:var(--mute)"><input type="checkbox" id="rk" style="width:24px;height:24px;min-height:24px;padding:0;flex:none;margin-top:2px;accent-color:#ff6b1a"><span>Acepto que el profe guarde mi celular <b>solo para armar el grupo de WhatsApp de la materia</b>. Si soy menor de edad, lo hablé con un adulto responsable. Se borra al terminar el año.</span></label>
+ <div class="row"><button class="btn">Anotarme y empezar</button></div><div id="rm"></div></form><p style="color:var(--mute);font-size:13px;margin-bottom:0">Tu nombre y tus resultados solo los ve tu profe.</p>`);
+ $('#rf').onsubmit=async e=>{e.preventDefault();const n=$('#rn').value.trim(),a=$('#ra').value.trim(),cel=$('#rc').value.trim(),k=$('#rk').checked;
+  if(n.length<2||a.length<2){$('#rm').innerHTML='<div class="fb warn">Escribí tu nombre y tu apellido.</div>';return}
+  if(cel&&!k){$('#rm').innerHTML='<div class="fb warn">Si dejás tu celular, tildá la autorización. Si no, dejalo vacío.</div>';return}
+  $('#rf button').disabled=true;$('#rm').innerHTML='<div style="margin-top:8px">Anotándote…</div>';
+  try{const id=await rpc('exp_registrar',{p_codigo:code,p_nombre:n,p_apellido:a,p_celular:cel||null,p_autoriza:k});LS('exp-alumno',id);LS('exp-alumno-curso',code);alumno={id,nombre:n,apellido:a,curso:cur.nombre};nick=n;SFX.ok();welcome()}
+  catch(err){$('#rf button').disabled=false;const m=String(err.message||'');$('#rm').innerHTML=`<div class="fb bad">${m.includes('celular')?'Revisá el número de celular (solo números, con característica).':m.includes('lleno')?'El curso ya está completo. Avisale a tu profe.':'No se pudo anotar. Revisá la conexión y probá de nuevo.'}</div>`}}}
+function libre(msg){show(`<div class="kick">Modo libre</div>${HEAD}${msg?`<div class="fb warn" style="margin:8px 0">${esc(msg)}</div>`:''}${IGW}<p style="color:var(--mute)">Villa Payén, un pueblo del sur de Mendoza, se quedó sin luz. Aprendé sobre energías, radiaciones y energía nuclear, y devolvele la luz al pueblo.</p><form id="hf"><input id="nk" maxlength="20" placeholder="Tu apodo de explorador" aria-label="Apodo" value="${esc(nick)}"><div class="row"><button class="btn">⚡ Comenzar la misión</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ Montaña</a><a class="btn ghost" href="bosque.html" style="text-decoration:none;display:inline-flex;align-items:center">🌲 Bosque</a></div></form><p style="color:var(--mute);font-size:13px;margin-bottom:0">Jugando sin el link de tu profe, los resultados no se guardan.</p>`);
+ $('#hf').onsubmit=e=>{e.preventDefault();nick=$('#nk').value.trim()||'Explorador';LS('bp3d-nick',nick);startGame()}}
+
+/* ---------- LA VOZ QUE LEE ---------- */
+let voz=null;const canSpeak='speechSynthesis' in window;
+function pickVoice(){if(!canSpeak)return null;const vs=speechSynthesis.getVoices();const pref=['es-AR','es-419','es-US','es-MX','es-ES','es'];for(const p of pref){const v=vs.find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(p.toLowerCase()));if(v)return v}return null}
+if(canSpeak){voz=pickVoice();speechSynthesis.onvoiceschanged=()=>{voz=pickVoice()}}
+function hablar(txt,onEnd){if(!canSpeak||muted){onEnd&&onEnd();return}try{speechSynthesis.cancel();const parts=txt.match(/[^.!?]+[.!?]*/g)||[txt];let i=0;
+ const next=()=>{if(i>=parts.length){onEnd&&onEnd();return}const u=new SpeechSynthesisUtterance(parts[i++].replace(/·/g,' por ').replace(/=/g,' igual a ').trim());u.lang=voz?voz.lang:'es-AR';if(voz)u.voice=voz;u.rate=1;u.pitch=1;u.onend=next;u.onerror=()=>{};speechSynthesis.speak(u)};next()}catch(e){onEnd&&onEnd()}}
+function callar(){if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- FICHAS (explicación breve) ---------- */
+const DIAG1=`<svg viewBox="0 0 520 150" style="width:100%;max-width:520px;display:block;margin:8px auto" aria-label="Esquema de una central térmica">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd166"/></marker></defs>
+<g font-family="Rajdhani,sans-serif" font-size="15" fill="#e8eefc" text-anchor="middle">
+<rect x="6" y="40" width="82" height="64" rx="10" fill="#3a1f12" stroke="#ff8a3d" stroke-width="2"/><path d="M47 92c-14-10-4-22 0-34 6 10 16 18 0 34z" fill="#ff7a1a"/><path d="M47 92c-6-6-2-12 0-18 3 6 8 10 0 18z" fill="#ffd166"/><text x="47" y="124">Quemador</text>
+<rect x="112" y="40" width="82" height="64" rx="10" fill="#1d3557" stroke="#8ab4f8" stroke-width="2"/><path d="M135 60q8 -10 0 -20M153 60q8 -10 0 -20M171 60q8 -10 0 -20" stroke="#dfe7f5" stroke-width="3" fill="none"/><rect x="128" y="66" width="50" height="26" rx="4" fill="#4cc3ff" opacity=".7"/><text x="153" y="124">Caldera: vapor</text>
+<rect x="218" y="40" width="82" height="64" rx="10" fill="#22303f" stroke="#9aa3ad" stroke-width="2"/><g transform="translate(259 72)"><circle r="22" fill="none" stroke="#9aa3ad" stroke-width="3"/><path d="M0-20L6 0 0 20-6 0z M-20 0L0 6 20 0 0-6z" fill="#cfd6dd"/></g><text x="259" y="124">Turbina</text>
+<rect x="324" y="40" width="82" height="64" rx="10" fill="#22303f" stroke="#3ddc97" stroke-width="2"/><circle cx="365" cy="72" r="20" fill="#2f6e9a"/><text x="365" y="78" font-size="20" fill="#ffd166">⚡</text><text x="365" y="124">Generador</text>
+<g transform="translate(470 40)"><path d="M0 0L-16 64M0 0L16 64M-11 22H11M-14 40H14" stroke="#cfd6dd" stroke-width="3"/><text x="0" y="84">Al pueblo</text></g>
+<path d="M90 72H108M196 72H214M302 72H320M408 72H446" stroke="#ffd166" stroke-width="3" marker-end="url(#ar)"/></g></svg>`;
+const FICHAS={1:{t:'Energías no renovables',k:'Mundo 1 · Explicación breve',
+ ideas:['Son fuentes que la naturaleza tarda <b>millones de años</b> en formar y que gastamos mucho más rápido: <b>petróleo, gas natural, carbón y uranio</b>.','En el sur de Mendoza, en <b>Malargüe</b>, se extraen petróleo y gas.','<b>Central térmica:</b> se quema gas → el calor hace vapor → el vapor gira una turbina → la turbina mueve un generador → electricidad.','<b>Rendimiento:</b> en una central común solo un tercio, más o menos, de la energía del combustible sale como electricidad. El resto se pierde como calor.','Al quemar combustibles se libera <b>dióxido de carbono (CO₂)</b>, que aporta al calentamiento global.','La energía eléctrica se mide en <b>kilowatt hora</b>: <b>E = P · t</b>. Una estufa de 1000 W prendida 1 hora consume 1 kWh.'],
+ diag:DIAG1,
+ voz:'Energías no renovables. Son las fuentes de energía que la naturaleza tarda millones de años en formar, y que nosotros gastamos mucho más rápido: el petróleo, el gas natural, el carbón y el uranio. Acá, en el sur de Mendoza, en Malargüe, se extrae petróleo y gas. ¿Cómo se hace electricidad con gas? En una central térmica se quema el gas en una caldera. El calor convierte el agua en vapor. El vapor hace girar una turbina, y la turbina mueve un generador que produce la electricidad. Pero no toda la energía se aprovecha. En una central común, solo un tercio, más o menos, de la energía del combustible sale como electricidad. El resto se pierde como calor. A eso le llamamos rendimiento. Además, al quemar combustibles se libera dióxido de carbono, que aporta al calentamiento global. Para medir la energía eléctrica usamos el kilowatt hora. La energía es la potencia por el tiempo. Una estufa de mil watts prendida una hora consume un kilowatt hora.'}};
+function ficha(n,then){const f=FICHAS[n];phase='ficha';
+ show(`<div class="kick">${f.k}</div><h2 style="margin:4px 0 6px;font-size:26px">${f.t}</h2>${f.diag||''}<ul style="padding-left:20px;margin:8px 0">${f.ideas.map(i=>`<li style="margin:6px 0">${i}</li>`).join('')}</ul>
+ <div class="row" style="margin-top:10px"><button class="btn ghost" id="fz">${canSpeak?'🔊 Escuchar':'🔇 Tu celular no tiene voz'}</button><button class="btn" id="fg">Entendido: a la autoevaluación</button></div>${canSpeak?'<p style="color:var(--mute);font-size:13px;margin:8px 0 0">La voz lee la ficha. Si no se escucha, subí el volumen o tocá 🔊 Escuchar.</p>':''}`);
+ const fz=$('#fz');let on=false;const set=v=>{on=v;fz.textContent=on?'⏹ Parar la voz':'🔊 Escuchar'};
+ if(canSpeak){fz.onclick=()=>{if(on){callar();set(false)}else{set(true);hablar(f.voz,()=>set(false))}};setTimeout(()=>{if(phase==='ficha'){set(true);hablar(f.voz,()=>set(false))}},400)}else fz.disabled=true;
+ $('#fg').onclick=()=>{callar();SFX.click();hide();then()}}
+
+/* ---------- AUTOEVALUACIÓN (aprobar 3 de 5) ---------- */
+const shuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const AUTO={1:()=>{const mc=shuf([
+  {t:'¿Cuál de estas fuentes <b>no</b> es renovable?',o:['Gas natural','El viento','El sol','El agua de un río'],e:'El gas natural tardó millones de años en formarse bajo tierra: lo gastamos mucho más rápido de lo que se repone.'},
+  {t:'En una central térmica, ¿qué hace girar la turbina?',o:['El vapor de agua','El humo de la chimenea','El gas sin quemar','Un motor eléctrico'],e:'El calor del gas convierte el agua en vapor a presión, y ese vapor empuja las paletas de la turbina.'},
+  {t:'¿Por qué decimos que el petróleo es no renovable?',o:['Porque tarda millones de años en formarse','Porque contamina','Porque es caro','Porque está bajo tierra'],e:'"No renovable" habla del tiempo: se forma en millones de años y se gasta en pocos.'},
+  {t:'¿Qué gas liberan los combustibles al quemarse que aporta al calentamiento global?',o:['Dióxido de carbono (CO₂)','Oxígeno','Nitrógeno','Helio'],e:'Al quemar gas, petróleo o carbón, el carbono se combina con el oxígeno y forma CO₂.'},
+  {t:'Que una central tenga un rendimiento del 35 % quiere decir que…',o:['de cada 100 J del combustible, 35 J salen como electricidad','funciona el 35 % del día','gasta 35 litros por hora','pierde el 35 % de la electricidad en los cables'],e:'Rendimiento = energía útil ÷ energía que entra. El resto se pierde, sobre todo como calor.'}]).slice(0,3);
+ const P=pick([1000,1500,2000,2500]),t=pick([2,3,4,5]),Ein=pick([100,200,400]),ef=pick([30,35,40]);
+ const calc=[{t:`Una estufa eléctrica de <b>${fmt(P,0)} W</b> está prendida <b>${t} horas</b>. ¿Cuántos kWh consume?`,u:'kWh',a:P*t/1000,e:`E = P · t = ${fmt(P/1000,1)} kW · ${t} h = ${fmt(P*t/1000,1)} kWh. Ojo: primero pasá los W a kW (÷ 1000).`},
+  {t:`A una central entran <b>${Ein} MJ</b> de energía del gas y salen <b>${fmt(Ein*ef/100,0)} MJ</b> de electricidad. ¿Cuál es su rendimiento, en %?`,u:'%',a:ef,e:`Rendimiento = ${fmt(Ein*ef/100,0)} ÷ ${Ein} = ${fmt(ef/100,2)} → ${ef} %.`}];
+ return [...mc.map(q=>({...q,mc:true,ok:q.o[0],o:shuf(q.o)})),...calc]}};
+function autoeval(n,then){const Q=AUTO[n]();let k=0,good=0,wrongs=[];phase='auto';
+ const render=()=>{const q=Q[k];show(`<div class="kick">Autoevaluación · Mundo ${n} · pregunta ${k+1} de 5</div><div class="bar" style="margin:6px 0 10px"><i style="width:${k/5*100}%;background:var(--acc)"></i></div><p style="font-size:18px;margin:6px 0 12px">${q.t}</p>
+  ${q.mc?`<div style="display:grid;gap:8px">${q.o.map((o,i)=>`<button class="btn ghost ao" data-i="${i}" style="text-align:left;width:100%">${o}</button>`).join('')}</div>`:`<form id="af" style="display:flex;gap:8px;align-items:center"><input id="aa" inputmode="decimal" autocomplete="off" placeholder="Tu respuesta" style="flex:1"><b>${q.u}</b></form><button class="btn" id="ab" style="width:100%;margin-top:10px">Comprobar</button>`}<div class="msg" id="am2"></div>`);
+  const fin=(ok,given)=>{if(ok)good++;else wrongs.push(q.t.replace(/<[^>]+>/g,''));ok?SFX.ok():SFX.bad();$('#am2').innerHTML=`<p style="margin:10px 0 4px"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'¡Correcto!':'No es correcta.'}</b> ${q.mc?(ok?'':'La respuesta es: <b>'+q.ok+'</b>.'):(ok?'':'La respuesta es <b>'+fmt(q.a,2)+' '+q.u+'</b>.')}</p><p style="margin:0;color:var(--mute)">${q.e}</p><button class="btn" id="an" style="width:100%;margin-top:10px">${k<4?'Siguiente':'Ver resultado'}</button>`;
+   document.querySelectorAll('.ao,#ab').forEach(b=>b.disabled=true);if($('#aa'))$('#aa').disabled=true;$('#an').onclick=()=>{SFX.click();k++;k<5?render():result()}};
+  if(q.mc)document.querySelectorAll('.ao').forEach(b=>b.onclick=()=>{const o=q.o[+b.dataset.i];b.style.borderColor=o===q.ok?'var(--ok)':'var(--bad)';document.querySelectorAll('.ao').forEach(x=>{if(q.o[+x.dataset.i]===q.ok)x.style.borderColor='var(--ok)'});fin(o===q.ok)});
+  else{const go=e=>{e&&e.preventDefault();const v=parseNum($('#aa').value);if(isNaN(v)){$('#aa').focus();return}fin(nearV(v,q.a))};$('#af').onsubmit=go;$('#ab').onclick=go;setTimeout(()=>$('#aa')&&$('#aa').focus(),50)}};
+ const result=()=>{const ok=good>=3;saveRes(AUTO_STN[n-1],good*20,100,good>=5?3:good>=4?2:good>=3?1:0,wrongs);
+  show(`<div class="kick">Autoevaluación · Mundo ${n}</div><h2 style="font-size:30px;margin:6px 0">${good} de 5 ${ok?'✅':'❌'}</h2><p>${ok?'¡Aprobaste! Ahora sí: a jugar.':'Necesitás 3 de 5 para entrar al juego. Volvé a escuchar la explicación y probá de nuevo con preguntas nuevas.'}</p><div class="row"><button class="btn" id="ar2">${ok?'A jugar':'Volver a la explicación'}</button></div>`);
+  ok?SFX.win():SFX.bad();$('#ar2').onclick=()=>{hide();ok?then():ficha(n,()=>autoeval(n,then))}};
+ render()}
+
+/* ---------- FLUJO DEL JUEGO ---------- */
+const lvlName=n=>['','Mundo 1 · No renovables','Mundo 2 · Renovables','Mundo 3 · Radiaciones','Mundo 4 · Nuclear'][n];
+function startGame(){ac();startAmb();SFX.click();hide();phase='cine';cineT=0;const h=location.hash;
+ const jump={'#estacion1':startSt1,'#estacion2':startSt2,'#estacion3':startSt3,'#mundo1':()=>ficha(1,()=>autoeval(1,walk1)),'#paseo':walk1};if(jump[h]){setTimeout(jump[h],300);return}
+ setTimeout(()=>radio(`Cooperativa Eléctrica de Villa Payén a ${nick}: te habla Julián, el ingeniero. Se cortó el gasoducto y el pueblo se quedó sin luz. Te necesitamos. Primero, lo que tenés que saber.`,4800),600);
+ setTimeout(()=>ficha(1,()=>autoeval(1,walk1)),5200)}
+let goal=null;
+function walk1(){phase='play';$('.lvl').textContent=lvlName(1);goal={x:GX+5,z:GZ+7,f:startSt1,txt:'los tanques de gas'};beacon.visible=true;
+ radio(`¡Aprobado! Ahora caminá por el pueblo hasta los tanques de gas (seguí la luz verde). Si ves lamparitas tiradas, juntalas: las vamos a necesitar.`,5000)}
+const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,30,16,1,true),new THREE.MeshBasicMaterial({color:0x3ddc97,transparent:true,opacity:.25,blending:THREE.AdditiveBlending,depthWrite:false}));beacon.visible=false;scene.add(beacon);
+
+/* ---------- ESTACIONES (comunes) ---------- */
+let stCam=null,mark={p:0,m:0,e:0};const stRes=[];
+const act=$('#act');
+function stationDone(name,note,next){const p=pts-mark.p,m=maxPts-mark.m,e=errs.slice(mark.e);mark={p:pts,m:maxPts,e:errs.length};const f=m?p/m:1,n=f>=.9?3:f>=.6?2:1;stRes.push({name,p,m,n});saveRes(name,p,m,n,e);SFX.win();
+ show(`<div class="kick">Estación completada</div><h2 style="font-size:32px;margin:6px 0">${name}</h2><div class="stars">${[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')}</div><p style="font-family:Rajdhani;font-size:26px;margin:4px 0">${p} / ${m} pts</p><p>${note}</p>${e.length?`<p>Para repasar: ${e.join('; ')}.</p>`:'<p>¡Sin errores, impecable!</p>'}<div class="row"><button class="btn" id="nx">Seguir la expedición</button></div>`);
+ $('#nx').onclick=()=>{SFX.click();hide();next()}}
+function goTo(x,z,lx,lz,cam,lk,lvl){guaShot=false;$('#fade').style.opacity=1;setTimeout(()=>{document.body.classList.add('stm');hero.position.set(x,H(x,z),z);hero.rotation.y=Math.atan2(lx-x,lz-z);
+ stCam={pos:cam,look:lk};camPos.copy(cam);look.copy(lk);$('.lvl').textContent=lvl;$('#fade').style.opacity=0},700)}
+function actScore(f){maxPts+=100;pts+=Math.max(40,100-30*f);showPts()}
+const mat2=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function surface(){}
+
+/* ---------- ESTACIÓN 1: LA RESERVA DE GAS ---------- */
+const R1=pick([12000,15000,18000]),C1=pick([1500,1800,2000]),D1=pick([20,25]),T1=2500,N1=Math.ceil((C1*D1-R1)/T1);
+const trucks=[];for(let i=0;i<22;i++){const g=new THREE.Group();const cab=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.3),mat2(0xd7263d,.5,.3));cab.position.set(0,1,1.6);g.add(cab);
+ const tk=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,3,16),mat2(0xe8edf2,.35,.4));tk.rotation.x=Math.PI/2;tk.position.set(0,1.05,-.6);g.add(tk);[[-.6,1.6],[.6,1.6],[-.6,-1.2],[.6,-1.2]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.25,14),mat2(0x161616,.9));w.rotation.z=Math.PI/2;w.position.set(x,.32,z);g.add(w)});
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.visible=false;scene.add(g);trucks.push(g)}
+function parkTrucks(n){trucks.forEach((t,i)=>{t.visible=i<n;const row=Math.floor(i/6),col=i%6;const x=GX+9+col*1.7,z=GZ+4-row*4.4;t.position.set(x,H(x,z),z)})}
+const Q11={k:'Antes de pedir los camiones',t:`Los tanques tienen <b>${fmt(R1,0)} m³</b> de gas y el pueblo gasta <b>${fmt(C1,0)} m³ por día</b>. ¿Para cuántos días alcanza la reserva?`,u:'días',a:R1/C1,topic:'Duración de una reserva: días = reserva ÷ consumo diario',
+ h:'Dividí la reserva por lo que se gasta en un día.',sol:[`días = ${fmt(R1,0)} ÷ ${fmt(C1,0)}`,`= ${fmt(R1/C1,1)} días`]};
+const Q12={k:'Para el informe de la cooperativa',t:`Si el pueblo <b>ahorrara un 20 %</b> (gastando ${fmt(C1*.8,0)} m³ por día), ¿para cuántos días alcanzaría la reserva sola?`,u:'días',a:R1/(C1*.8),topic:'El ahorro estira una reserva no renovable',
+ h:'Mismo cálculo con el nuevo consumo: reserva ÷ consumo con ahorro.',sol:[`Consumo con ahorro: ${fmt(C1,0)} · 0,8 = ${fmt(C1*.8,0)} m³/día`,`días = ${fmt(R1,0)} ÷ ${fmt(C1*.8,0)} = ${fmt(R1/(C1*.8),1)} días`,`Ahorrar no crea gas, pero hace que lo que hay dure más.`]};
+function startSt1(){phase='st';beacon.visible=false;goal=null;parkTrucks(0);setGas(R1/(R1+N1*T1));goTo(GX+6,GZ+9,GX,GZ,new THREE.Vector3(GX+15,GY+7.5,GZ+17),new THREE.Vector3(GX+4,GY+2.2,GZ-1),lvlName(1)+' · Estación 1 · La reserva de gas');
+ setTimeout(()=>{radio(`Repararán el gasoducto en ${D1} días. Hasta entonces, el pueblo depende de esta reserva y de los camiones de gas que pidamos. Cada camión trae ${fmt(T1,0)} m³.`,4800);setTimeout(()=>ask(Q11,st1Play),4000)},900)}
+function st1Play(){let fl=0,busy=false,done=false;
+ act.style.display='block';act.innerHTML=`<div class="kick">Pedí los camiones de gas</div><div style="font-size:15px">Reserva: <b>${fmt(R1,0)} m³</b>. Consumo: <b>${fmt(C1,0)} m³/día</b>. Faltan <b>${D1} días</b>. Cada camión: <b>${fmt(T1,0)} m³</b>. La municipalidad paga como máximo <b>${N1+1} camiones</b>.</div><input type="range" id="tsl" min="0" max="20" step="1" value="2" aria-label="Camiones" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="font-size:15px">Camiones: <b id="tv">2</b></div><button class="btn" id="go1b" style="width:100%;margin-top:8px">Simular los ${D1} días</button><div class="msg" id="am"></div>`;
+ const sl=$('#tsl');sl.oninput=()=>{if(busy||done)return;$('#tv').textContent=sl.value;parkTrucks(+sl.value);tone(120,.15,'sawtooth',.05,0,90)};parkTrucks(2);
+ $('#go1b').onclick=()=>{if(busy||done)return;const n=+sl.value;if(n>N1+1){SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">Demasiados.</b> La municipalidad paga como máximo ${N1+1} camiones.`;fl++;return}
+  busy=true;SFX.truck();const tot=R1+n*T1;let t0=performance.now();setTownLight(1);
+  const f=now=>{const day=Math.min(D1,(now-t0)/4000*D1),left=tot-day*C1,fr=Math.max(0,left)/(R1+(N1+1)*T1);setGas(fr);$('#am').innerHTML=`Día <b>${Math.floor(day)}</b> de ${D1} · Quedan <b>${fmt(Math.max(0,left),0)} m³</b>`;
+   if(left<=0){setTownLight(0);SFX.spark();busy=false;fl++;$('#am').innerHTML=`<b style="color:var(--bad)">¡Apagón!</b> El gas se terminó el día ${Math.floor(tot/C1)}. Con ${n} camiones no alcanza.`;return}
+   if(day<D1)return requestAnimationFrame(f);done=true;busy=false;SFX.ok();actScore(fl);if(fl>=2)errs.push('Calcular cuánto combustible hace falta para un período');
+   $('#am').innerHTML=`<b style="color:var(--ok)">¡Llegaron al día ${D1}!</b> Con ${n} camiones sobraron ${fmt(left,0)} m³.`;setTownLight(1/3);
+   setTimeout(()=>{radio(`¡Bien! El pueblo aguanta hasta que arreglen el gasoducto. Pero ojo: el gas no se renueva. Cuando se acaba, se acaba.`,4200);setTimeout(()=>{act.style.display='none';ask(Q12,()=>stationDone('La reserva de gas','Una fuente no renovable se agota: hay que calcular cuánto dura y cuidarla.',startSt2))},3200)},700)};requestAnimationFrame(f)}}
+
+/* ---------- ESTACIÓN 2: LA CENTRAL TÉRMICA ---------- */
+const P2=pick([2,2.5,3]),EG=10,EF=.35,QN=P2*1000/(EG*EF),QMAX=(P2+.25)*1000/(EG*EF);
+const Q21={k:'Antes de abrir la válvula',t:`Cada m³ de gas tiene unos <b>${EG} kWh</b> de energía. La central tiene un rendimiento del <b>35 %</b>. ¿Cuántos kWh de electricidad se obtienen de 1 m³ de gas?`,u:'kWh',a:EG*EF,topic:'Rendimiento: energía útil = energía que entra × rendimiento',
+ h:'Multiplicá la energía del gas por el rendimiento (35 % = 0,35).',sol:[`E útil = ${EG} kWh · 0,35`,`= ${fmt(EG*EF,1)} kWh por m³`,`El resto (${fmt(EG*(1-EF),1)} kWh) se pierde como calor.`]};
+const Q22={k:'La noche del pueblo',t:`La central entrega <b>${fmt(P2,1)} MW</b> durante una noche de <b>10 horas</b>. ¿Cuántos kWh de electricidad produce? (1 MW = 1000 kW)`,u:'kWh',a:P2*1000*10,topic:'E = P · t con megawatts',
+ h:'Pasá los MW a kW y multiplicá por las horas.',sol:[`P = ${fmt(P2,1)} MW = ${fmt(P2*1000,0)} kW`,`E = ${fmt(P2*1000,0)} kW · 10 h = ${fmt(P2*10000,0)} kWh`]};
+const Q23={k:'Bonus: el costo invisible',t:`Quemar 1 m³ de gas libera unos <b>2 kg de CO₂</b>. Si la central quema <b>600 m³ por hora</b> durante 10 horas, ¿cuántos kg de CO₂ libera?`,u:'kg',a:12000,topic:'Emisiones de CO₂ de una central térmica',
+ h:'Primero calculá cuántos m³ se queman en total; después multiplicá por 2 kg.',sol:['Gas quemado: 600 m³/h · 10 h = 6000 m³','CO₂ = 6000 · 2 kg = 12 000 kg','¡12 toneladas en una sola noche!']};
+function startSt2(){phase='st';smokeAmt=.15;goTo(PX-7,PZ+8,PX,PZ,new THREE.Vector3(PX-15,PY+8.5,PZ+19),new THREE.Vector3(PX+.5,PY+4.5,PZ-1),lvlName(1)+' · Estación 2 · La central térmica');
+ setTimeout(()=>{radio(`Con el gas asegurado, hay que prender la central térmica. Esta noche el pueblo necesita ${fmt(P2,1)} MW. Si te quedás corto, hay cortes; si te pasás, la turbina se sobrecarga.`,5000);setTimeout(()=>ask(Q21,st2Play),4200)},900)}
+let flySp=0;
+function st2Play(){let fl=0,done=false,lastB=0,tried=0;
+ act.style.display='block';act.innerHTML=`<div class="kick">Regulá la válvula de gas</div><div style="font-size:15px">Demanda: <b>${fmt(P2,1)} MW</b>. La turbina aguanta hasta <b>${fmt(P2+.25,2)} MW</b>. Cada m³ da ${fmt(EG*EF,1)} kWh de electricidad.</div><input type="range" id="qsl" min="0" max="1200" step="10" value="300" aria-label="Caudal de gas" style="padding:0;border:0;background:none;accent-color:var(--acc);height:44px;margin-top:6px"><div style="font-size:15px">Caudal: <b id="qv">300</b> m³/h → <b id="pv">${fmt(300*EG*EF/1000,2)}</b> MW</div><button class="btn" id="go2" style="width:100%;margin-top:8px">Conectar al pueblo</button><div class="msg" id="am"></div>`;
+ const sl=$('#qsl');const upd=()=>{const q=+sl.value,pw=q*EG*EF/1000;$('#qv').textContent=q;$('#pv').textContent=fmt(pw,2);smokeAmt=.15+q/1200*.85;flySp=q/40;if(performance.now()-lastB>120){tone(60+q/12,.12,'sawtooth',.03,0,50);lastB=performance.now()}};sl.oninput=()=>{if(!done)upd()};upd();
+ $('#go2').onclick=()=>{if(done)return;const q=+sl.value,pw=q*EG*EF/1000;
+  if(q<QN-.5){tried++;fl++;SFX.bad();setTownLight(Math.min(.6,pw/P2*.6));$('#am').innerHTML=`<b style="color:var(--bad)">No alcanza.</b> ${q} m³/h dan ${fmt(pw,2)} MW y el pueblo necesita ${fmt(P2,1)} MW. Hay barrios sin luz.`;return}
+  if(q>QMAX+.5){tried++;fl++;SFX.spark();SFX.strain();setTownLight(0);$('#am').innerHTML=`<b style="color:var(--bad)">¡Sobrecarga!</b> ${fmt(pw,2)} MW superan lo que aguanta la turbina. Saltaron las protecciones.`;return}
+  done=true;SFX.hum();SFX.ok();actScore(fl);if(fl>=2)errs.push('Usar el rendimiento para calcular el combustible necesario');setTownLight(2/3);
+  $('#am').innerHTML=`<b style="color:var(--ok)">¡Luz!</b> ${q} m³/h → ${fmt(pw,2)} MW. La demanda está cubierta. Mirá la chimenea: todo ese humo es el CO₂ que se va al aire.`;
+  setTimeout(()=>{radio(`¡El pueblo tiene luz! Pero mirá la chimenea. Necesitamos ${fmt(QN,0)} m³ de gas por hora: dos tercios de esa energía se van como calor.`,4500);setTimeout(()=>{act.style.display='none';ask(Q22,()=>ask(Q23,()=>stationDone('La central térmica','Una central térmica pierde gran parte de la energía como calor y libera CO₂.',startSt3)))},3600)},800)}}
+
+/* ---------- ESTACIÓN 3: LA CUENTA DE LA LUZ ---------- */
+const GMAX=3000,KWHP=pick([120,150,180]);
+const APS=[{n:'Heladera',w:150,req:1,ic:'🧊'},{n:'Bomba de agua',w:750,req:1,ic:'🚰'},{n:'Luces LED (4)',w:40,req:1,ic:'💡'},{n:'Estufa eléctrica',w:2000,req:1,ic:'🔥'},{n:'Televisor',w:100,ic:'📺'},{n:'Pava eléctrica',w:2200,ic:'🫖'},{n:'Microondas',w:1200,ic:'📦'},{n:'Cargador',w:10,ic:'🔌'}];
+const NEED3=APS.filter(a=>a.req).reduce((s,a)=>s+a.w,0);
+const Q31={k:'Antes de enchufar',t:`Una pava eléctrica de <b>2200 W</b> funciona <b>6 minutos</b>. ¿Cuántos kWh consume?`,u:'kWh',a:.22,topic:'E = P · t con minutos (pasar a horas)',
+ h:'Pasá los W a kW y los minutos a horas (6 min = 0,1 h).',sol:['P = 2200 W = 2,2 kW','t = 6 min = 0,1 h','E = 2,2 · 0,1 = 0,22 kWh']};
+const Q32={k:'La cuenta de doña Rosa',t:`Lo que dejaste enchufado suma <b>${fmt(NEED3,0)} W</b> y funciona <b>5 horas</b>. ¿Cuántos kWh consume?`,u:'kWh',a:NEED3*5/1000,topic:'Energía consumida por varios artefactos',
+ h:'Sumá las potencias (ya está hecho), pasá a kW y multiplicá por las horas.',sol:[`P = ${fmt(NEED3,0)} W = ${fmt(NEED3/1000,2)} kW`,`E = ${fmt(NEED3/1000,2)} · 5 = ${fmt(NEED3*5/1000,1)} kWh`]};
+const Q33={k:'¿Cuánto sale?',t:`Si el kWh cuesta <b>$ ${KWHP}</b>, ¿cuánto cuesta esa energía (${fmt(NEED3*5/1000,1)} kWh)?`,u:'$',a:NEED3*5/1000*KWHP,topic:'Costo de la energía eléctrica',
+ h:'Multiplicá los kWh por el precio de cada kWh.',sol:[`Costo = ${fmt(NEED3*5/1000,1)} kWh · $ ${KWHP}`,`= $ ${fmt(NEED3*5/1000*KWHP,0)}`,`La estufa eléctrica es casi todo el gasto: ${fmt(2000/NEED3*100,0)} %.`]};
+function startSt3(){phase='st';const h=houses.reduce((a,b)=>Math.hypot(b.g.position.x-RX3,b.g.position.z-RZ3)<Math.hypot(a.g.position.x-RX3,a.g.position.z-RZ3)?b:a);
+ goTo(RX3-6.4,RZ3+2.2,RX3-3.5,RZ3+3.4,new THREE.Vector3(RX3-7.5,H(RX3,RZ3)+3.4,RZ3+9.5),new THREE.Vector3(RX3-2.2,H(RX3,RZ3)+1.4,RZ3+1.5),lvlName(1)+' · Estación 3 · La cuenta de la luz');
+ setTimeout(()=>{radio(`En las casas de las afueras todavía no llega la red. Doña Rosa tiene un generador que da como máximo ${fmt(GMAX,0)} W. Ayudala a elegir qué enchufar.`,4600);setTimeout(()=>ask(Q31,st3Play),3800)},900)}
+function st3Play(){let fl=0,done=false;const on=new Set();
+ const draw=()=>{const tot=[...on].reduce((s,i)=>s+APS[i].w,0);act.innerHTML=`<div class="kick">¿Qué enchufamos?</div><div style="font-size:15px">Generador: hasta <b>${fmt(GMAX,0)} W</b>. Hacen falta sí o sí: heladera, bomba de agua, luces y calefacción.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">${APS.map((a,i)=>`<button class="o2${on.has(i)?' on':''}" data-i="${i}" style="text-align:left"><b>${a.ic} ${a.n}</b><small>${fmt(a.w,0)} W</small></button>`).join('')}</div>
+  <div style="margin-top:8px;font-size:15px">Total: <b style="color:${tot>GMAX?'var(--bad)':'var(--ink)'}">${fmt(tot,0)} W</b> de ${fmt(GMAX,0)} W</div><div class="bar"><i style="width:${Math.min(100,tot/GMAX*100)}%;background:${tot>GMAX?'var(--bad)':'var(--ok)'}"></i></div>
+  <button class="btn" id="go3" style="width:100%;margin-top:8px">Arrancar el generador</button><div class="msg" id="am"></div>`;
+  act.querySelectorAll('.o2').forEach(b=>b.onclick=()=>{if(done)return;SFX.click();const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);draw()});
+  $('#go3').onclick=()=>{if(done)return;const tot=[...on].reduce((s,i)=>s+APS[i].w,0),miss=APS.filter((a,i)=>a.req&&!on.has(i));
+   if(tot>GMAX){fl++;SFX.spark();SFX.strain();$('#am').innerHTML=`<b style="color:var(--bad)">¡Saltó el generador!</b> ${fmt(tot,0)} W es más de lo que da (${fmt(GMAX,0)} W).`;return}
+   if(miss.length){fl++;SFX.bad();$('#am').innerHTML=`<b style="color:var(--bad)">Falta algo.</b> Doña Rosa necesita: ${miss.map(a=>a.n.toLowerCase()).join(', ')}.`;return}
+   done=true;SFX.hum();SFX.ok();actScore(fl);if(fl>=2)errs.push('Sumar potencias sin pasarse del límite');setTownLight(1);genOn=true;
+   $('#am').innerHTML=`<b style="color:var(--ok)">¡Funciona!</b> ${fmt(tot,0)} W de ${fmt(GMAX,0)} W. ${tot>NEED3?'Ojo: agregaste extras que no hacían falta.':'Justo lo necesario.'}`;
+   setTimeout(()=>{radio('¡Villa Payén tiene luz otra vez! Pero todo depende del gas, y el gas se termina. Mañana vamos a buscar energía que no se acabe.',4500);setTimeout(()=>{act.style.display='none';ask(Q32,()=>ask(Q33,()=>stationDone('La cuenta de la luz','La potencia de los artefactos se suma; la energía consumida es potencia por tiempo.',endWorld1)))},3600)},900)}};
+ act.style.display='block';draw()}
+let genOn=false;
+function endWorld1(){phase='end';SFX.win();show(`<div class="kick">Mundo 1 completo</div><h2 style="font-size:30px;margin:6px 0">¡Villa Payén tiene luz!</h2><p>Terminaste las energías no renovables con <b>${pts} puntos</b>.</p><p style="color:var(--mute)">Los mundos 2 (renovables), 3 (radiaciones) y 4 (nuclear) y la actividad final "La matriz del valle" están en construcción.</p><div class="row"><button class="btn" id="fr">Ver mi informe</button></div>`);$('#fr').onclick=finalRep}
+
+
+/* ---------- INFORME FINAL ---------- */
+function finalRep(){const tot=stRes.reduce((a,r)=>a+r.n,0);SFX.win();
+ show(`<div class="kick">Informe de autoevaluación</div><h1 style="font-size:34px;margin:6px 0">¡Bien hecho, ${esc(nick)}!</h1><p style="font-family:Rajdhani;font-size:26px;margin:0">${pts} / ${maxPts} pts · ${tot}/${stRes.length*3} ★</p>
+ ${stRes.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #2c4377;padding:10px 0;margin-top:6px"><span><b>${r.name}</b><br><small style="color:var(--mute)">${r.p} / ${r.m} pts</small></span><span style="color:var(--gold);font-size:22px;white-space:nowrap">${'★'.repeat(r.n)}<span style="color:#2c4377">${'★'.repeat(3-r.n)}</span></span></div>`).join('')}
+ ${compras?`<p style="color:var(--gold)">⏱ Compraste tiempo ${compras} ${compras===1?'vez':'veces'} (−${ptsGastados} pts).</p>`:''}<h3 style="font-size:20px;margin-top:14px">Qué repasar</h3>${errs.length?`<ul>${errs.map(e=>'<li>'+e+'</li>').join('')}</ul>`:'<p>Nada: resolviste todo. ¡Excelente!</p>'}
+ <p>💡 Lamparitas: <b>${nCrys}/8</b> · 📷 Fotos del guanaco: <b>${nFotos}</b> · 🔥 Mejor racha: <b>${bestR}</b></p><p style="color:var(--mute)">No renovables: se agotan y liberan CO₂. Una central térmica pierde gran parte de la energía como calor (rendimiento). La energía eléctrica se mide en kWh: <b>E = P · t</b>.</p>
+ <div class="row"><button class="btn" id="ag">Jugar de nuevo (datos nuevos)</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ Montaña</a><a class="btn ghost" href="bosque.html" style="text-decoration:none;display:inline-flex;align-items:center">🌲 Bosque</a></div>`);
+ $('#ag').onclick=()=>location.reload()}
+
+/* ---------- OBJETIVOS PARALELOS: lamparitas, guanaco y racha ---------- */
+let racha=0,bestR=0,nCrys=0,nFotos=0,guaShot=false;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+const crys=[],bulbM=new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffc94a,emissiveIntensity:1.1,roughness:.2,transparent:true,opacity:.92}),baseM=new THREE.MeshStandardMaterial({color:0x9aa3ad,metalness:.8,roughness:.3});
+LAMPS8.forEach(([x,z])=>{const g=new THREE.Group(),c=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),bulbM);b.scale.y=1.15;b.position.y=.42;const s=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.16,12),baseM);s.position.y=.18;c.add(b,s);b.castShadow=true;
+ const gl=new THREE.PointLight(0xffd070,.7,3);gl.position.y=.5;c.add(gl);c.position.y=.2;g.add(c);g.position.set(x,H(x,z),z);scene.add(g);crys.push({g,c,got:false})});
+function crysTick(dt,t){for(const k of crys){if(k.got)continue;k.c.rotation.y+=dt;k.c.position.y=.2+Math.sin(t*2+k.g.position.x)*.06;
+ if(Math.hypot(hero.position.x-k.g.position.x,hero.position.z-k.g.position.z)<1.3){k.got=true;k.g.visible=false;nCrys++;pts+=15;showPts();$('#crp').textContent='💡 '+nCrys+'/8';[1319,1760,2093].forEach((f,i)=>tone(f,.25,'sine',.08,i*.07));toast('💡 +15');if(nCrys===8)setTimeout(()=>toast('¡Todas las lamparitas! 💡'),1700)}}}
+// el guanaco
+const guan=new THREE.Group();scene.add(guan);
+{const br=mat(0xb07a45,.85),lt=mat(0xeadbc4,.85),dk=mat(0x3a2a1a,.8);const add=(g,m,x,y,z,p=guan)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+ const bd=add(new THREE.SphereGeometry(.45,16,12),br,0,1.15,0);bd.scale.set(.85,.8,1.55);const bl=add(new THREE.SphereGeometry(.4,14,10),lt,0,1.0,0);bl.scale.set(.8,.6,1.4);
+ const nk=add(new THREE.CylinderGeometry(.11,.16,1,10),br,0,1.75,.62);nk.rotation.x=-.25;const hd=new THREE.Group();hd.position.set(0,2.28,.78);guan.add(hd);add(new THREE.SphereGeometry(.15,12,10),dk,0,0,0,hd).scale.set(.85,.9,1.5);
+ [-1,1].forEach(s=>{const e=add(new THREE.ConeGeometry(.05,.2,6),dk,s*.08,.17,-.05,hd);e.rotation.z=-s*.25});const tl=add(new THREE.SphereGeometry(.1,8,6),br,0,1.25,-.72);
+ guan.userData.legs=[[-.17,.5],[.17,.5],[-.17,-.5],[.17,-.5]].map(([x,z])=>{const g=new THREE.Group();g.position.set(x,1.0,z);guan.add(g);const l=new THREE.Mesh(new THREE.CylinderGeometry(.05,.04,1,6),br);l.position.y=-.5;l.castShadow=true;g.add(l);return g});
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=1.1;guan.add(hit);guan.userData.hit=hit}
+let cA=0;const rayc=new THREE.Raycaster(),_m=new THREE.Vector2(),_hd=new THREE.Vector3(),_hp=new THREE.Vector3();
+function guaTick(dt,t){const st=!!stCam,ctr=st?stCam.look:hero.position;cA+=dt*(st?.12:.08);_hd.subVectors(ctr,cam.position);_hd.y=0;if(_hd.lengthSq()<1e-4)_hd.set(0,0,-1);_hd.normalize();const D=st?16:18,L=st?8:10,s=Math.sin(cA);
+ _hp.set(ctr.x+_hd.x*D-_hd.z*L*s,0,ctr.z+_hd.z*D+_hd.x*L*s);if(Math.abs(_hp.x)<5)_hp.x=_hp.x<0?-5:5;const px=guan.position.x,pz=guan.position.z;guan.position.set(_hp.x,H(_hp.x,_hp.z),_hp.z);
+ const vx=_hp.x-px,vz=_hp.z-pz;if(vx*vx+vz*vz>1e-6)guan.rotation.y=Math.atan2(vx,vz);guan.userData.legs.forEach((g,i)=>g.rotation.x=Math.sin(t*5+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*.35)}
+function tryPhoto(e){if(guaShot)return;const r=cv.getBoundingClientRect();_m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rayc.setFromCamera(_m,cam);
+ if(rayc.intersectObject(guan.userData.hit).length){guaShot=true;nFotos++;pts+=25;showPts();noise(.08,'highpass',3000,.4);tone(1800,.05,'square',.05,.06);$('#fade').style.transition='none';$('#fade').style.background='#fff';$('#fade').style.opacity=.85;
+  setTimeout(()=>{$('#fade').style.transition='';$('#fade').style.opacity=0;setTimeout(()=>$('#fade').style.background='',700)},80);toast('📷 ¡Foto del guanaco! +25')}}
+
+/* ---------- BUCLE ---------- */
+const shC=new THREE.Vector3(0,0,46);let cineT=0,stepAcc=0,lastT=performance.now(),walk=0;
+const camPos=new THREE.Vector3(18,9,52),look=new THREE.Vector3(0,3,0);
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
+let comp=null,bloom=null;
+if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass){try{const pr=R.getPixelRatio(),w2=R.capabilities.isWebGL2,opt={type:w2&&R.extensions.has('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType};
+ const rt=w2&&THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(innerWidth*pr,innerHeight*pr,opt):new THREE.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,opt);
+ comp=new THREE.EffectComposer(R,rt);comp.addPass(new THREE.RenderPass(scene,cam));bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.35,.55,.93);comp.addPass(bloom);
+ comp.addPass(new THREE.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec3 c=max(texture2D(tDiffuse,vUv).rgb,0.);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.12);c=mix(c*vec3(.94,1.,1.09),c*vec3(1.07,1.,.92),smoothstep(.25,.85,l));c=(c-.5)*1.07+.5;float d=distance(vUv,vec2(.5));c*=1.-.38*smoothstep(.38,.9,d);gl_FragColor=vec4(c,1.);}'}));
+ R.shadowMap.autoUpdate=false}catch(e){comp=null}}
+function resize2(){if(comp){comp.setSize(innerWidth,innerHeight);bloom.resolution.set(innerWidth/2,innerHeight/2)}}
+addEventListener('resize',()=>{resize();resize2()});resize();
+let perfT=0,perfN=0,perfS=0;
+function perf(rdt){perfS+=rdt;perfN++;perfT+=rdt;if(perfT<2.5)return;const avg=perfS/perfN;perfT=perfS=perfN=0;const pr=R.getPixelRatio();if(avg>.045&&pr>.8){R.setPixelRatio(Math.max(.75,pr-.25));resize();resize2()}}
+function tick(now){const rdt=(now-lastT)/1000,dt=Math.min(.05,rdt);lastT=now;if(rdt<1)perf(rdt);const t=now/1000;windU.value=t;
+ let mv=0;if(phase==='play'){const ixx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),izz=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
+  const mag=Math.min(1,Math.hypot(ixx,izz));if(mag>.12){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let mx=fx*-izz+rx*ixx,mz=fz*-izz+rz*ixx;const l=Math.hypot(mx,mz);mx/=l;mz/=l;
+   const sp=3.6*mag;let nx=Math.max(-24,Math.min(24,hero.position.x+mx*sp*dt)),nz=Math.max(-56,Math.min(40,hero.position.z+mz*sp*dt));
+   for(const h of houses){const dx=nx-h.g.position.x,dz=nz-h.g.position.z;if(Math.abs(dx)<3.4&&Math.abs(dz)<3.4){nx=hero.position.x;nz=hero.position.z}}
+   if(Math.hypot(nx-GX,nz-GZ)<6||Math.hypot(nx-PX,nz-(PZ-2))<6.5){nx=hero.position.x;nz=hero.position.z}
+   hero.position.x=nx;hero.position.z=nz;mv=sp;const tr=Math.atan2(mx,mz);let d=tr-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,dt*10);
+   stepAcc+=sp*dt;if(stepAcc>.8){stepAcc=0;SFX.step();doKick(nx,H(nx,nz),nz,4,0xb8a07a)}}
+  hero.position.y=H(hero.position.x,hero.position.z);crysTick(dt,t);
+  if(goal&&Math.hypot(hero.position.x-goal.x,hero.position.z-goal.z)<4){const f=goal.f;goal=null;f()}}
+ if(goal){beacon.position.set(goal.x,H(goal.x,goal.z)+15,goal.z);beacon.material.opacity=.18+.1*Math.sin(t*3)}
+ walk+=mv*dt*2.6;const sw=mv?Math.sin(walk)*.55:0;legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.8;armR.rotation.x=sw*.8;body.position.y=mv?Math.abs(Math.cos(walk))*.05:Math.sin(t*2)*.01;torso.scale.set(1+Math.sin(t*2)*.012,1,1+Math.sin(t*2)*.012);head.rotation.y=mv?0:Math.sin(t*.4)*.35;body.rotation.y=mv?Math.sin(walk)*.06:0;
+ for(let i=0;i<KN;i++){const v=kv[i];if(v[3]>0){v[3]-=dt;v[1]-=6*dt;kp[i*3]+=v[0]*dt;kp[i*3+1]+=v[1]*dt;kp[i*3+2]+=v[2]*dt;if(v[3]<=0)kp[i*3+1]=-50}}kg.attributes.position.needsUpdate=true;
+ if(model){mixer.update(dt);if(mv>2.95)anim3('Run',mv/4.2);else if(mv>.1)anim3('Walk',Math.max(.6,mv/1.75));else anim3('Idle');const ry=hero.rotation.y,bx=-Math.sin(ry),bz=-Math.cos(ry);if(spine&&mPack){spine.getWorldPosition(_v);mPack.position.set(_v.x+bx*.3,_v.y-.1,_v.z+bz*.3);mPack.rotation.y=ry}}
+ const lit=Math.round(townLight*100),sb=$('#stb');sb.style.width=lit+'%';sb.style.background=lit>66?'var(--ok)':lit>0?'var(--gold)':'var(--bad)';$('#stt').textContent=lit?lit+' %':'sin luz';$('#stt').style.color=lit>66?'var(--ok)':lit>0?'var(--gold)':'var(--bad)';
+ guaTick(dt,t);jacks.forEach((j,i)=>{const a=Math.sin(t*1.3+i*1.7)*.28;j.beam.rotation.z=a;j.cw.rotation.z=-a*1.5});if(flyW)flyW.rotation.x+=dt*flySp*(phase==='st'||townLight>.5?1:0);
+ smoke.forEach(k=>{k.life+=dt*.1;if(k.life>1)k.life-=1;const L=k.life;k.sp.material.opacity=Math.sin(L*Math.PI)*.5*smokeAmt;k.sp.material.map=DT;const sc=1.2+L*5*(.5+smokeAmt);k.sp.scale.set(sc,sc,1);k.sp.position.set(chimTop.x+L*4,chimTop.y+L*9,chimTop.z+L*1.5)});
+ if(genOn)gen3.position.y=H(gen3.position.x,gen3.position.z)+Math.sin(t*40)*.01;
+ const hp=hero.position;let tgt;if(phase==='intro'||phase==='ficha'||phase==='auto'){const a=t*.035;tgt=new THREE.Vector3(Math.sin(a)*30,9,-8+Math.cos(a)*34);look.lerp(new THREE.Vector3(0,3,-10),.05)}
+ else if(stCam){tgt=stCam.pos;look.lerp(stCam.look,Math.min(1,dt*5))}
+ else{const dist=8.5;tgt=new THREE.Vector3(hp.x+Math.sin(yaw)*dist*Math.cos(pitch),hp.y+1.6+dist*Math.sin(pitch),hp.z+Math.cos(yaw)*dist*Math.cos(pitch));look.lerp(new THREE.Vector3(hp.x,hp.y+1.5,hp.z),phase==='cine'?.04:Math.min(1,dt*8));if(phase==='cine'){cineT+=dt;if(cineT>3.5)phase='wait'}}
+ camPos.lerp(tgt,stCam?Math.min(1,dt*4):(phase==='intro'||phase==='ficha'||phase==='auto')?.02:phase==='cine'?.035:Math.min(1,dt*6));cam.position.copy(camPos);cam.lookAt(look);
+ if(Math.hypot(hp.x-shC.x,hp.z-shC.z)>8)shC.set(Math.round(hp.x),0,Math.round(hp.z));sun.position.set(shC.x-25,50,shC.z-60);sun.target.position.copy(shC);
+ const lp=lfg.attributes.position.array;for(let i=0;i<LN;i++){lp[i*3+1]-=lfv[i]*dt*.15;lp[i*3]+=dt*.9+Math.sin(t+i)*dt*.3;if(lp[i*3+1]<-.5){lp[i*3+1]=10;lp[i*3]=(Math.random()-.5)*60;lp[i*3+2]=(Math.random()-.5)*60}if(lp[i*3]>30)lp[i*3]-=60}lfg.attributes.position.needsUpdate=true;leaves.position.set(hp.x,H(hp.x,hp.z),hp.z);
+ if(comp){R.shadowMap.needsUpdate=true;comp.render()}else R.render(scene,cam);requestAnimationFrame(tick)}
+setGear(0);showPts();setTownLight(0);$('#load').style.display='none';intro();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

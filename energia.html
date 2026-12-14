@@ -458,9 +458,9 @@ function libre(msg){show(`<div class="kick">Modo libre</div>${HEAD}${msg?`<div c
 let voz=null;const canSpeak='speechSynthesis' in window;
 function pickVoice(){if(!canSpeak)return null;const vs=speechSynthesis.getVoices();const pref=['es-AR','es-419','es-US','es-MX','es-ES','es'];for(const p of pref){const v=vs.find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(p.toLowerCase()));if(v)return v}return null}
 if(canSpeak){voz=pickVoice();speechSynthesis.onvoiceschanged=()=>{voz=pickVoice()}}
-function hablar(txt,onEnd){if(!canSpeak||muted){onEnd&&onEnd();return}try{speechSynthesis.cancel();const parts=txt.match(/[^.!?]+[.!?]*/g)||[txt];let i=0;
- const next=()=>{if(i>=parts.length){onEnd&&onEnd();return}const u=new SpeechSynthesisUtterance(parts[i++].replace(/·/g,' por ').replace(/=/g,' igual a ').trim());u.lang=voz?voz.lang:'es-AR';if(voz)u.voice=voz;u.rate=1;u.pitch=1;u.onend=next;u.onerror=()=>{};speechSynthesis.speak(u)};next()}catch(e){onEnd&&onEnd()}}
-function callar(){if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+let vozTok=0;function hablar(txt,onEnd){if(!canSpeak||muted){onEnd&&onEnd();return}try{speechSynthesis.cancel();const tk=++vozTok;const parts=txt.match(/[^.!?]+[.!?]*/g)||[txt];let i=0;
+ const next=()=>{if(tk!==vozTok)return;if(i>=parts.length){onEnd&&onEnd();return}const u=new SpeechSynthesisUtterance(parts[i++].replace(/·/g,' por ').replace(/=/g,' igual a ').trim());u.lang=voz?voz.lang:'es-AR';if(voz)u.voice=voz;u.rate=1;u.pitch=1;u.onend=next;u.onerror=()=>{};speechSynthesis.speak(u)};next()}catch(e){onEnd&&onEnd()}}
+function callar(){vozTok++;if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- FICHAS (explicación breve) ---------- */
 const DIAG1=`<svg viewBox="0 0 520 150" style="width:100%;max-width:520px;display:block;margin:8px auto" aria-label="Esquema de una central térmica">
@@ -478,7 +478,7 @@ const FICHAS={1:{t:'Energías no renovables',k:'Mundo 1 · Explicación breve',
  voz:'Energías no renovables. Son las fuentes de energía que la naturaleza tarda millones de años en formar, y que nosotros gastamos mucho más rápido: el petróleo, el gas natural, el carbón y el uranio. Acá, en el sur de Mendoza, en Malargüe, se extrae petróleo y gas. ¿Cómo se hace electricidad con gas? En una central térmica se quema el gas en una caldera. El calor convierte el agua en vapor. El vapor hace girar una turbina, y la turbina mueve un generador que produce la electricidad. Pero no toda la energía se aprovecha. En una central común, solo un tercio, más o menos, de la energía del combustible sale como electricidad. El resto se pierde como calor. A eso le llamamos rendimiento. Además, al quemar combustibles se libera dióxido de carbono, que aporta al calentamiento global. Para medir la energía eléctrica usamos el kilowatt hora. La energía es la potencia por el tiempo. Una estufa de mil watts prendida una hora consume un kilowatt hora.'}};
 function ficha(n,then){const f=FICHAS[n];phase='ficha';
  show(`<div class="kick">${f.k}</div><h2 style="margin:4px 0 6px;font-size:26px">${f.t}</h2>${f.diag||''}<ul style="padding-left:20px;margin:8px 0">${f.ideas.map(i=>`<li style="margin:6px 0">${i}</li>`).join('')}</ul>
- <div class="row" style="margin-top:10px"><button class="btn ghost" id="fz">${canSpeak?'🔊 Escuchar':'🔇 Tu celular no tiene voz'}</button><button class="btn" id="fg">Entendido: a la autoevaluación</button></div>${canSpeak?'<p style="color:var(--mute);font-size:13px;margin:8px 0 0">La voz lee la ficha. Si no se escucha, subí el volumen o tocá 🔊 Escuchar.</p>':''}`);
+ <div class="row" style="margin:10px -20px -20px;padding:12px 20px;position:sticky;bottom:-20px;background:rgba(17,30,56,.98);border-top:1px solid #2f4b78"><button class="btn ghost" id="fz">${canSpeak?'🔊 Escuchar':'🔇 Tu celular no tiene voz'}</button><button class="btn" id="fg">Entendido: a la autoevaluación</button></div>${canSpeak?'<p style="color:var(--mute);font-size:13px;margin:8px 0 0">La voz lee la ficha. Si no se escucha, subí el volumen o tocá 🔊 Escuchar.</p>':''}`);
  const fz=$('#fz');let on=false;const set=v=>{on=v;fz.textContent=on?'⏹ Parar la voz':'🔊 Escuchar'};
  if(canSpeak){fz.onclick=()=>{if(on){callar();set(false)}else{set(true);hablar(f.voz,()=>set(false))}};setTimeout(()=>{if(phase==='ficha'){set(true);hablar(f.voz,()=>set(false))}},400)}else fz.disabled=true;
  $('#fg').onclick=()=>{callar();SFX.click();hide();then()}}
@@ -499,7 +499,7 @@ function autoeval(n,then){const Q=AUTO[n]();let k=0,good=0,wrongs=[];phase='auto
  const render=()=>{const q=Q[k];show(`<div class="kick">Autoevaluación · Mundo ${n} · pregunta ${k+1} de 5</div><div class="bar" style="margin:6px 0 10px"><i style="width:${k/5*100}%;background:var(--acc)"></i></div><p style="font-size:18px;margin:6px 0 12px">${q.t}</p>
   ${q.mc?`<div style="display:grid;gap:8px">${q.o.map((o,i)=>`<button class="btn ghost ao" data-i="${i}" style="text-align:left;width:100%">${o}</button>`).join('')}</div>`:`<form id="af" style="display:flex;gap:8px;align-items:center"><input id="aa" inputmode="decimal" autocomplete="off" placeholder="Tu respuesta" style="flex:1"><b>${q.u}</b></form><button class="btn" id="ab" style="width:100%;margin-top:10px">Comprobar</button>`}<div class="msg" id="am2"></div>`);
   const fin=(ok,given)=>{if(ok)good++;else wrongs.push(q.t.replace(/<[^>]+>/g,''));ok?SFX.ok():SFX.bad();$('#am2').innerHTML=`<p style="margin:10px 0 4px"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'¡Correcto!':'No es correcta.'}</b> ${q.mc?(ok?'':'La respuesta es: <b>'+q.ok+'</b>.'):(ok?'':'La respuesta es <b>'+fmt(q.a,2)+' '+q.u+'</b>.')}</p><p style="margin:0;color:var(--mute)">${q.e}</p><button class="btn" id="an" style="width:100%;margin-top:10px">${k<4?'Siguiente':'Ver resultado'}</button>`;
-   document.querySelectorAll('.ao,#ab').forEach(b=>b.disabled=true);if($('#aa'))$('#aa').disabled=true;$('#an').onclick=()=>{SFX.click();k++;k<5?render():result()}};
+   document.querySelectorAll('.ao,#ab').forEach(b=>b.disabled=true);if($('#aa'))$('#aa').disabled=true;setTimeout(()=>{try{$('#an').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60);$('#an').onclick=()=>{SFX.click();k++;k<5?render():result()}};
   if(q.mc)document.querySelectorAll('.ao').forEach(b=>b.onclick=()=>{const o=q.o[+b.dataset.i];b.style.borderColor=o===q.ok?'var(--ok)':'var(--bad)';document.querySelectorAll('.ao').forEach(x=>{if(q.o[+x.dataset.i]===q.ok)x.style.borderColor='var(--ok)'});fin(o===q.ok)});
   else{const go=e=>{e&&e.preventDefault();const v=parseNum($('#aa').value);if(isNaN(v)){$('#am2').innerHTML='<div class="fb warn">Escribí un número (podés usar coma).</div>';$('#aa').focus();return}fin(nearV(v,q.a))};$('#af').onsubmit=go;$('#ab').onclick=go;setTimeout(()=>$('#aa')&&$('#aa').focus(),50)}};
  const result=()=>{const ok=good>=3;saveRes(AUTO_STN[n-1],good*20,100,good>=5?3:good>=4?2:good>=3?1:0,wrongs);
@@ -601,7 +601,7 @@ function st3Play(){let fl=0,done=false;const on=new Set();
    setTimeout(()=>{radio('¡Villa Payén tiene luz otra vez! Pero todo depende del gas, y el gas se termina. Mañana vamos a buscar energía que no se acabe.',4500);setTimeout(()=>{act.style.display='none';ask(Q32,()=>ask(Q33,()=>stationDone('La cuenta de la luz','La potencia de los artefactos se suma; la energía consumida es potencia por tiempo.',endWorld1)))},3600)},900)}};
  act.style.display='block';draw()}
 let genOn=false;
-function endWorld1(){phase='end';SFX.win();show(`<div class="kick">Mundo 1 completo</div><h2 style="font-size:30px;margin:6px 0">¡Villa Payén tiene luz!</h2><p>Terminaste las energías no renovables con <b>${pts} puntos</b>.</p><p>Pero el gas se termina. Mañana: energía que no se acaba.</p><div class="row"><button class="btn" id="w2">Seguir: Mundo 2 · Renovables</button><button class="btn ghost" id="fr">Ver mi informe</button></div>`);$('#fr').onclick=finalRep;$('#w2').onclick=()=>{SFX.click();startWorld2()}}
+function endWorld1(){phase='end';nextW=2;SFX.win();show(`<div class="kick">Mundo 1 completo</div><h2 style="font-size:30px;margin:6px 0">¡Villa Payén tiene luz!</h2><p>Terminaste las energías no renovables con <b>${pts} puntos</b>.</p><p>Pero el gas se termina. Mañana: energía que no se acaba.</p><div class="row"><button class="btn" id="w2">Seguir: Mundo 2 · Renovables</button><button class="btn ghost" id="fr">Ver mi informe</button></div>`);$('#fr').onclick=finalRep;$('#w2').onclick=()=>{SFX.click();startWorld2()}}
 
 
 /* =================== MUNDO 2 · ENERGÍAS RENOVABLES =================== */
@@ -658,7 +658,7 @@ AUTO[2]=()=>{const mc=shuf([
  const calc=[{t:`¿Qué energía potencial tienen <b>${fmt(m,0)} kg</b> de agua que están a <b>${h} m</b> de altura? (g = 9,8 m/s²)`,u:'J',a:m*G*h,e:`E = m · g · h = ${fmt(m,0)} · 9,8 · ${h} = ${fmt(m*G*h,0)} J.`},
   {t:`Un panel de <b>${fmt(A,1)} m²</b> recibe <b>1000 W/m²</b> de sol y tiene un rendimiento del <b>${ef} %</b>. ¿Qué potencia entrega?`,u:'W',a:1000*A*ef/100,e:`P = 1000 · ${fmt(A,1)} · ${fmt(ef/100,2)} = ${fmt(1000*A*ef/100,0)} W.`}];
  return [...mc.map(q=>({...q,mc:true,ok:q.o[0],o:shuf(q.o)})),...calc]};
-function startWorld2(){hide();$('.lvl').textContent=lvlName(2);stCam=null;document.body.classList.remove('stm');phase='intro2';hero.position.set(0,H(0,-50),-50);hero.rotation.y=Math.PI;
+function startWorld2(){hide();nextW=0;$('.lvl').textContent=lvlName(2);stCam=null;document.body.classList.remove('stm');phase='intro2';hero.position.set(0,H(0,-50),-50);hero.rotation.y=Math.PI;
  radio(`Día 2. El gas se va a terminar algún día. Hoy vamos a buscar energía que no se acabe: el agua del Atuel, el sol y el viento de Malargüe.`,4500);setTimeout(()=>ficha(2,()=>autoeval(2,walk2)),4600)}
 function walk2(){phase='play';stCam=null;document.body.classList.remove('stm');goal={x:0,z:-55,f:startSt4};beacon.visible=true;radio('¡Aprobado! Caminá hasta el mirador del dique, al final de la calle (seguí la luz verde).',4200)}
 
@@ -732,18 +732,18 @@ function st6Play(){let fl=0,busy=false,done=false,si=0,D=30;const tried=new Set(
     $('#am').innerHTML=`<b style="color:var(--ok)">¡Gira y alcanza!</b> ${WSPOTS[si].n}: ${v} m/s, ${D} m → ${fmt(pw,1)} kW.`;
     setTimeout(()=>{radio('¡Excelente! Un poco más de viento cambia muchísimo: por eso los molinos se ponen en lugares altos y despejados.',4200);setTimeout(()=>{act.style.display='none';ask(Q62,()=>{WSPOTS.forEach(w=>w.mk.visible=false);stationDone('El molino de viento','La potencia eólica crece con el cubo de la velocidad del viento.',endWorld2)})},3400)},800)},1800)}};
  act.style.display='block';ui()}
-function endWorld2(){phase='end';SFX.win();show(`<div class="kick">Mundo 2 completo</div><h2 style="font-size:30px;margin:6px 0">¡Energía que no se acaba!</h2><p>Agua, sol y viento. Llevás <b>${pts} puntos</b>.</p><p style="color:var(--mute)">Los mundos 3 (radiaciones) y 4 (nuclear) y "La matriz del valle" están en construcción.</p><div class="row"><button class="btn" id="fr">Ver mi informe</button></div>`);$('#fr').onclick=finalRep}
+function endWorld2(){phase='end';nextW=0;SFX.win();show(`<div class="kick">Mundo 2 completo</div><h2 style="font-size:30px;margin:6px 0">¡Energía que no se acaba!</h2><p>Agua, sol y viento. Llevás <b>${pts} puntos</b>.</p><p style="color:var(--mute)">Los mundos 3 (radiaciones) y 4 (nuclear) y "La matriz del valle" están en construcción.</p><div class="row"><button class="btn" id="fr">Ver mi informe</button></div>`);$('#fr').onclick=finalRep}
 function turbTick(dt){if(turb.visible)rotor.rotation.z+=dt*(turbSp||.4)}
 
 
 /* ---------- INFORME FINAL ---------- */
-function finalRep(){const tot=stRes.reduce((a,r)=>a+r.n,0);SFX.win();
+let nextW=0;function finalRep(){const tot=stRes.reduce((a,r)=>a+r.n,0);SFX.win();
  show(`<div class="kick">Informe de autoevaluación</div><h1 style="font-size:34px;margin:6px 0">¡Bien hecho, ${esc(nick)}!</h1><p style="font-family:Rajdhani;font-size:26px;margin:0">${pts} / ${maxPts} pts · ${tot}/${stRes.length*3} ★</p>
  ${stRes.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #2c4377;padding:10px 0;margin-top:6px"><span><b>${r.name}</b><br><small style="color:var(--mute)">${r.p} / ${r.m} pts</small></span><span style="color:var(--gold);font-size:22px;white-space:nowrap">${'★'.repeat(r.n)}<span style="color:#2c4377">${'★'.repeat(3-r.n)}</span></span></div>`).join('')}
  ${compras?`<p style="color:var(--gold)">⏱ Compraste tiempo ${compras} ${compras===1?'vez':'veces'} (−${ptsGastados} pts).</p>`:''}<h3 style="font-size:20px;margin-top:14px">Qué repasar</h3>${errs.length?`<ul>${errs.map(e=>'<li>'+e+'</li>').join('')}</ul>`:'<p>Nada: resolviste todo. ¡Excelente!</p>'}
  <p>💡 Lamparitas: <b>${nCrys}/8</b> · 📷 Fotos del guanaco: <b>${nFotos}</b> · 🔥 Mejor racha: <b>${bestR}</b></p><p style="color:var(--mute)">No renovables: se agotan y liberan CO₂; una central térmica pierde gran parte de la energía como calor. La energía eléctrica se mide en kWh: <b>E = P · t</b>. Renovables: no se agotan, pero dependen del clima y de la hora. Hidroeléctrica: <b>P = ρ · g · Q · h · rendimiento</b>. Solar: <b>P = irradiancia · área · rendimiento</b>. Eólica: la potencia crece con <b>v³</b>.</p>
- <div class="row"><button class="btn" id="ag">Jugar de nuevo (datos nuevos)</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ Montaña</a><a class="btn ghost" href="bosque.html" style="text-decoration:none;display:inline-flex;align-items:center">🌲 Bosque</a></div>`);
- $('#ag').onclick=()=>location.reload()}
+ <div class="row">${nextW?`<button class="btn" id="nw">Seguir: ${lvlName(nextW)}</button>`:''}<button class="btn${nextW?' ghost':''}" id="ag">Jugar de nuevo (datos nuevos)</button><a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">🏔️ Montaña</a><a class="btn ghost" href="bosque.html" style="text-decoration:none;display:inline-flex;align-items:center">🌲 Bosque</a></div>`);
+ $('#ag').onclick=()=>location.reload();if($('#nw'))$('#nw').onclick=()=>{SFX.click();({2:startWorld2})[nextW]()}}
 
 /* ---------- OBJETIVOS PARALELOS: lamparitas, guanaco y racha ---------- */
 let racha=0,bestR=0,nCrys=0,nFotos=0,guaShot=false;

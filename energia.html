@@ -390,7 +390,7 @@ const AV=`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="6
 const ov=$('#ov'),ovc=$('#ovc');const show=h=>{ovc.innerHTML=h;ov.style.display='grid'},hide=()=>ov.style.display='none';
 const showPts=()=>$('#pts').textContent=fmt(pts,0)+' pts';
 const nearV=(v,a)=>Math.abs(v-a)<=Math.abs(a)*.02;
-function parseNum(s){s=String(s).trim().replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return s===''?NaN:Number(s)}
+function parseNum(s){s=String(s).trim().replace(/\s/g,'');const mt=s.match(/-?\d[\d.,]*/);s=mt?mt[0].replace(/[.,]$/,''):'';if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return s===''?NaN:Number(s)}
 function unitHint(v,a){if(!v)return '';const L=Math.log10(Math.abs(v/a)),k=Math.round(L);if(k!==0&&Math.abs(L-k)<.02)return `Tu resultado da ${k>0?fmt(10**k,0)+' veces más grande':fmt(10**-k,0)+' veces más chico'} que el correcto: <b>revisá las unidades</b>. `;if(nearV(v*G,a)||nearV(v/G,a))return 'Parece que falta (o sobra) multiplicar por <b>g = 9,8 m/s²</b>. ';return ''}
 /* ---------- TIEMPO Y CANJE DE PUNTOS ----------
    Ajustá estos valores a gusto: */
@@ -500,7 +500,7 @@ function autoeval(n,then){const Q=AUTO[n]();let k=0,good=0,wrongs=[];phase='auto
   const fin=(ok,given)=>{if(ok)good++;else wrongs.push(q.t.replace(/<[^>]+>/g,''));ok?SFX.ok():SFX.bad();$('#am2').innerHTML=`<p style="margin:10px 0 4px"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'¡Correcto!':'No es correcta.'}</b> ${q.mc?(ok?'':'La respuesta es: <b>'+q.ok+'</b>.'):(ok?'':'La respuesta es <b>'+fmt(q.a,2)+' '+q.u+'</b>.')}</p><p style="margin:0;color:var(--mute)">${q.e}</p><button class="btn" id="an" style="width:100%;margin-top:10px">${k<4?'Siguiente':'Ver resultado'}</button>`;
    document.querySelectorAll('.ao,#ab').forEach(b=>b.disabled=true);if($('#aa'))$('#aa').disabled=true;$('#an').onclick=()=>{SFX.click();k++;k<5?render():result()}};
   if(q.mc)document.querySelectorAll('.ao').forEach(b=>b.onclick=()=>{const o=q.o[+b.dataset.i];b.style.borderColor=o===q.ok?'var(--ok)':'var(--bad)';document.querySelectorAll('.ao').forEach(x=>{if(q.o[+x.dataset.i]===q.ok)x.style.borderColor='var(--ok)'});fin(o===q.ok)});
-  else{const go=e=>{e&&e.preventDefault();const v=parseNum($('#aa').value);if(isNaN(v)){$('#aa').focus();return}fin(nearV(v,q.a))};$('#af').onsubmit=go;$('#ab').onclick=go;setTimeout(()=>$('#aa')&&$('#aa').focus(),50)}};
+  else{const go=e=>{e&&e.preventDefault();const v=parseNum($('#aa').value);if(isNaN(v)){$('#am2').innerHTML='<div class="fb warn">Escribí un número (podés usar coma).</div>';$('#aa').focus();return}fin(nearV(v,q.a))};$('#af').onsubmit=go;$('#ab').onclick=go;setTimeout(()=>$('#aa')&&$('#aa').focus(),50)}};
  const result=()=>{const ok=good>=3;saveRes(AUTO_STN[n-1],good*20,100,good>=5?3:good>=4?2:good>=3?1:0,wrongs);
   show(`<div class="kick">Autoevaluación · Mundo ${n}</div><h2 style="font-size:30px;margin:6px 0">${good} de 5 ${ok?'✅':'❌'}</h2><p>${ok?'¡Aprobaste! Ahora sí: a jugar.':'Necesitás 3 de 5 para entrar al juego. Volvé a escuchar la explicación y probá de nuevo con preguntas nuevas.'}</p><div class="row"><button class="btn" id="ar2">${ok?'A jugar':'Volver a la explicación'}</button></div>`);
   ok?SFX.win():SFX.bad();$('#ar2').onclick=()=>{hide();ok?then():ficha(n,()=>autoeval(n,then))}};
